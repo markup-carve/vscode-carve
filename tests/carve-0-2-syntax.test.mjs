@@ -233,6 +233,7 @@ for (const source of [
   '::: note\n\n---yaml\na: 1\n---\n:::\n',
   '::: note\n{#m}\n---yaml\na: 1\n---\n:::\n',
   '{#?}\n---yaml\na: 1\n---\n',
+  '{_x_}\n---yaml\na: 1\n---\n',
   '# H\n---yaml\na: 1\n---\n',
   '```\nx\n```\n---toml\nb = 1\n---\n',
   '| a |\n---yaml\na: 1\n---\n',
