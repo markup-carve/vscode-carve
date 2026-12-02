@@ -214,10 +214,22 @@
       }
     },
     "typed-metadata-opener-as-text": {
-      "comment": "Inside a div a typed metadata opener is text (C2-B-232). Colon containers include this ahead of `$self`: it takes the blank lines there, so the region of `#frontmatter-after-line-1` never opens inside a div, and an opener line falls back to typography.",
+      "comment": "Inside a div a typed metadata opener is text (C2-B-232). Colon containers include this ahead of `$self`: it takes the blank lines and attribute lines there, so the region of `#frontmatter-after-line-1` never opens inside a div, and an opener line falls back to typography.",
       "patterns": [
         {
           "match": "^[ \\t]*\\n"
+        },
+        {
+          "match": "^[ \\t]*(?:\\{[ \\t]*(?:[#.][^\\s{}#.]|:|[A-Za-z][\\w-]*(?:=|[ \\t}]))[^{}\\n]*\\}[ \\t]*)+$",
+          "captures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#attributes"
+                }
+              ]
+            }
+          }
         },
         {
           "match": "^---(?: ?)[A-Za-z0-9]+[ \\t]*$",
@@ -234,11 +246,11 @@
       ]
     },
     "frontmatter-after-line-1": {
-      "comment": "A typed metadata block after line 1 (C2-B-232, C2-B-233, C2-B-164): `---yaml`, `---toml`, `---json` or another one-word format at column 0, glued or after one space. It needs a blank line or pending attribute lines directly above, and a line cannot see the one above it, so the openers live in a region that a blank line opens and that stays open only across attribute lines. A bare `---` stays text.",
+      "comment": "A typed metadata block after line 1 (C2-B-232, C2-B-233, C2-B-164): `---yaml`, `---toml`, `---json` or another one-word format at column 0, glued or after one space. It needs a blank line or pending attribute lines directly above, and a line cannot see the one above it, so the openers live in a region that a blank line or an attribute line opens and that stays open only across attribute lines. A bare `---` stays text.",
       "patterns": [
         {
-          "begin": "^[ \\t]*\\n",
-          "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|\\{[ \\t]*(?:[#.:]|[A-Za-z_][\\w-]*(?:=|[ \\t}]))[^\\n]*\\}[ \\t]*$)",
+          "begin": "^[ \\t]*\\n|^(?=[ \\t]*(?:\\{[ \\t]*(?:[#.][^\\s{}#.]|:|[A-Za-z][\\w-]*(?:=|[ \\t}]))[^{}\\n]*\\}[ \\t]*)+$)",
+          "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*(?:\\{[ \\t]*(?:[#.][^\\s{}#.]|:|[A-Za-z][\\w-]*(?:=|[ \\t}]))[^{}\\n]*\\}[ \\t]*)+$)",
           "patterns": [
             {
               "name": "meta.frontmatter.json.carve",
@@ -498,6 +510,9 @@
                   "name": "punctuation.definition.frontmatter.end.carve"
                 }
               }
+            },
+            {
+              "include": "#attributes"
             },
             {
               "include": "$self"
