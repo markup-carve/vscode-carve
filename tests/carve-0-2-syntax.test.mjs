@@ -211,6 +211,9 @@ test('a typed metadata block after line 1 is frontmatter (C2-B-232, C2-B-164)', 
 
 test('pending attribute lines open a later block without a blank line (C2-B-233)', () => {
   assert.ok(hasScope('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('# T\n\n{#a}\n{.b}\n---toml\nb = 1\n---\n', 'meta.frontmatter.toml.carve'))
+  assert.equal(covered('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'entity.other.attribute-name.id.carve'), '#meta')
+  assert.ok(hasScope('x\n\n\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
 })
 
 for (const source of [
@@ -223,6 +226,10 @@ for (const source of [
   '---x-y\na\n---\n',
   'x\n\n---yaml extra\na\n---\n',
   '::: note\n\n---yaml\na: 1\n---\n:::\n',
+  '# H\n---yaml\na: 1\n---\n',
+  '```\nx\n```\n---toml\nb = 1\n---\n',
+  '| a |\n---yaml\na: 1\n---\n',
+  '***\n---yaml\na: 1\n---\n',
 ]) {
   test(`${JSON.stringify(source)} opens no metadata block (C2-B-232, C2-B-164)`, () => {
     assert.ok(!hasScope(source, FM))
