@@ -28,6 +28,10 @@ test('a colon fence opener starts a fold and its bare closer does not', () => {
     assert.ok(end.test(closer), closer)
     assert.ok(!start.test(closer), closer)
   }
+  // A name may stand glued to the run (C2-B-119); other glued tokens are text.
+  assert.ok(start.test(':::note'))
+  assert.ok(start.test(':::note "T"'))
+  for (const text of [':::[l]', ':::>', ':::"T"']) assert.ok(!start.test(text), text)
 })
 
 test('the comment toggle writes a %% line comment', () => {

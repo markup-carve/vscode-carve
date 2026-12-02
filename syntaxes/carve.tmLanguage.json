@@ -55,6 +55,9 @@
       "include": "#definitions"
     },
     {
+      "include": "#leaf-extension"
+    },
+    {
       "include": "#caption-paragraph"
     },
     {
@@ -1231,8 +1234,8 @@
         },
         {
           "name": "markup.other.div.carve",
-          "comment": "A div fence may open directly after a list marker (`- ::: note`), so an optional bullet prefix is consumed here and scoped as a list marker. A BARE `::: figure` opener never reaches this pattern: it is a composite figure, not a generic container, and the pattern above claims it first (PART 9 S4c). An opener carrying a title or a `[label]` does reach it, which is the point of the split. THE SEPARATOR BEFORE EVERY TOKEN IS A SPACE RUN, never a tab and never nothing: the engines read `:::note`, `:::<TAB>note` and `:::|` as paragraph text (corpus 254), and this rule used `\\s*` at every slot, so it coloured all of them as openers. A tab belongs at the start of a line and nowhere else on one. The ONE slot that takes no separator is the bare `[label]`: `:::[l]` does open a div, measured, so that branch alone is zero-or-more spaces. Trailing whitespace after a complete opener stays permissive, tab included, which is what the engines accept - and the line is now anchored, because an unanchored match let a trailing token run claim residue the opener had already been decided against.",
-          "match": "^[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?: +([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| *(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
+          "comment": "A div fence may open directly after a list marker (`- ::: note`), so an optional bullet prefix is consumed here and scoped as a list marker. A BARE `::: figure` opener never reaches this pattern: it is a composite figure, not a generic container, and the pattern above claims it first (PART 9 S4c). An opener carrying a title or a `[label]` does reach it, which is the point of the split. The separator before every token is a space run, never a tab: `:::<TAB>note`, `:::|`, `:::>`, `:::\"T\"` and `:::[l]` are text. The one exception is a name of name characters, which may be glued (`:::note`, C2-B-119). Trailing whitespace after a complete opener stays permissive, tab included, which is what the engines accept - and the line is now anchored, because an unanchored match let a trailing token run claim residue the opener had already been decided against.",
+          "match": "^[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| +(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
           "captures": {
             "1": {
               "name": "punctuation.definition.list.begin.carve"
@@ -2650,7 +2653,60 @@
       "patterns": [
         {
           "name": "meta.extension.inline.carve",
-          "match": "(:)([a-zA-Z][\\w-]*)(\\[)([^\\]]*)(\\])(\\{[^}]*\\})?",
+          "match": "(?:(?<!:)|(?<=\\\\:))(:)([A-Za-z_][\\w-]*(?<![_-]))(\\[)([^\\]]*)(\\])(\\{[^}]*\\})?",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "2": {
+              "name": "entity.name.function.extension.carve"
+            },
+            "3": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "4": {
+              "name": "string.unquoted.extension.carve"
+            },
+            "5": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "6": {
+              "name": "meta.attributes.carve"
+            }
+          }
+        }
+      ]
+    },
+    "leaf-extension": {
+      "comment": "A leaf extension line `::name[label]{attrs}` (C2-B-238, C2-B-239). It is no interrupter: the paragraph rule holds a lazy line, so this sits only where a block starts. The `\\G` branch serves a quote line behind its prefix.",
+      "patterns": [
+        {
+          "name": "meta.leaf-extension.carve",
+          "match": "^[ \\t]*(::)([A-Za-z_][\\w-]*(?<![_-]))(\\[)((?:\\\\.|`[^`]*`|\\[(?:\\\\.|`[^`]*`|[^\\[\\]\\\\])*\\]|[^\\[\\]\\\\])*)(\\])((?:\\{[^}]*\\})*)[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "2": {
+              "name": "entity.name.function.extension.carve"
+            },
+            "3": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "4": {
+              "name": "string.unquoted.extension.carve"
+            },
+            "5": {
+              "name": "punctuation.definition.extension.carve"
+            },
+            "6": {
+              "name": "meta.attributes.carve"
+            }
+          }
+        },
+        {
+          "name": "meta.leaf-extension.carve",
+          "match": "\\G[ \\t]*(::)([A-Za-z_][\\w-]*(?<![_-]))(\\[)((?:\\\\.|`[^`]*`|\\[(?:\\\\.|`[^`]*`|[^\\[\\]\\\\])*\\]|[^\\[\\]\\\\])*)(\\])((?:\\{[^}]*\\})*)[ \\t]*$",
           "captures": {
             "1": {
               "name": "punctuation.definition.extension.carve"
@@ -3409,6 +3465,9 @@
           "include": "#definitions-in-container"
         },
         {
+          "include": "#leaf-extension"
+        },
+        {
           "include": "#caption-paragraph-in-container"
         },
         {
@@ -3524,7 +3583,7 @@
         {
           "comment": "A div marker line behind a quote prefix (`> ::: note`, `> :::`), as `#divs` reads it at the line start.",
           "name": "markup.other.div.carve",
-          "match": "\\G[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?: +([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| *(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
+          "match": "\\G[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| +(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
           "captures": {
             "1": {
               "name": "punctuation.definition.list.begin.carve"
@@ -3557,6 +3616,9 @@
         },
         {
           "include": "#description-list-in-quote"
+        },
+        {
+          "include": "#leaf-extension"
         },
         {
           "include": "#caption-paragraph-in-quote"
@@ -4427,7 +4489,7 @@
       ]
     },
     "caption-nested-div": {
-      "begin": "^(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
+      "begin": "^(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
       "end": "^(\\1)[ \\t]*$",
       "beginCaptures": {
         "0": {
@@ -4731,7 +4793,7 @@
       ]
     },
     "caption-nested-div-quoted": {
-      "begin": "(?<=^((?:> )*>) )\\G(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
+      "begin": "(?<=^((?:> )*>) )\\G(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
       "end": "^\\1 (\\2)[ \\t]*$|^(?!\\1(?: |$))",
       "beginCaptures": {
         "0": {
@@ -4794,7 +4856,7 @@
         },
         {
           "name": "markup.other.div.carve",
-          "match": "[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?: +([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| *(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
+          "match": "[ \\t]*(?:([-*])[ \\t]+)?(:::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))([^\\s{\\[\"]+))?(?: +(\"[^\"]*\")(?: +(\\[[^\\]]*\\]))?| +(\\[[^\\]]*\\])(?: +(\"[^\"]*\"))?)?[ \\t]*$",
           "captures": {
             "1": {
               "name": "punctuation.definition.list.begin.carve"
@@ -5695,6 +5757,9 @@
           "include": "#definitions-in-container"
         },
         {
+          "include": "#leaf-extension"
+        },
+        {
           "include": "#caption-paragraph"
         },
         {
@@ -5799,7 +5864,7 @@
       ]
     },
     "caption-nested-div-in-container": {
-      "begin": "(?:\\G(?<=[ \\t])|^[ \\t]+)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
+      "begin": "(?:\\G(?<=[ \\t])|^[ \\t]+)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))(:{3,})[^\\n]*$",
       "end": "^[ \\t]+(\\1)[ \\t]*$",
       "beginCaptures": {
         "0": {
@@ -5886,6 +5951,9 @@
         },
         {
           "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
         },
         {
           "include": "#caption-paragraph-in-list"
@@ -6030,7 +6098,7 @@
     "colon-containers": {
       "patterns": [
         {
-          "begin": "^(?=[ \\t]*:{3}[ \\t]+\\S)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{3})[^\\n]*$",
+          "begin": "^(?=[ \\t]*:{3}(?:[ \\t]+\\S|[A-Za-z0-9_-]))(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{3})[^\\n]*$",
           "end": "^[ \\t]*(:{3})[ \\t]*$",
           "beginCaptures": {
             "0": {
@@ -6110,7 +6178,7 @@
           ]
         },
         {
-          "begin": "^(?=[ \\t]*:{4}[ \\t]+\\S)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{4})[^\\n]*$",
+          "begin": "^(?=[ \\t]*:{4}(?:[ \\t]+\\S|[A-Za-z0-9_-]))(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{4})[^\\n]*$",
           "end": "^[ \\t]*(:{4})[ \\t]*$",
           "beginCaptures": {
             "0": {
@@ -6190,7 +6258,7 @@
           ]
         },
         {
-          "begin": "^(?=[ \\t]*:{5}[ \\t]+\\S)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{5})[^\\n]*$",
+          "begin": "^(?=[ \\t]*:{5}(?:[ \\t]+\\S|[A-Za-z0-9_-]))(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{5})[^\\n]*$",
           "end": "^[ \\t]*(:{5})[ \\t]*$",
           "beginCaptures": {
             "0": {
@@ -6270,7 +6338,7 @@
           ]
         },
         {
-          "begin": "^(?=[ \\t]*:{6,}[ \\t]+\\S)(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?: +(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| *(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{6,})[^\\n]*$",
+          "begin": "^(?=[ \\t]*:{6,}(?:[ \\t]+\\S|[A-Za-z0-9_-]))(?=(?:[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:figure)[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+)(?:(?: +|(?=[A-Za-z0-9_-]+(?:[ \\t]|$)))(?:[^\\s{\\[\"]+))?(?: +(?:\"[^\"]*\")(?: +(?:\\[[^\\]]*\\]))?| +(?:\\[[^\\]]*\\])(?: +(?:\"[^\"]*\"))?)?[ \\t]*$|[ \\t]*(?:(?:[-*])[ \\t]+)?(?::::+) +(?:[^\\s{\\[\"]+)(?=[ \\t])[^\\n]*$))[ \\t]*(:{6,})[^\\n]*$",
           "end": "^[ \\t]*(\\1)[ \\t]*$",
           "beginCaptures": {
             "0": {
@@ -6400,6 +6468,9 @@
         },
         {
           "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
         },
         {
           "include": "#caption-paragraph-in-note"

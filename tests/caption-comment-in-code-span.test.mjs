@@ -272,8 +272,8 @@ for (const body of [' :::', '> :::', ':::\tnote\ntext']) {
     assert.ok(covered('::: figure\n' + body + '\n:::\n^ group', 'markup.table.caption').includes('^ group'))
   })
 }
-test('a glued label opens a nested div with its own closer', () => {
-  assert.ok(covered('::: figure\n:::[l]\nx\n:::\n:::\n^ group', 'markup.table.caption').includes('^ group'))
+test('a label opens a nested div with its own closer', () => {
+  assert.ok(covered('::: figure\n::: [l]\nx\n:::\n:::\n^ group', 'markup.table.caption').includes('^ group'))
 })
 for (const lazy of ['continued', '- item']) {
   test(`a lazy quote line preserves its caption slot: ${lazy}`, () => {
