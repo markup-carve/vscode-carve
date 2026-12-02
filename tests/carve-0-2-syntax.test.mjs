@@ -163,3 +163,34 @@ test('a table row interrupts a paragraph and a region marker ends it (U-013, C2-
   assert.ok(hasScope('text\n```\nx\n```\n', FENCE))
   assert.ok(hasScope('text\n%% #region x\n\n# H\n', HEADING))
 })
+
+const LEAF = 'meta.leaf-extension.carve'
+const INLINE_EXT = 'meta.extension.inline.carve'
+
+test('a leaf extension line is a one-line block (C2-B-238, C2-B-239)', () => {
+  const src = '{#intro}\n::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}\n\n::embed[]\n'
+  assert.equal(
+    covered(src, LEAF),
+    '::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}::embed[]',
+  )
+  assert.equal(covered('::yt[a [b] `]`]{.c}  \n', LEAF), '::yt[a [b] `]`]{.c}  ')
+  assert.ok(hasScope('- item\n\n  ::yt[x]\n', LEAF))
+  assert.ok(hasScope('> ::yt[x]\n', LEAF))
+  assert.ok(hasScope('::: note\n::yt[x]\n:::\n', LEAF))
+})
+
+for (const source of ['::yt[x] trailing\n', 'para\n::yt[x]\n', '> para\n> ::yt[x]\n', ':: term\n: d\n', '::a-[x]\n', '::yt[x\n']) {
+  test(`${JSON.stringify(source)} holds no leaf or inline extension (C2-B-238, C2-I-129)`, () => {
+    assert.ok(!hasScope(source, LEAF))
+    assert.ok(!hasScope(source, INLINE_EXT))
+  })
+}
+
+test('an inline extension name and its place (C2-I-094, C2-I-129)', () => {
+  assert.equal(covered('a :_b[y] c', INLINE_EXT), ':_b[y]')
+  assert.equal(covered('a :ok[z]{} c', INLINE_EXT), ':ok[z]{}')
+  assert.equal(covered('a \\::n[x] c', INLINE_EXT), ':n[x]')
+  for (const text of ['std::vec[0]', ':a-[x]', ':a_[x]', ':_[x]', ':1a[x]']) {
+    assert.ok(!hasScope(`a ${text} b`, INLINE_EXT), text)
+  }
+})

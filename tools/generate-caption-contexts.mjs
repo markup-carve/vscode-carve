@@ -223,7 +223,7 @@ const colonCaptures = { '0': { patterns: include('caption-colon-tokenizer') } }
 // there. The lengths match generate-fence-languages.mjs.
 updated = replaceEntry(updated, 'colon-containers', {
   patterns: COLON_CONTAINER_LENGTHS.map(n => ({
-    begin: String.raw`^(?=[ \t]*:{` + n + String.raw`}[ \t]+\S)(?=` + div + String.raw`)[ \t]*(:{` + n + String.raw`})[^\n]*$`,
+    begin: String.raw`^(?=[ \t]*:{` + n + String.raw`}(?:[ \t]+\S|[A-Za-z0-9_-]))(?=` + div + String.raw`)[ \t]*(:{` + n + String.raw`})[^\n]*$`,
     end: String.raw`^[ \t]*(:{` + n + String.raw`})[ \t]*$`,
     beginCaptures: colonCaptures,
     endCaptures: colonCaptures,
@@ -234,7 +234,7 @@ updated = replaceEntry(updated, 'colon-containers', {
     ],
   })).concat({
     // Longer containers: one rule, the closer matched by backreference.
-    begin: String.raw`^(?=[ \t]*:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,}[ \t]+\S)(?=` + div + String.raw`)[ \t]*(:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,})[^\n]*$`,
+    begin: String.raw`^(?=[ \t]*:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,}(?:[ \t]+\S|[A-Za-z0-9_-]))(?=` + div + String.raw`)[ \t]*(:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,})[^\n]*$`,
     end: String.raw`^[ \t]*(\1)[ \t]*$`,
     beginCaptures: colonCaptures,
     endCaptures: colonCaptures,

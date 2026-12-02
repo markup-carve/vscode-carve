@@ -1,0 +1,19 @@
+{#intro}
+::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}
+
+::embed[]
+
+> ::note[quoted]
+
+A paragraph
+::youtube[lazy line]
+
+::youtube[x] trailing text
+
+:::note
+Glued name.
+:::
+
+:::[l]
+
+std::vec[0] and :a-[x] stay text; :_ok[y]{} and \::n[x] are extensions.

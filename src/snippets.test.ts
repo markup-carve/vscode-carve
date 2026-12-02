@@ -103,11 +103,10 @@ test('the reference link snippet resolves against a definition', () => {
   assert.match(html, /<a href="https:\/\/example.com"[^>]*>text<\/a>/)
 })
 
-test('the div snippet keeps the separator its opener requires', () => {
-  // `:::name` is a paragraph: the colon fence takes a separator before its
-  // type word, and without one there is no container at all.
-  assert.match(renderPreviewBody(':::note\nx\n:::\n'), /<p>/)
-  assert.doesNotMatch(renderPreviewBody(':::note\nx\n:::\n'), /<aside\b/)
+test('the div snippet writes the spaced opener', () => {
+  // 0.2 also opens a div on a glued `:::note` (C2-B-119), but the spaced form
+  // is the canonical one (C2-W-039) and the only one 0.1 engines read.
+  assert.match((snippets['Div']!.body as string[])[0]!, /^::: \$\{1:name\}$/)
 })
 
 test('the raw block snippet uses the = opener, not an info word', () => {

@@ -1,19 +1,19 @@
 /**
- * A COLON FENCE'S MARKER SEPARATOR IS A RUN OF SPACES.
+ * A COLON FENCE'S MARKER SEPARATOR IS A RUN OF SPACES, with one exception.
  *
- * The div rule used `\s*` at every slot - before the type token, before a
- * quoted title, before a `[label]` - so it opened a container for input the
- * engines read as an ordinary paragraph. Measured against carve-js `8432165e`,
- * with carve-php and carve-rs agreeing byte for byte:
+ * Before a sigil, a quoted title or a `[label]` the separator is one or more
+ * spaces, never a tab and never nothing: `:::|`, `:::>`, `:::"T"`, `:::[l]`
+ * and every tab-separated form are paragraph text (C2-B-119, corpus 254).
+ *
+ * The exception is a NAME. Carve 0.2 lets it stand glued to the run, so
  *
  *     :::note
  *     x
  *     :::
  *
- * renders `<p>:::note\nx\n:::</p>`, and so does every tab-separated or glued
- * form of the separator before the NAME. Corpus 254 pins that, and it is the
- * whole of the rule: a tab belongs at the START of a line and nowhere else on
- * one.
+ * opens the same admonition as `::: note` (C2-B-119, markup-carve/carve#7271).
+ * A glued name has no "further words" reading: `:::note x` and
+ * `:::note\t"T"` are text, while their spaced forms open a div.
  *
  * WHAT A NAME BUYS. Once the name is read with a space separator, the metadata
  * behind it no longer decides whether a container opens. Corpus 255 moved with
@@ -23,9 +23,6 @@
  * openers in the table below for that reason, and the grammar reaches them
  * through a second branch in `#divs` that scopes the fence and the name and
  * leaves the discarded tail alone.
- *
- * The one slot that takes NO separator is the bare `[label]`: `:::[l]` does
- * open a div, so that branch alone is zero-or-more.
  *
  * `::: >` is in the table because it is why the file exists - the fenced block
  * quote (markup-carve/carve#1718) reaches the div rule like `::: |` does, and
@@ -111,12 +108,22 @@ const OPENERS = [
   [':::|', false],
   [':::\t|', false],
   ['::: note', true],
-  [':::note', false],
+  [':::note', true],
+  [':::note-2_b', true],
+  [':::note "T"', true],
+  [':::note "T" [l]', true],
+  [':::note [l]', true],
+  [':::note x', false],
+  [':::note\t"T"', false],
+  [':::note!', false],
+  ['- :::note', true],
+  ['> :::note', true],
   [':::\tnote', false],
   ['::: figure', true],
   [':::\tfigure', false],
   ['::: [l]', true],
-  [':::[l]', true],
+  [':::[l]', false],
+  [':::"T"', false],
   [':::\t[l]', false],
   ['::: note "T"', true],
   ['::: note\t"T"', true],
