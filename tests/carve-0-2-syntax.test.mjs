@@ -194,3 +194,52 @@ test('an inline extension name and its place (C2-I-094, C2-I-129)', () => {
     assert.ok(!hasScope(`a ${text} b`, INLINE_EXT), text)
   }
 })
+
+const FM = 'meta.frontmatter'
+
+test('a typed metadata block after line 1 is frontmatter (C2-B-232, C2-B-164)', () => {
+  const src = '# Title\n\n---yaml\na: 1\n---\n'
+  assert.equal(covered(src, 'meta.frontmatter.yaml.carve'), '---yamla: 1---')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.begin.carve'), '---')
+  assert.equal(covered(src, 'entity.name.type.frontmatter.carve'), 'yaml')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.end.carve'), '---')
+  assert.equal(covered(src, 'meta.embedded.block.yaml'), 'a: 1')
+  assert.ok(hasScope('x\n\n---toml\nb = 1\n---\n', 'meta.frontmatter.toml.carve'))
+  assert.ok(hasScope('x\n\n--- json\n{}\n---\n', 'meta.frontmatter.json.carve'))
+  assert.equal(covered('x\n\n---custom\nq\n---\n', 'entity.name.type.frontmatter.carve'), 'custom')
+})
+
+test('pending attribute lines open a later block without a blank line (C2-B-233)', () => {
+  assert.ok(hasScope('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('# T\n\n{#a}\n{.b}\n---toml\nb = 1\n---\n', 'meta.frontmatter.toml.carve'))
+  assert.equal(covered('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'entity.other.attribute-name.id.carve'), '#meta')
+  assert.ok(hasScope('x\n\n\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('# H\n{#m}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('x\n\n {#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{_x=v}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{title="a}b"}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+})
+
+for (const source of [
+  'text\n---yaml\na: 1\n---\n',
+  'x\n\n ---yaml\na: 1\n---\n',
+  'x\n\n> ---yaml\n> a: 1\n> ---\n',
+  '- item\n\n  ---yaml\n  a: 1\n  ---\n',
+  'x\n\n---\na: 1\n---\n',
+  'x\n\n---x-y\na\n---\n',
+  '---x-y\na\n---\n',
+  'x\n\n---yaml extra\na\n---\n',
+  '::: note\n\n---yaml\na: 1\n---\n:::\n',
+  '::: note\n{#m}\n---yaml\na: 1\n---\n:::\n',
+  '{#?}\n---yaml\na: 1\n---\n',
+  '{_x_}\n---yaml\na: 1\n---\n',
+  '# H\n---yaml\na: 1\n---\n',
+  '```\nx\n```\n---toml\nb = 1\n---\n',
+  '| a |\n---yaml\na: 1\n---\n',
+  '***\n---yaml\na: 1\n---\n',
+]) {
+  test(`${JSON.stringify(source)} opens no metadata block (C2-B-232, C2-B-164)`, () => {
+    assert.ok(!hasScope(source, FM))
+  })
+}

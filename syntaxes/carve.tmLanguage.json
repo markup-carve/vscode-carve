@@ -13,6 +13,9 @@
       "include": "#frontmatter"
     },
     {
+      "include": "#frontmatter-after-line-1"
+    },
+    {
       "include": "#comments"
     },
     {
@@ -210,6 +213,314 @@
         }
       }
     },
+    "typed-metadata-opener-as-text": {
+      "comment": "Inside a div a typed metadata opener is text (C2-B-232). Colon containers include this ahead of `$self`: it takes the blank lines and attribute lines there, so the region of `#frontmatter-after-line-1` never opens inside a div, and an opener line falls back to typography.",
+      "patterns": [
+        {
+          "match": "^[ \\t]*\\n"
+        },
+        {
+          "match": "^[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$",
+          "captures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#attributes"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^---(?: ?)[A-Za-z0-9]+[ \\t]*$",
+          "captures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#smart-typography"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "frontmatter-after-line-1": {
+      "comment": "A typed metadata block after line 1 (C2-B-232, C2-B-233, C2-B-164): `---yaml`, `---toml`, `---json` or another one-word format at column 0, glued or after one space. It needs a blank line or pending attribute lines directly above, and a line cannot see the one above it, so the openers live in a region that a blank line or an attribute line opens and that stays open only across attribute lines. A bare `---` stays text.",
+      "patterns": [
+        {
+          "begin": "^[ \\t]*\\n|^(?=[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "patterns": [
+            {
+              "name": "meta.frontmatter.json.carve",
+              "contentName": "meta.embedded.block.json",
+              "begin": "^(---)(?: ?)(json)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.json"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.toml.carve",
+              "contentName": "meta.embedded.block.toml",
+              "begin": "^(---)(?: ?)(toml)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.toml"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.yaml.carve",
+              "contentName": "meta.embedded.block.yaml",
+              "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "source.yaml"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.json.carve",
+              "contentName": "meta.embedded.block.json",
+              "begin": "^(---)(?: ?)(json)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "name": "support.type.property-name.json",
+                  "match": "\"(?:\\\\.|[^\"\\\\])*\"(?=\\s*:)"
+                },
+                {
+                  "name": "string.quoted.double.json",
+                  "begin": "\"",
+                  "end": "\"",
+                  "patterns": [
+                    {
+                      "name": "constant.character.escape.json",
+                      "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9A-Fa-f]{4})"
+                    }
+                  ]
+                },
+                {
+                  "name": "constant.language.json",
+                  "match": "\\b(?:false|null|true)\\b"
+                },
+                {
+                  "name": "constant.numeric.json",
+                  "match": "-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?"
+                },
+                {
+                  "name": "punctuation.separator.dictionary.pair.json",
+                  "match": ":"
+                },
+                {
+                  "name": "punctuation.definition.dictionary.json",
+                  "match": "[{}\\[\\],]"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.toml.carve",
+              "contentName": "meta.embedded.block.toml",
+              "begin": "^(---)(?: ?)(toml)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "name": "comment.line.number-sign.toml",
+                  "begin": "#",
+                  "end": "$"
+                },
+                {
+                  "name": "entity.name.section.toml",
+                  "match": "^\\s*\\[\\[?.*?\\]\\]?\\s*$"
+                },
+                {
+                  "name": "support.type.property-name.toml",
+                  "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=[ \\t]*=)"
+                },
+                {
+                  "name": "string.quoted.double.toml",
+                  "begin": "\"",
+                  "end": "\"",
+                  "patterns": [
+                    {
+                      "name": "constant.character.escape.toml",
+                      "match": "\\\\."
+                    }
+                  ]
+                },
+                {
+                  "name": "string.quoted.single.toml",
+                  "begin": "'",
+                  "end": "'"
+                },
+                {
+                  "name": "constant.language.toml",
+                  "match": "\\b(?:false|true)\\b"
+                },
+                {
+                  "name": "constant.numeric.toml",
+                  "match": "\\b[+-]?(?:0x[\\dA-Fa-f_]+|0o[0-7_]+|0b[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[Ee][+-]?\\d[\\d_]*)?)\\b"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.yaml.carve",
+              "contentName": "meta.embedded.block.yaml",
+              "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              },
+              "patterns": [
+                {
+                  "name": "comment.line.number-sign.yaml",
+                  "begin": "#",
+                  "end": "$"
+                },
+                {
+                  "name": "entity.name.tag.yaml",
+                  "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=\\s*:)"
+                },
+                {
+                  "name": "string.quoted.double.yaml",
+                  "begin": "\"",
+                  "end": "\"",
+                  "patterns": [
+                    {
+                      "name": "constant.character.escape.yaml",
+                      "match": "\\\\."
+                    }
+                  ]
+                },
+                {
+                  "name": "string.quoted.single.yaml",
+                  "begin": "'",
+                  "end": "'"
+                },
+                {
+                  "name": "constant.language.yaml",
+                  "match": "\\b(?:false|null|true)\\b"
+                },
+                {
+                  "name": "constant.numeric.yaml",
+                  "match": "\\b[+-]?(?:0x[\\dA-Fa-f]+|\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?)\\b"
+                },
+                {
+                  "name": "punctuation.separator.key-value.yaml",
+                  "match": ":"
+                }
+              ]
+            },
+            {
+              "name": "meta.frontmatter.unknown.carve",
+              "contentName": "meta.embedded.block.frontmatter",
+              "begin": "^(---)(?: ?)([A-Za-z0-9]+)[ \\t]*$",
+              "beginCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.begin.carve"
+                },
+                "2": {
+                  "name": "entity.name.type.frontmatter.carve"
+                }
+              },
+              "end": "^(---)[ \\t]*$",
+              "endCaptures": {
+                "1": {
+                  "name": "punctuation.definition.frontmatter.end.carve"
+                }
+              }
+            },
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
     "frontmatter": {
       "patterns": [
         {
@@ -324,7 +635,7 @@
         {
           "name": "meta.frontmatter.unknown.carve",
           "contentName": "meta.embedded.block.frontmatter",
-          "begin": "\\A\\x{FEFF}?(---)(?: ?)([A-Za-z0-9_-]+)[ \\t]*$",
+          "begin": "\\A\\x{FEFF}?(---)(?: ?)([A-Za-z0-9]+)[ \\t]*$",
           "beginCaptures": {
             "1": { "name": "punctuation.definition.frontmatter.begin.carve" },
             "2": { "name": "entity.name.type.frontmatter.carve" }
@@ -6173,6 +6484,9 @@
               "include": "#code-blocks-in-colon-container-3"
             },
             {
+              "include": "#typed-metadata-opener-as-text"
+            },
+            {
               "include": "$self"
             }
           ]
@@ -6251,6 +6565,9 @@
             },
             {
               "include": "#code-blocks-in-colon-container-4"
+            },
+            {
+              "include": "#typed-metadata-opener-as-text"
             },
             {
               "include": "$self"
@@ -6333,6 +6650,9 @@
               "include": "#code-blocks-in-colon-container-5"
             },
             {
+              "include": "#typed-metadata-opener-as-text"
+            },
+            {
               "include": "$self"
             }
           ]
@@ -6411,6 +6731,9 @@
             },
             {
               "include": "#code-blocks-in-long-colon-container"
+            },
+            {
+              "include": "#typed-metadata-opener-as-text"
             },
             {
               "include": "$self"
