@@ -230,6 +230,7 @@ updated = replaceEntry(updated, 'colon-containers', {
     patterns: [
       frame('^(?=' + fence + ')', include('code-blocks-in-colon-container-' + n, 'code-block-behind-a-container-prefix', 'code-fence-on-quote-marker-line'), String.raw`[ \t]*`),
       ...include('code-blocks-in-colon-container-' + n),
+      ...include('typed-metadata-opener-as-text'),
       { include: '$self' },
     ],
   })).concat({
@@ -241,6 +242,7 @@ updated = replaceEntry(updated, 'colon-containers', {
     patterns: [
       frame('^(?=' + fence + ')', include('code-blocks-in-long-colon-container', 'code-block-behind-a-container-prefix', 'code-fence-on-quote-marker-line'), String.raw`[ \t]*`),
       ...include('code-blocks-in-long-colon-container'),
+      ...include('typed-metadata-opener-as-text'),
       { include: '$self' },
     ],
   }),
