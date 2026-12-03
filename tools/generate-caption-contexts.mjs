@@ -369,19 +369,27 @@ updated = replaceEntry(updated, 'caption-paragraph-in-list', {
 // closes the body (C2-B-024): the next definition below a footnote, the next
 // term or description below a description, also a list marker below an indented one.
 const noteEnd = closer => String.raw`^(?=[ \t]*(?:$|` + interrupt + String.raw`)|[ \t]+` + listMarker + '|' + closer + ')'
+// Behind the marker a block that holds no open text leaves nothing to continue, and a list
+// takes the next marker at column 0.
+const containerMarks = '(?:> +|' + listMarker + ')*'
+const closedOnMarkerLine = '(?=' + containerMarks + String.raw`(?:(?:#{1,6}|={1,6}) +\S|\*{3,}[ \t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\w-]*\[))`
+const listOnMarkerLine = '(?=(?:> +)*' + listMarker + ')'
 const noteParagraph = (begin, end) => ({ begin: begin + content, end, patterns: [...(begin.includes('G') ? plusMarker : []), ...include('caption-paragraph-inline')] })
 for (const [key, paragraph, closer] of [
   ['note-body', 'caption-paragraph-in-note', String.raw`\*?\[[^\]\n]+\]: `],
   ['description-text', 'caption-paragraph-in-description', String.raw`::? +(?![ \t]*$)`],
   ['nested-description-text', 'caption-paragraph-in-nested-description', String.raw`[ \t]+::? +(?![ \t]*$)|` + listMarker],
 ]) {
-  const markerLine = noteParagraph(String.raw`\G(?<=[ \t])`, noteEnd(closer))
-  updated = replaceEntry(updated, paragraph, { patterns: [noteParagraph(String.raw`^([ \t]+)`, noteEnd(closer)), markerLine] })
-  if (key === 'note-body') updated = replaceEntry(updated, 'caption-paragraph-on-note-marker-line', { patterns: [markerLine] })
+  const markerLine = [
+    [closedOnMarkerLine, noteEnd(String.raw`\S`)],
+    [listOnMarkerLine, noteEnd(closer + '|' + listMarker)],
+    ['', noteEnd(closer)],
+  ].map(([guard, end]) => noteParagraph(String.raw`\G(?<=[ \t])` + guard, end))
+  updated = replaceEntry(updated, paragraph, { patterns: [noteParagraph(String.raw`^([ \t]+)`, noteEnd(closer)), ...markerLine] })
   updated = replaceEntry(updated, key, {
     patterns: [
       // Text on a description's marker line comes before the block rules.
-      ...(key === 'note-body' ? [] : [markerLine]),
+      ...(key === 'note-body' ? [] : markerLine),
       ...repository['container-body'].patterns.map(rule =>
         rule.include === '#caption-paragraph-in-container' ? { include: '#' + paragraph } : rule),
     ],

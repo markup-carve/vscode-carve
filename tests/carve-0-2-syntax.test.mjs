@@ -302,3 +302,13 @@ for (const [line, scope] of [['```', FENCE], ['::: note', 'markup.other.div'], [
 test('a list marker below an indented description continues the outer list', () => {
   assert.equal(covered('- a\n\n  :: t\n  : d\n- b\n', 'markup.list.unnumbered.carve'), '- - ')
 })
+
+for (const [source, text] of [['[^1]: - a\n- x', '- x'], [':: t\n: - a\n- x', '- x']]) {
+  test(`${JSON.stringify(source)} opens a list item on its last line`, () => {
+    assert.ok(tokenize(source).some((t) => t.line === text && t.scopes.includes('markup.list.unnumbered.carve')))
+  })
+}
+
+test('a heading on a description marker line leaves no text to continue', () => {
+  assert.equal(covered(':: t\n: # H\n# J', HEADING), '# J')
+})

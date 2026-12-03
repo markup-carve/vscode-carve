@@ -79,9 +79,7 @@
 # ^ source.carve markup.list.definition.carve
 #  ^^ source.carve
 >> q
-#^ source.carve markup.quote.carve punctuation.definition.quote.carve
-# ^ source.carve markup.quote.carve
-#  ^^ source.carve markup.quote.carve
+#^^^^ source.carve
 >
 >Attr {title="a\"b"} keeps the whole quoted value
 #^^^^^^^^^^^^ source.carve
