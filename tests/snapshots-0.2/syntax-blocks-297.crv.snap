@@ -1,0 +1,17 @@
+>{#v}
+#^ source.carve meta.attributes.carve
+# ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
+#   ^ source.carve meta.attributes.carve
+>::youtube[Launch *video*]{.wide v=dQw4w9WgXcQ}
+#^^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#  ^^^^^^^ source.carve meta.leaf-extension.carve entity.name.function.extension.carve
+#         ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#          ^^^^^^^^^^^^^^ source.carve meta.leaf-extension.carve string.unquoted.extension.carve
+#                        ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#                         ^^^^^^^^^^^^^^^^^^^^^ source.carve meta.leaf-extension.carve meta.attributes.carve
+>
+>::embed[]
+#^^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#  ^^^^^ source.carve meta.leaf-extension.carve entity.name.function.extension.carve
+#       ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#        ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
