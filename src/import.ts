@@ -36,5 +36,7 @@ export interface ImportResult {
 export function convertToCarve(source: string, format: ImportFormat): ImportResult {
   // Markdown files are read as GFM, the dialect the 0.1 Markdown importer took.
   const result = importDocument(source, { from: format === 'markdown' ? 'gfm' : 'html' })
-  return { carve: result.source, diagnostics: result.diagnostics.length }
+  // The engine also assesses constructs it kept (`fidelity: 'preserved'`).
+  const lost = result.diagnostics.filter((item) => !('fidelity' in item) || item.fidelity !== 'preserved')
+  return { carve: result.source, diagnostics: lost.length }
 }

@@ -536,16 +536,16 @@
     "package": "vsce package"
   },
   "dependencies": {
-    "@markup-carve/carve": "github:markup-carve/carve-js#a5a7bbd2c474873b82c3cc01bda2e6948adb3473",
-    "@markup-carve/carve-lsp": "github:markup-carve/carve-lsp#5d1cb4f1ff8ef60286bdbed44f23ef565a73862f",
+    "@markup-carve/carve": "github:markup-carve/carve-js#33741febd8dfae2c97ebb780d69732b7811987c1",
+    "@markup-carve/carve-lsp": "github:markup-carve/carve-lsp#5950b7a420ddb1f11819e76aadde5eb4c72a8fe7",
     "vscode-languageclient": "^9.0.1",
     "vscode-oniguruma": "^1.5.1",
     "vscode-textmate": "^7.0.1"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "^11.11.1",
-    "@markup-carve/carve-css": "github:markup-carve/carve-css#ad402980774f107c239cc03afc13f8e18c634eb8",
-    "@markup-carve/carve-grammars": "github:markup-carve/carve-grammars#558680dd08616f3bb30a83d069e114b6ca899cde",
+    "@markup-carve/carve-css": "github:markup-carve/carve-css#97be10d15c453273c9ec648e1469716742576926",
+    "@markup-carve/carve-grammars": "github:markup-carve/carve-grammars#89b0aeef324a6a189c05652b5e285023ca80ace8",
     "@shikijs/themes": "^4.5.0",
     "@types/node": "^22.10.2",
     "@types/vscode": "^1.95.0",
@@ -558,6 +558,6 @@
     "vscode-tmgrammar-test": "^0.1.3"
   },
   "overrides": {
-    "@markup-carve/carve": "github:markup-carve/carve-js#a5a7bbd2c474873b82c3cc01bda2e6948adb3473"
+    "@markup-carve/carve": "github:markup-carve/carve-js#33741febd8dfae2c97ebb780d69732b7811987c1"
   }
 }
