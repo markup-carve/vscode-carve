@@ -20,7 +20,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { highlightedAt, spansOwnedBy, tokenize } from './grammar-attribution.mjs'
+import { TOP_LEVEL_COPY, highlightedAt, spansOwnedBy, tokenize } from './grammar-attribution.mjs'
 
 const rootFlag = process.argv.indexOf('--root')
 const root = rootFlag === -1
@@ -135,6 +135,7 @@ for (const [localName, fixture] of Object.entries(declarations.localOnlyRules)) 
 }
 
 for (const localName of Object.keys(local)) {
+  if (localName.endsWith(TOP_LEVEL_COPY)) continue
   const direct = Object.keys(upstream).some((name) => canonical(name) === canonical(localName))
   if (!direct && !declaredLocal.has(localName) && !structuralOnly(local[localName])) {
     problems.push(`local rule ${localName} has no direct upstream match and no declaration`)

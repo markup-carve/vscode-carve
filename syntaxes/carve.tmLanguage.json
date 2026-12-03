@@ -245,7 +245,7 @@
         }
       ]
     },
-    "typed-metadata-blocks": {
+    "metadata-block": {
       "patterns": [
         {
           "name": "meta.frontmatter.json.carve",
@@ -979,7 +979,7 @@
           "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$)",
           "patterns": [
             {
-              "include": "#typed-metadata-blocks"
+              "include": "#metadata-block"
             }
           ]
         }
@@ -1028,14 +1028,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1360,14 +1360,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1412,14 +1412,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1464,14 +1464,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1516,14 +1516,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1571,14 +1571,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1626,14 +1626,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1678,14 +1678,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1730,14 +1730,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1779,14 +1779,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1828,14 +1828,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -1891,14 +1891,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2223,14 +2223,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2275,14 +2275,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2327,14 +2327,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2379,14 +2379,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2434,14 +2434,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2489,14 +2489,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2541,14 +2541,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2593,14 +2593,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2642,14 +2642,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2691,14 +2691,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2743,14 +2743,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2795,14 +2795,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2847,14 +2847,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2899,14 +2899,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -2954,14 +2954,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3006,14 +3006,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3055,14 +3055,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3114,14 +3114,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3166,14 +3166,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3218,14 +3218,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3270,14 +3270,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3325,14 +3325,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3377,14 +3377,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -3426,14 +3426,14 @@
               "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
               "patterns": [
                 {
-                  "include": "#typed-metadata-blocks"
+                  "include": "#metadata-block"
                 },
                 {
                   "begin": "^[ \\t]*\\n",
                   "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
                   "patterns": [
                     {
-                      "include": "#typed-metadata-blocks"
+                      "include": "#metadata-block"
                     },
                     {
                       "include": "#caption-paragraph"
@@ -4362,7 +4362,7 @@
           "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
           "patterns": [
             {
-              "include": "#typed-metadata-blocks"
+              "include": "#metadata-block"
             },
             {
               "include": "#attributes"

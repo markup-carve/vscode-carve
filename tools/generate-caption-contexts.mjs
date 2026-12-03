@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { COLON_CONTAINER_LENGTHS } from './generate-fence-languages.mjs'
+import { TOP_LEVEL_COPY } from './grammar-attribution.mjs'
 
 const path = fileURLToPath(new URL('../syntaxes/carve.tmLanguage.json', import.meta.url))
 const source = readFileSync(path, 'utf8')
@@ -398,24 +399,24 @@ updated = replaceEntry(updated, 'caption-colon-tokenizer', {
 // A typed metadata block after line 1 needs a blank line above it (C2-B-232), and a list, a note
 // or a caption host takes the blank lines below it. Their top-level copies open the block
 // themselves; a div keeps the plain entries, because a typed opener is text in it.
-const TOP = '-at-top-level'
+const TOP = TOP_LEVEL_COPY
 const topLevel = ['captionable-blocks', 'captionable-blocks-in-list', 'captionable-blocks-in-container', 'lists', 'caption-list-body',
   'definitions', 'note-body', 'description-lists', 'description-body', 'description-text', 'nested-description-text']
 const bodies = ['caption-list-body', 'note-body', 'description-text', 'nested-description-text']
 const typedOpener = String.raw`---(?: ?)[A-Za-z0-9]+[ \t]*$`
 updated = replaceEntry(updated, 'metadata-after-a-blank-line', {
-  patterns: [{ begin: String.raw`^[ \t]*\n`, end: '^(?!' + typedOpener + ')', patterns: include('typed-metadata-blocks') }],
+  patterns: [{ begin: String.raw`^[ \t]*\n`, end: '^(?!' + typedOpener + ')', patterns: include('metadata-block') }],
 })
 // The gap of a caption host, held open for the block; below a second blank line a caption is text.
 const topLevelGap = {
   begin: String.raw`^[ \t]*\n`,
   end: '^(?!' + typedOpener + String.raw`|[ \t]*$)`,
   patterns: [
-    ...include('typed-metadata-blocks'),
+    ...include('metadata-block'),
     {
       begin: String.raw`^[ \t]*\n`,
       end: '^(?!' + typedOpener + String.raw`|[ \t]*$|[ \t]*\^ +\S)`,
-      patterns: include('typed-metadata-blocks', 'caption-paragraph'),
+      patterns: include('metadata-block', 'caption-paragraph'),
     },
   ],
 }
