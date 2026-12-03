@@ -29,12 +29,15 @@ export function importTargetPath(path: string): string {
 
 export interface ImportResult {
   carve: string
-  /** Constructs the importer dropped, unwrapped or degraded. */
+  /** Reported import losses and simplifications. */
   diagnostics: number
 }
 
 export function convertToCarve(source: string, format: ImportFormat): ImportResult {
   // Markdown files are read as GFM, the dialect the 0.1 Markdown importer took.
   const result = importDocument(source, { from: format === 'markdown' ? 'gfm' : 'html' })
-  return { carve: result.source, diagnostics: result.diagnostics.length }
+  return {
+    carve: result.source,
+    diagnostics: result.diagnostics.filter((entry) => entry.channel === 'render-loss').length,
+  }
 }

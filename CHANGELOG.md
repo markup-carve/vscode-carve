@@ -17,6 +17,7 @@ The extension reads, previews and edits documents as Carve 0.2.
 
 ### Fixes
 
+- Clean Markdown imports no longer show a dropped-construct warning. Import warnings count only reported losses and simplifications, including HTML whitespace normalization.
 - A table row followed by a `%%` comment is highlighted as a row (C2-B-167).
 - A line of many unclosed inline openers highlights in linear time instead of rescanning the line for each opener (#455).
 - `std::vec[0]` and names that end in `-` or `_` are text, not inline extensions, as Carve 0.2 reads them (#482).

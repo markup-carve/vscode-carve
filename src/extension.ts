@@ -1053,7 +1053,7 @@ async function importFile(uri: unknown): Promise<void> {
   await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(target))
   if (result.diagnostics > 0) {
     void vscode.window.showInformationMessage(
-      `Imported ${name}; ${result.diagnostics} HTML construct(s) were dropped or simplified.`,
+      `Imported ${name}; ${result.diagnostics} part(s) of the source were dropped or simplified.`,
     )
   }
 }
