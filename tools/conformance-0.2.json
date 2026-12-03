@@ -1,5 +1,5 @@
 {
- "commit": "1c8d567927ff22e99cb4950e226dbee29b127fd7",
+ "commit": "d2cb4d8878ea6144ad937ad01048b744d724dcfd",
  "examples": [
   {
    "id": "syntax-blocks-1",
@@ -1139,6 +1139,11 @@
    "html": "<ul>\n  <li>\n    <h1 id=\"In-an-item\">In an item</h1>\n  </li>\n</ul>"
   },
   {
+   "id": "syntax-blocks-297",
+   "input": "{#intro}\n::youtube[dQw4w9WgXcQ]{title=\"Never gonna give you up\" width=640}\n\n::embed[]",
+   "html": "<div id=\"intro\" class=\"ext-youtube\" title=\"Never gonna give you up\" width=\"640\">dQw4w9WgXcQ</div>\n<div class=\"ext-embed\"></div>"
+  },
+  {
    "id": "syntax-blocks-180",
    "input": "{{ data.csv @code:csv }}\nnext line",
    "html": "<p>{{ data.csv @code:csv }}</p>\n<p>next line</p>"
@@ -1429,7 +1434,7 @@
   {
    "id": "syntax-blocks-219",
    "input": "{header-rows=1}\n| a |\n| b |",
-   "html": "<table>\n  <tbody>\n    <tr><td>a</td></tr>\n    <tr><td>b</td></tr>\n  </tbody>\n</table>"
+   "html": "<table>\n  <thead>\n    <tr><td>a</td></tr>\n  </thead>\n  <tbody>\n    <tr><td>b</td></tr>\n  </tbody>\n</table>"
   },
   {
    "id": "syntax-blocks-220",
@@ -1648,6 +1653,11 @@
    "id": "syntax-inline-23",
    "input": "*bold*{.c} `code`{.c} <https://a.b>{.c} :note[x]{.c}",
    "html": "<p><strong class=\"c\">bold</strong> <code class=\"c\">code</code> <a href=\"https://a.b\" class=\"c\">https://a.b</a> <span class=\"ext-note c\">x</span></p>"
+  },
+  {
+   "id": "syntax-inline-133",
+   "input": ":x[a]{} and :x[a]{}{.c} and [a](u){}",
+   "html": "<p><span class=\"ext-x\">a</span> and <span class=\"ext-x c\">a</span> and <a href=\"u\">a</a>{}</p>"
   },
   {
    "id": "syntax-inline-24",
@@ -2028,6 +2038,11 @@
    "id": "syntax-inline-87",
    "input": "é@user and _@user",
    "html": "<p>é@user and _<span class=\"mention\"><strong>@user</strong></span></p>"
+  },
+  {
+   "id": "syntax-inline-132",
+   "input": "std::vec[0] and ::name[x] and \\::name[x] and :a-[x] and :a_b[x]",
+   "html": "<p>std::vec[0] and ::name[x] and :<span class=\"ext-name\">x</span> and :a-[x] and <span class=\"ext-a_b\">x</span></p>"
   },
   {
    "id": "syntax-inline-126",

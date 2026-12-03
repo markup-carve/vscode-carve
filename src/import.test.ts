@@ -23,7 +23,7 @@ test('the target is the sibling .crv with only the last extension swapped', () =
   assert.equal(importTargetPath('/docs/archive.tar.md'), '/docs/archive.tar.crv')
 })
 
-test('Markdown converts through the engine migration', () => {
+test('Markdown converts through the engine migration without counting clean assessments as losses', () => {
   const { carve, diagnostics } = convertToCarve('# Title\n\n**bold** and *em*\n', 'markdown')
   // C2-W-035: the 0.2 writer spells a heading with `=`.
   assert.equal(carve, '= Title\n\n*bold* and /em/\n')
@@ -57,13 +57,18 @@ test('Markdown import keeps the deactivated outer link as text', () => {
   )
 })
 
-test('HTML converts through the engine importer and counts its diagnostics', () => {
+test('HTML converts through the engine importer and counts only losses', () => {
   assert.deepEqual(convertToCarve('<h1>Title</h1><p><b>bold</b></p>', 'html'), {
     // C2-W-035: the 0.2 writer spells a heading with `=`.
     carve: '= Title\n\n*bold*\n',
     diagnostics: 0,
   })
-  assert.ok(convertToCarve('<p>x<script>alert(1)</script></p>', 'html').diagnostics > 0)
+  assert.equal(convertToCarve('<p>x<script>alert(1)</script></p>', 'html').diagnostics, 1)
+  assert.equal(convertToCarve('<a title="a\nb" href="/x">x</a>', 'html').diagnostics, 1)
+})
+
+test('Markdown counts a denied link once despite its degraded assessments', () => {
+  assert.equal(convertToCarve('[x](javascript:alert(1))\n', 'markdown').diagnostics, 1)
 })
 
 test('the explorer menu offers the import on every extension the command accepts', () => {
