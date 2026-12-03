@@ -4,7 +4,7 @@
   "scopeName": "source.carve",
   "patterns": [
     {
-      "include": "#captionable-blocks"
+      "include": "#captionable-blocks-at-top-level"
     },
     {
       "include": "#colon-containers"
@@ -49,13 +49,13 @@
       "include": "#block-quotes"
     },
     {
-      "include": "#lists"
+      "include": "#lists-at-top-level"
     },
     {
       "include": "#snippet-definition"
     },
     {
-      "include": "#definitions"
+      "include": "#definitions-at-top-level"
     },
     {
       "include": "#leaf-extension"
@@ -245,6 +245,4259 @@
         }
       ]
     },
+    "metadata-block": {
+      "patterns": [
+        {
+          "name": "meta.frontmatter.json.carve",
+          "contentName": "meta.embedded.block.json",
+          "begin": "^(---)(?: ?)(json)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.json"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.toml.carve",
+          "contentName": "meta.embedded.block.toml",
+          "begin": "^(---)(?: ?)(toml)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.toml"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.yaml.carve",
+          "contentName": "meta.embedded.block.yaml",
+          "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.yaml"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.json.carve",
+          "contentName": "meta.embedded.block.json",
+          "begin": "^(---)(?: ?)(json)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "name": "support.type.property-name.json",
+              "match": "\"(?:\\\\.|[^\"\\\\])*\"(?=\\s*:)"
+            },
+            {
+              "name": "string.quoted.double.json",
+              "begin": "\"",
+              "end": "\"",
+              "patterns": [
+                {
+                  "name": "constant.character.escape.json",
+                  "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9A-Fa-f]{4})"
+                }
+              ]
+            },
+            {
+              "name": "constant.language.json",
+              "match": "\\b(?:false|null|true)\\b"
+            },
+            {
+              "name": "constant.numeric.json",
+              "match": "-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?"
+            },
+            {
+              "name": "punctuation.separator.dictionary.pair.json",
+              "match": ":"
+            },
+            {
+              "name": "punctuation.definition.dictionary.json",
+              "match": "[{}\\[\\],]"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.toml.carve",
+          "contentName": "meta.embedded.block.toml",
+          "begin": "^(---)(?: ?)(toml)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "name": "comment.line.number-sign.toml",
+              "begin": "#",
+              "end": "$"
+            },
+            {
+              "name": "entity.name.section.toml",
+              "match": "^\\s*\\[\\[?.*?\\]\\]?\\s*$"
+            },
+            {
+              "name": "support.type.property-name.toml",
+              "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=[ \\t]*=)"
+            },
+            {
+              "name": "string.quoted.double.toml",
+              "begin": "\"",
+              "end": "\"",
+              "patterns": [
+                {
+                  "name": "constant.character.escape.toml",
+                  "match": "\\\\."
+                }
+              ]
+            },
+            {
+              "name": "string.quoted.single.toml",
+              "begin": "'",
+              "end": "'"
+            },
+            {
+              "name": "constant.language.toml",
+              "match": "\\b(?:false|true)\\b"
+            },
+            {
+              "name": "constant.numeric.toml",
+              "match": "\\b[+-]?(?:0x[\\dA-Fa-f_]+|0o[0-7_]+|0b[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[Ee][+-]?\\d[\\d_]*)?)\\b"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.yaml.carve",
+          "contentName": "meta.embedded.block.yaml",
+          "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          },
+          "patterns": [
+            {
+              "name": "comment.line.number-sign.yaml",
+              "begin": "#",
+              "end": "$"
+            },
+            {
+              "name": "entity.name.tag.yaml",
+              "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=\\s*:)"
+            },
+            {
+              "name": "string.quoted.double.yaml",
+              "begin": "\"",
+              "end": "\"",
+              "patterns": [
+                {
+                  "name": "constant.character.escape.yaml",
+                  "match": "\\\\."
+                }
+              ]
+            },
+            {
+              "name": "string.quoted.single.yaml",
+              "begin": "'",
+              "end": "'"
+            },
+            {
+              "name": "constant.language.yaml",
+              "match": "\\b(?:false|null|true)\\b"
+            },
+            {
+              "name": "constant.numeric.yaml",
+              "match": "\\b[+-]?(?:0x[\\dA-Fa-f]+|\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?)\\b"
+            },
+            {
+              "name": "punctuation.separator.key-value.yaml",
+              "match": ":"
+            }
+          ]
+        },
+        {
+          "name": "meta.frontmatter.unknown.carve",
+          "contentName": "meta.embedded.block.frontmatter",
+          "begin": "^(---)(?: ?)([A-Za-z0-9]+)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.begin.carve"
+            },
+            "2": {
+              "name": "entity.name.type.frontmatter.carve"
+            }
+          },
+          "end": "^(---)[ \\t]*$",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.frontmatter.end.carve"
+            }
+          }
+        }
+      ]
+    },
+    "caption-paragraph-in-description": {
+      "patterns": [
+        {
+          "begin": "^([ \\t]+)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$))",
+          "patterns": [
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$))",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        }
+      ]
+    },
+    "caption-paragraph-in-nested-description": {
+      "patterns": [
+        {
+          "begin": "^([ \\t]+)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        }
+      ]
+    },
+    "description-text": {
+      "patterns": [
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$))",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "include": "#captionable-blocks-in-container"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-description"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "nested-description-text": {
+      "patterns": [
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "include": "#captionable-blocks-in-container"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-nested-description"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "colon-container-body": {
+      "patterns": [
+        {
+          "include": "#captionable-blocks"
+        },
+        {
+          "include": "#colon-containers"
+        },
+        {
+          "include": "#frontmatter"
+        },
+        {
+          "include": "#frontmatter-after-line-1"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#code-block-at-an-indent"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists"
+        },
+        {
+          "include": "#snippet-definition"
+        },
+        {
+          "include": "#definitions"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#braced-comment"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "metadata-after-a-blank-line": {
+      "patterns": [
+        {
+          "begin": "^[ \\t]*\\n",
+          "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$)",
+          "patterns": [
+            {
+              "include": "#metadata-block"
+            }
+          ]
+        }
+      ]
+    },
+    "captionable-blocks-at-top-level": {
+      "patterns": [
+        {
+          "begin": "^(?=(?:[-*]|[0-9]+[.)]) +(?:(?:\\[[ xX]\\]) +)?(:{3,}) +(?:figure|>)[ \\t]*$)",
+          "end": "(?=^)",
+          "applyEndPatternLast": true,
+          "patterns": [
+            {
+              "include": "#lists-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^(?=> |>$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=((`)\\3{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\3)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "^(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=((`)\\2{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=((`)\\2{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\2)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\2)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "captionable-blocks-in-list-at-top-level": {
+      "patterns": [
+        {
+          "begin": "^(?=(?:[-*]|[0-9]+[.)]) +(?:(?:\\[[ xX]\\]) +)?(:{3,}) +(?:figure|>)[ \\t]*$)",
+          "end": "(?=^)",
+          "applyEndPatternLast": true,
+          "patterns": [
+            {
+              "include": "#lists-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^(?=> |>$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=((`)\\3{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\3)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?<=^((?:> )*>) )\\G(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?!\\1 ?[ \\t]*\\n))|(?<=^\\1 \\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-quoted"
+                }
+              ]
+            },
+            {
+              "begin": "^((?:> )*>)[ ]?[ \\t]*\\n",
+              "end": "^\\1 (\\^)( +)(?![ \\t]*$)([^ ].*)$|^(?:> ?)*[ \\t]*\\n|(?=^)",
+              "endCaptures": {
+                "0": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    },
+                    {
+                      "include": "#caption"
+                    }
+                  ]
+                }
+              },
+              "beginCaptures": {
+                "1": {
+                  "patterns": [
+                    {
+                      "include": "#caption-quote-prefix"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "^(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=\\|[^\\n]*\\|[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=((`)\\2{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=((`)\\2{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\2)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\2)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^[ \\t]*(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]*\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=:{3,} +(?:figure|>)[ \\t]*$)",
+          "end": "^[ \\t]{2,}(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]{2,}\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=> |>$)",
+          "end": "^[ \\t]+(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]+\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quote-on-marker-line"
+                },
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:> |>$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quote-on-marker-line"
+                },
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:\\|[^\\n]*\\|[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:((`)\\3{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\3)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-list"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?::{3,} +(?:figure|>)[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "captionable-blocks-in-container-at-top-level": {
+      "patterns": [
+        {
+          "include": "#captionable-blocks-at-top-level"
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=> |>$)",
+          "end": "^[ \\t]+(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^[ \\t]+\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quote-on-marker-line"
+                },
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:> |>$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#block-quote-on-marker-line"
+                },
+                {
+                  "include": "#block-quotes"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:(?:(!\\[)([^\\]]*)(\\]\\()((?![ \\t\\r\\n)])(?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]|\\((?:\\\\[()\\\\]|\\\\(?![()\\\\])|[^ \\t\\r\\n()\\\\]){0,256}\\)){0,256}\\)){0,2048})(?: (?:\"((?:\\\\\"|\\\\(?!\")|[^\"\\\\\\r\\n]){0,512})\"|'((?:\\\\'|\\\\(?!')|[^'\\\\\\r\\n]){0,512})'))?(\\))|(!\\[)([^\\]]*)(\\])(\\[)([^\\]\\n]*)(\\]))(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-image-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:\\|[^\\n]*\\|[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#table-row-behind-a-container-prefix"
+                },
+                {
+                  "include": "#tables"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:((`)\\3{2,})[ \\t]*([^`~\\s\\[\"]+)?[ \\t]*(?:(\"[^\"]*\")[ \\t]*(\\[[^\\]]*\\])?|(\\[[^\\]]*\\])[ \\t]*(\"[^\"]*\")?)?[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#code-fence-on-quote-marker-line"
+                },
+                {
+                  "include": "#code-blocks"
+                },
+                {
+                  "include": "#code-block-behind-a-container-prefix"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?:(\\$\\$)(`+)([^`]|[^`][\\s\\S]*?[^`])(\\3)(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G[ \\t]*(?=\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-math-on-host-line"
+                },
+                {
+                  "include": "#caption-prose-continuation-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^(?=([ \\t]+)(?::{3,} +(?:figure|>)[ \\t]*$))",
+          "end": "^\\1(\\^)( +)(?![ \\t]*$)([^ ].*)$|(?=^(?!\\G)(?![ \\t]*\\n))|(?<=^\\1\\^ +[^\\n]*)$|(?<=^(?:> ?)*[ \\t]*\\n)$",
+          "endCaptures": {
+            "0": {
+              "patterns": [
+                {
+                  "include": "#caption-quote-prefix"
+                },
+                {
+                  "include": "#caption"
+                }
+              ]
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\G(?=[ \\t]*\\S)",
+              "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|(?<=^(?:> ?)*[ \\t]*\\n)$",
+              "applyEndPatternLast": true,
+              "patterns": [
+                {
+                  "include": "#caption-colon-host-in-container"
+                }
+              ]
+            },
+            {
+              "begin": "^[ \\t]*\\n",
+              "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$)",
+              "patterns": [
+                {
+                  "include": "#metadata-block"
+                },
+                {
+                  "begin": "^[ \\t]*\\n",
+                  "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*$|[ \\t]*\\^ +\\S)",
+                  "patterns": [
+                    {
+                      "include": "#metadata-block"
+                    },
+                    {
+                      "include": "#caption-paragraph"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "lists-at-top-level": {
+      "patterns": [
+        {
+          "match": "^\\x{FEFF}?\\+[ \\t]*$"
+        },
+        {
+          "begin": "^([ \\t]*)([-*])( +)((?:[-*] +)*)(\\[[ xX_/>!?-]\\] +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.unnumbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            },
+            "4": {
+              "name": "punctuation.definition.list.begin.carve"
+            },
+            "5": {
+              "name": "constant.language.task-list.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t]{2})",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([-*])( +)((?:[-*] +)*)(\\[[ xX_/>!?-]\\] +)?(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.unnumbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            },
+            "4": {
+              "name": "punctuation.definition.list.begin.carve"
+            },
+            "5": {
+              "name": "constant.language.task-list.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([-*])(?=\\{\\s*(?:(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*)?\\}[ \\t]+[^ \\t\\n])",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.unnumbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t]{2,})",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)(\\.)( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([0-9][.)]|(?:[A-Za-z]\\.(?= )|[A-Za-z]\\)))( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t][ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([0-9]{2}[.)]|[ivxlcdm]{2}(?:\\.(?= )|\\))|[IVXLCDM]{2}(?:\\.(?= )|\\)))( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t][ \\t][ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([0-9]{3}[.)]|[ivxlcdm]{3}(?:\\.(?= )|\\))|[IVXLCDM]{3}(?:\\.(?= )|\\)))( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t][ \\t][ \\t][ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([0-9]{4,}[.)]|[ivxlcdm]{4,}(?:\\.(?= )|\\))|[IVXLCDM]{4,}(?:\\.(?= )|\\)))( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t][ \\t][ \\t][ \\t][ \\t]\\3)",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]*)([0-9]+[.)]|(?:[A-Za-z]\\.(?=\\{[^{}\\n]*\\} )|[A-Za-z]\\))|(?:[ivxlcdm]+\\.(?=\\{[^{}\\n]*\\} )|[ivxlcdm]+\\))|(?:[IVXLCDM]+\\.(?=\\{[^{}\\n]*\\} )|[IVXLCDM]+\\))|\\.)(?=\\{\\s*(?:(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*)?\\}[ \\t]+[^ \\t\\n])",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.numbered.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t]{2,})",
+          "patterns": [
+            {
+              "include": "#caption-list-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "include": "#description-lists-at-top-level"
+        }
+      ]
+    },
+    "caption-list-body-at-top-level": {
+      "patterns": [
+        {
+          "include": "#metadata-after-a-blank-line"
+        },
+        {
+          "include": "#captionable-blocks-in-list-at-top-level"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists-at-top-level"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-list"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "definitions-at-top-level": {
+      "patterns": [
+        {
+          "begin": "^(\\[\\^[^\\]]+\\]:)[ \\t]+(?:\\+[ \\t]*$|(?=\\S))",
+          "beginCaptures": {
+            "0": {
+              "name": "meta.footnote.definition.carve"
+            },
+            "1": {
+              "name": "constant.other.reference.footnote.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?![ \\t]{2})",
+          "patterns": [
+            {
+              "include": "#note-body-at-top-level"
+            }
+          ]
+        },
+        {
+          "name": "meta.link.reference.definition.carve",
+          "match": "^(\\[[^\\]]+\\]:)\\s+(\\S+)(?:( )(\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}))?",
+          "captures": {
+            "1": {
+              "name": "constant.other.reference.link.carve"
+            },
+            "2": {
+              "name": "markup.underline.link.carve"
+            },
+            "4": {
+              "name": "meta.attributes.carve",
+              "patterns": [
+                {
+                  "include": "#attribute-items"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "meta.abbreviation.definition.carve",
+          "match": "^(\\*)(\\[)([A-Za-z0-9]+)(\\])(:)\\s+(.*)$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.abbreviation.carve"
+            },
+            "2": {
+              "name": "punctuation.definition.abbreviation.carve"
+            },
+            "3": {
+              "name": "entity.name.abbreviation.carve"
+            },
+            "4": {
+              "name": "punctuation.definition.abbreviation.carve"
+            },
+            "5": {
+              "name": "punctuation.separator.carve"
+            },
+            "6": {
+              "name": "string.unquoted.abbreviation.carve"
+            }
+          }
+        }
+      ]
+    },
+    "note-body-at-top-level": {
+      "patterns": [
+        {
+          "include": "#metadata-after-a-blank-line"
+        },
+        {
+          "include": "#captionable-blocks-in-container-at-top-level"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists-at-top-level"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-note"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "description-lists-at-top-level": {
+      "patterns": [
+        {
+          "begin": "^(::)( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.definition.term.carve"
+            },
+            "1": {
+              "name": "keyword.control.definition.carve punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?![ \\t]*::?[ \\t])",
+          "patterns": [
+            {
+              "include": "#metadata-after-a-blank-line"
+            },
+            {
+              "begin": "\\G",
+              "end": "^(?=[ \\t]*$|[ \\t]*::?[ \\t]|[ \\t]*(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))",
+              "patterns": [
+                {
+                  "include": "#caption-paragraph-inline"
+                }
+              ]
+            },
+            {
+              "include": "#description-lists-at-top-level"
+            },
+            {
+              "include": "#description-body-fence-at-column-zero"
+            },
+            {
+              "include": "#description-body-at-top-level"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "^([ \\t]+)(::)( +)(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.definition.term.carve"
+            },
+            "2": {
+              "name": "keyword.control.definition.carve punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?![ \\t]*::?[ \\t])",
+          "patterns": [
+            {
+              "include": "#metadata-after-a-blank-line"
+            },
+            {
+              "begin": "\\G",
+              "end": "^(?=[ \\t]*$|[ \\t]*::?[ \\t]|[ \\t]*(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))",
+              "patterns": [
+                {
+                  "include": "#caption-paragraph-inline"
+                }
+              ]
+            },
+            {
+              "include": "#description-lists-at-top-level"
+            },
+            {
+              "include": "#description-body-fence-at-a-body-column"
+            },
+            {
+              "include": "#description-body-at-top-level"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        }
+      ]
+    },
+    "description-body-at-top-level": {
+      "patterns": [
+        {
+          "begin": "^(?=:)([ \\t]*)(:)[ \\t]+(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.definition.carve"
+            },
+            "2": {
+              "name": "keyword.control.definition.carve punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t])",
+          "patterns": [
+            {
+              "include": "#table-row-behind-a-container-prefix"
+            },
+            {
+              "include": "#description-text-at-top-level"
+            }
+          ]
+        },
+        {
+          "begin": "^(?=[ \\t])([ \\t]*)(:)[ \\t]+(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.definition.carve"
+            },
+            "2": {
+              "name": "keyword.control.definition.carve punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t])",
+          "patterns": [
+            {
+              "include": "#table-row-behind-a-container-prefix"
+            },
+            {
+              "include": "#nested-description-text-at-top-level"
+            }
+          ]
+        }
+      ]
+    },
+    "description-text-at-top-level": {
+      "patterns": [
+        {
+          "include": "#metadata-after-a-blank-line"
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|::? +(?![ \\t]*$))",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "include": "#captionable-blocks-in-container-at-top-level"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists-at-top-level"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-description"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
+    "nested-description-text-at-top-level": {
+      "patterns": [
+        {
+          "include": "#metadata-after-a-blank-line"
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|[ \\t]+::? +(?![ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
+        {
+          "include": "#captionable-blocks-in-container-at-top-level"
+        },
+        {
+          "include": "#comment-fence-on-marker-line"
+        },
+        {
+          "include": "#block-quote-on-marker-line"
+        },
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#thematic-break-behind-a-container-prefix"
+        },
+        {
+          "include": "#thematic-break"
+        },
+        {
+          "include": "#headings-behind-a-container-prefix"
+        },
+        {
+          "include": "#headings"
+        },
+        {
+          "include": "#code-block-behind-a-container-prefix"
+        },
+        {
+          "include": "#code-blocks"
+        },
+        {
+          "include": "#divs"
+        },
+        {
+          "include": "#table-row-behind-a-container-prefix"
+        },
+        {
+          "include": "#tables"
+        },
+        {
+          "include": "#block-quotes"
+        },
+        {
+          "include": "#lists-at-top-level"
+        },
+        {
+          "include": "#definitions-in-container"
+        },
+        {
+          "include": "#leaf-extension"
+        },
+        {
+          "include": "#caption-paragraph-in-nested-description"
+        },
+        {
+          "include": "#links"
+        },
+        {
+          "include": "#images"
+        },
+        {
+          "include": "#footnotes"
+        },
+        {
+          "include": "#citations"
+        },
+        {
+          "include": "#code-callouts"
+        },
+        {
+          "include": "#critic-markup"
+        },
+        {
+          "include": "#forced-emphasis"
+        },
+        {
+          "include": "#sup-sub"
+        },
+        {
+          "include": "#attribute-text-guards"
+        },
+        {
+          "include": "#attributes"
+        },
+        {
+          "include": "#raw-inline"
+        },
+        {
+          "include": "#inline-literal"
+        },
+        {
+          "include": "#inline-code"
+        },
+        {
+          "include": "#trailing-comment"
+        },
+        {
+          "include": "#snippet-use"
+        },
+        {
+          "include": "#include-directive"
+        },
+        {
+          "include": "#math"
+        },
+        {
+          "include": "#autolink"
+        },
+        {
+          "include": "#extension-inline"
+        },
+        {
+          "include": "#emphasis"
+        },
+        {
+          "include": "#mentions-tags"
+        },
+        {
+          "include": "#smart-typography"
+        },
+        {
+          "include": "#hard-break"
+        }
+      ]
+    },
     "frontmatter-after-line-1": {
       "comment": "A typed metadata block after line 1 (C2-B-232, C2-B-233, C2-B-164): `---yaml`, `---toml`, `---json` or another one-word format at column 0, glued or after one space. It needs a blank line or pending attribute lines directly above, and a line cannot see the one above it, so the openers live in a region that a blank line or an attribute line opens and that stays open only across attribute lines. A bare `---` stays text.",
       "patterns": [
@@ -253,263 +4506,7 @@
           "end": "^(?!---(?: ?)[A-Za-z0-9]+[ \\t]*$|[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*(?!\\{_[^\\n]*_\\}[ \\t]*$)\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)",
           "patterns": [
             {
-              "name": "meta.frontmatter.json.carve",
-              "contentName": "meta.embedded.block.json",
-              "begin": "^(---)(?: ?)(json)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "include": "source.json"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.toml.carve",
-              "contentName": "meta.embedded.block.toml",
-              "begin": "^(---)(?: ?)(toml)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "include": "source.toml"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.yaml.carve",
-              "contentName": "meta.embedded.block.yaml",
-              "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "include": "source.yaml"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.json.carve",
-              "contentName": "meta.embedded.block.json",
-              "begin": "^(---)(?: ?)(json)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "name": "support.type.property-name.json",
-                  "match": "\"(?:\\\\.|[^\"\\\\])*\"(?=\\s*:)"
-                },
-                {
-                  "name": "string.quoted.double.json",
-                  "begin": "\"",
-                  "end": "\"",
-                  "patterns": [
-                    {
-                      "name": "constant.character.escape.json",
-                      "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9A-Fa-f]{4})"
-                    }
-                  ]
-                },
-                {
-                  "name": "constant.language.json",
-                  "match": "\\b(?:false|null|true)\\b"
-                },
-                {
-                  "name": "constant.numeric.json",
-                  "match": "-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?"
-                },
-                {
-                  "name": "punctuation.separator.dictionary.pair.json",
-                  "match": ":"
-                },
-                {
-                  "name": "punctuation.definition.dictionary.json",
-                  "match": "[{}\\[\\],]"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.toml.carve",
-              "contentName": "meta.embedded.block.toml",
-              "begin": "^(---)(?: ?)(toml)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "name": "comment.line.number-sign.toml",
-                  "begin": "#",
-                  "end": "$"
-                },
-                {
-                  "name": "entity.name.section.toml",
-                  "match": "^\\s*\\[\\[?.*?\\]\\]?\\s*$"
-                },
-                {
-                  "name": "support.type.property-name.toml",
-                  "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=[ \\t]*=)"
-                },
-                {
-                  "name": "string.quoted.double.toml",
-                  "begin": "\"",
-                  "end": "\"",
-                  "patterns": [
-                    {
-                      "name": "constant.character.escape.toml",
-                      "match": "\\\\."
-                    }
-                  ]
-                },
-                {
-                  "name": "string.quoted.single.toml",
-                  "begin": "'",
-                  "end": "'"
-                },
-                {
-                  "name": "constant.language.toml",
-                  "match": "\\b(?:false|true)\\b"
-                },
-                {
-                  "name": "constant.numeric.toml",
-                  "match": "\\b[+-]?(?:0x[\\dA-Fa-f_]+|0o[0-7_]+|0b[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[Ee][+-]?\\d[\\d_]*)?)\\b"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.yaml.carve",
-              "contentName": "meta.embedded.block.yaml",
-              "begin": "^(---)(?: ?)(yaml|yml)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              },
-              "patterns": [
-                {
-                  "name": "comment.line.number-sign.yaml",
-                  "begin": "#",
-                  "end": "$"
-                },
-                {
-                  "name": "entity.name.tag.yaml",
-                  "match": "^[ \\t]*[A-Za-z_][\\w.-]*(?=\\s*:)"
-                },
-                {
-                  "name": "string.quoted.double.yaml",
-                  "begin": "\"",
-                  "end": "\"",
-                  "patterns": [
-                    {
-                      "name": "constant.character.escape.yaml",
-                      "match": "\\\\."
-                    }
-                  ]
-                },
-                {
-                  "name": "string.quoted.single.yaml",
-                  "begin": "'",
-                  "end": "'"
-                },
-                {
-                  "name": "constant.language.yaml",
-                  "match": "\\b(?:false|null|true)\\b"
-                },
-                {
-                  "name": "constant.numeric.yaml",
-                  "match": "\\b[+-]?(?:0x[\\dA-Fa-f]+|\\d*\\.?\\d+(?:[Ee][+-]?\\d+)?)\\b"
-                },
-                {
-                  "name": "punctuation.separator.key-value.yaml",
-                  "match": ":"
-                }
-              ]
-            },
-            {
-              "name": "meta.frontmatter.unknown.carve",
-              "contentName": "meta.embedded.block.frontmatter",
-              "begin": "^(---)(?: ?)([A-Za-z0-9]+)[ \\t]*$",
-              "beginCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.begin.carve"
-                },
-                "2": {
-                  "name": "entity.name.type.frontmatter.carve"
-                }
-              },
-              "end": "^(---)[ \\t]*$",
-              "endCaptures": {
-                "1": {
-                  "name": "punctuation.definition.frontmatter.end.carve"
-                }
-              }
+              "include": "#metadata-block"
             },
             {
               "include": "#attributes"
@@ -2095,7 +6092,7 @@
       "patterns": [
         {
           "comment": "Definition-list DEFINITION line: a single `:` marker opening the body. A BEGIN/END CONTAINER, because a `<dd>` carries a content column the way a list item does, and because block rules belong to the body rather than to the term above it. The marker keeps its scope through capture 0 rather than a rule-level `name`, which would paint the whole region. Reachable ONLY from `#description-lists`, so a `:` line with no `::` term above it stays prose (markup-carve/vscode-carve#326). THE REGION ENDS on the first non-blank line not indented past the marker, which is what hands a sibling `:` body, a following `::` term and the line that ends the whole list back to the enclosing term region - it has to, because vscode-textmate does not test an enclosing region's `end` while this one is open. ITS OWN MARKER LINE READS INLINE ONLY: the `\\G` rules in `#container-body` otherwise fire behind the marker and paint a block there, and the engine renders `:  + a |` as body text, not as a table continuation. That child ends at `$`, so it never holds this region open past one line.",
-          "begin": "^([ \\t]*)(:)[ \\t]+(?![ \\t]*$)",
+          "begin": "^(?=:)([ \\t]*)(:)[ \\t]+(?![ \\t]*$)",
           "beginCaptures": {
             "0": {
               "name": "markup.list.definition.carve"
@@ -2111,10 +6108,27 @@
               "include": "#table-row-behind-a-container-prefix"
             },
             {
-              "include": "#caption-paragraph-on-note-marker-line"
+              "include": "#description-text"
+            }
+          ]
+        },
+        {
+          "begin": "^(?=[ \\t])([ \\t]*)(:)[ \\t]+(?![ \\t]*$)",
+          "beginCaptures": {
+            "0": {
+              "name": "markup.list.definition.carve"
+            },
+            "2": {
+              "name": "keyword.control.definition.carve punctuation.definition.list.begin.carve"
+            }
+          },
+          "end": "^(?![ \\t]*$)(?!\\1[ \\t])",
+          "patterns": [
+            {
+              "include": "#table-row-behind-a-container-prefix"
             },
             {
-              "include": "#note-body"
+              "include": "#nested-description-text"
             }
           ]
         }
@@ -6369,7 +10383,7 @@
       "patterns": [
         {
           "begin": "^([ \\t]+)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
-          "end": "^(?=[ \\t]*$|\\S)|^(?=[ \\t]+(?:[ \\t]*$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +))",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\*?\\[[^\\]\\n]+\\]: )",
           "patterns": [
             {
               "include": "#caption-paragraph-inline"
@@ -6377,8 +10391,8 @@
           ]
         },
         {
-          "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
-          "end": "^(?=[ \\t]*$|\\S)|^(?=[ \\t]+(?:[ \\t]*$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +))",
+          "begin": "\\G(?<=[ \\t])(?=(?:> +|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)*(?:(?:#{1,6}|={1,6}) +\\S|\\*{3,}[ \\t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\\w-]*\\[))(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\S)",
           "patterns": [
             {
               "include": "#plus-marker-after-opener"
@@ -6387,14 +10401,22 @@
               "include": "#caption-paragraph-inline"
             }
           ]
-        }
-      ]
-    },
-    "caption-paragraph-on-note-marker-line": {
-      "patterns": [
+        },
+        {
+          "begin": "\\G(?<=[ \\t])(?=(?:> +)*(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\*?\\[[^\\]\\n]+\\]: |(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +)",
+          "patterns": [
+            {
+              "include": "#plus-marker-after-opener"
+            },
+            {
+              "include": "#caption-paragraph-inline"
+            }
+          ]
+        },
         {
           "begin": "\\G(?<=[ \\t])(?![ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\}(?:[ \\t]*\\{\\s*(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?)(?:\\s+(?::(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?|[.#][A-Za-z_][\\w-]*|[A-Za-z_][\\w-]*(?:=(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[^\\s\"'{}]+))?))*\\s*\\})*[ \\t]*$)(?=[ \\t]*\\S)",
-          "end": "^(?=[ \\t]*$|\\S)|^(?=[ \\t]+(?:[ \\t]*$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$)|(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +))",
+          "end": "^(?=[ \\t]*(?:$|(?:%%[ \\t]*#(?:region|endregion)\\b|\\*{3,}[ \\t]*$|%{3,}(?: |$)|`{3,}|:{3,}(?: |$)|\\|[^\\n]*\\|[ \\t]*$))|[ \\t]+(?:[-*]|[0-9]+[.)]|[A-Za-z]\\.(?= )|[A-Za-z]\\)|[ivxlcdmIVXLCDM]+\\.(?= )|[ivxlcdmIVXLCDM]+\\)|\\.) +|\\*?\\[[^\\]\\n]+\\]: )",
           "patterns": [
             {
               "include": "#plus-marker-after-opener"
@@ -6487,7 +10509,7 @@
               "include": "#typed-metadata-opener-as-text"
             },
             {
-              "include": "$self"
+              "include": "#colon-container-body"
             }
           ]
         },
@@ -6570,7 +10592,7 @@
               "include": "#typed-metadata-opener-as-text"
             },
             {
-              "include": "$self"
+              "include": "#colon-container-body"
             }
           ]
         },
@@ -6653,7 +10675,7 @@
               "include": "#typed-metadata-opener-as-text"
             },
             {
-              "include": "$self"
+              "include": "#colon-container-body"
             }
           ]
         },
@@ -6736,7 +10758,7 @@
               "include": "#typed-metadata-opener-as-text"
             },
             {
-              "include": "$self"
+              "include": "#colon-container-body"
             }
           ]
         }
