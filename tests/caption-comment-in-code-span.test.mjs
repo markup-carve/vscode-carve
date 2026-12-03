@@ -285,8 +285,9 @@ for (const first of ['item', '![a](i.png)']) {
     assert.ok(!covered('- ' + first + '\n![b](j.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
   })
 }
-test('a document image after a footnote starts its own caption slot', () => {
-  assert.ok(covered('[^n]: intro\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
+test('an image starts its own caption slot below a footnote, not inside its text (C2-B-024)', () => {
+  assert.ok(covered('[^n]: intro\n\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
+  assert.ok(!covered('[^n]: intro\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
 })
 test('the first image in a footnote body can take a caption', () => {
   assert.ok(covered('[^n]: ![a](i.png)\n  ^ cap', 'markup.table.caption').includes('^ cap'))

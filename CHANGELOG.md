@@ -20,6 +20,8 @@ The extension reads, previews and edits documents as Carve 0.2.
 - A table row followed by a `%%` comment is highlighted as a row (C2-B-167).
 - A line of many unclosed inline openers highlights in linear time instead of rescanning the line for each opener (#455).
 - `std::vec[0]` and names that end in `-` or `_` are text, not inline extensions, as Carve 0.2 reads them (#482).
+- A line directly under description or footnote text is highlighted as text, not as the heading, quote or list it would open elsewhere (#484).
+- A typed metadata block after a list, a quote, a fence, a table, a description list or a footnote is highlighted (#486).
 
 ### Improvements
 
