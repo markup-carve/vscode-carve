@@ -892,6 +892,7 @@
         "punctuation.separator.include",
         "punctuation.definition.directive.begin.carve",
         "punctuation.definition.directive.end.carve",
+        "punctuation.definition.snippet",
         "punctuation.definition.extension",
         "punctuation.definition.citation",
         "punctuation.definition.literal",
@@ -919,6 +920,13 @@
     },
     {
       "scope": "variable.other.citation.key",
+      "settings": {
+        "foreground": "#79b8ff",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": "variable.other.snippet",
       "settings": {
         "foreground": "#79b8ff",
         "fontStyle": "bold"

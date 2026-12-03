@@ -1,0 +1,14 @@
+>std::vec[0] and ::name[x] and \::name[x] and :a-[x] and :a_b[x]
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#                              ^^ source.carve constant.character.escape.carve
+#                                ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                 ^^^^ source.carve meta.extension.inline.carve entity.name.function.extension.carve
+#                                     ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                      ^ source.carve meta.extension.inline.carve string.unquoted.extension.carve
+#                                       ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                        ^^^^^^^^^^^^^^^^ source.carve
+#                                                        ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                                         ^^^ source.carve meta.extension.inline.carve entity.name.function.extension.carve
+#                                                            ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                                             ^ source.carve meta.extension.inline.carve string.unquoted.extension.carve
+#                                                              ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
