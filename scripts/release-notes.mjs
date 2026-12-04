@@ -39,8 +39,8 @@ const REPO = 'https://github.com/markup-carve/vscode-carve'
 // cannot afford to skim past.
 const TARGET = [
   ['Breaking', ['Breaking', 'Removed']],
-  ['Fixes', ['Fixed']],
-  ['Improvements', ['Added', 'Changed']],
+  ['Fixes', ['Fixed', 'Fixes']],
+  ['Improvements', ['Added', 'Changed', 'Improvements']],
 ]
 
 const lines = readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8').split('\n')
@@ -65,6 +65,7 @@ for (const line of lines.slice(at + 1, next === -1 ? lines.length : next)) {
     continue
   }
   if (current === undefined) continue
+  if (/^\*\*Full Changelog\*\*:/.test(line)) continue
   const bucket = sections.get(current)
   if (line.startsWith('- ')) bucket.push(line.slice(2).trim())
   else if (line.trim() !== '' && bucket.length > 0) bucket[bucket.length - 1] += ` ${line.trim()}`

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 The extension reads, previews and edits documents as Carve 0.2.
 
 ### Breaking
@@ -23,6 +25,7 @@ The extension reads, previews and edits documents as Carve 0.2.
 - `std::vec[0]` and names that end in `-` or `_` are text, not inline extensions, as Carve 0.2 reads them (#482).
 - A line directly under description or footnote text is highlighted as text, not as the heading, quote or list it would open elsewhere (#484).
 - A typed metadata block after a list, a quote, a fence, a table, a description list or a footnote is highlighted (#486).
+- Reference labels that wrap over a line receive the same syntax color as labels on one line (#493).
 
 ### Improvements
 
@@ -31,6 +34,8 @@ The extension reads, previews and edits documents as Carve 0.2.
 - Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) are highlighted (#481).
 - Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#482).
 - Typed metadata blocks (`---yaml`, `---toml`, `---json`) are highlighted after line 1 (#485).
+
+**Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.1.19...v0.2.0
 
 ## [0.1.19] - 2026-11-26
 

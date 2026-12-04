@@ -452,7 +452,7 @@ let twoParserMismatches = 0
 // The key is whatever `package.json` declares - a published version once both
 // packages were on npm, a 40-hex revision before that. Either way it is the one
 // string that changes when the engine moves, which is all this key has to be.
-const ENGINE_PIN = 'github:markup-carve/carve-js#c09f4250a541ad80d8aff0028860c839b2504006'
+const ENGINE_PIN = '0.2.0'
 const ENGINE_LAG = {}
 const lagWaived = []
 const lagStale = []

@@ -172,23 +172,20 @@ here, which goes stale at every release.
 
 ## Release notes
 
-`scripts/release-notes.mjs <version>` prints the release body for a version,
-derived from that version's `CHANGELOG.md` section:
+`scripts/release-notes.mjs <version>` prints a draft from that version's
+`CHANGELOG.md` section:
 
 ```bash
-node scripts/release-notes.mjs 0.1.12
+node scripts/release-notes.mjs 0.2.0
 ```
 
-`Fixed` becomes Fixes, `Added` and `Changed` become Improvements, `Breaking` and
-`Removed` become Breaking, and Breaking is printed first. Bullets keep their
-wording, unwrapped to one line and with the bold lead-in flattened. The footer
-compares against whichever version's section follows in the file.
+`Fixed` and `Fixes` become Fixes; `Added`, `Changed` and `Improvements` become
+Improvements; `Breaking` and `Removed` become Breaking. Bullets keep their
+wording, unwrapped to one line, and the footer links the previous release.
 
-Derive rather than write the two by hand. The release workflow refuses to
-publish without a draft, so the draft tends to get written first and the
-CHANGELOG reconciled afterwards, which is how the two drift. Re-running this
-reproduces the body byte for byte, so a diff against the published draft is
-evidence that one of them moved.
+Use the output as a completeness checklist, then edit the draft to plain words
+under 220 words with Breaking first. Compare it with the changelog once more
+before publishing so no user-visible change is omitted.
 
 It refuses to print an empty body, a version with no section, and a CHANGELOG
 section it has no heading for, rather than silently dropping entries.

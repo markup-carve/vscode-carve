@@ -1,5 +1,7 @@
 .github/**
 .gitignore
+_*
+_*/**
 .playwright-mcp/**
 .vscode/**
 .vscode-test/**
@@ -26,3 +28,4 @@ node_modules/**/*.map
 node_modules/**/*.ts
 node_modules/**/*.md
 !node_modules/**/README.md
+.changelog-exempt
