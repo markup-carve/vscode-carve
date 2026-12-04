@@ -13,11 +13,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The extension activates again. The 0.2.0 package left out a file its language server loads, so preview, diagnostics and formatting did not start (#495).
 - A comment block closed by a longer `%` run no longer colors the rest of the document as a comment (#490, #497).
 
-**Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.2.0...v0.2.1
-
 ### Improvements
 
-- Headings of levels 1 to 3 use a larger font in the editor (#491).
+- Headings of levels 1 to 3 use a larger font in the editor (#491, #498).
+
+**Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.2.0...v0.2.1
 
 ## [0.2.0] - 2026-12-04
 
