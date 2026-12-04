@@ -168,7 +168,7 @@ jobs:
     name: Build and publish extension
     needs: [tag]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     # The publish tokens are mapped to job env so the guard below can read them.
     # They used to gate the publish steps with `if: env.X != ''`, so a missing
     # token SKIPPED the publish and the job still went green - which is exactly
@@ -246,7 +246,7 @@ jobs:
       # Both registries index asynchronously: Open VSX served a 404 for minutes
       # after the v0.1.1 publish it had already accepted, and the VS Code
       # Marketplace runs the vsix through validation before the gallery serves
-      # it. So this retries for a quarter of an hour before it concludes
+      # it. So this retries for half an hour before it concludes
       # anything - and then it FAILS, because by that point the publish has
       # already happened and a red job is the only remaining way to say that
       # what a user can install is not what was tagged.
@@ -272,7 +272,7 @@ jobs:
 
           ovsx_seen=""
           vsce_seen=""
-          for _ in $(seq 1 20); do
+          for _ in $(seq 1 40); do
             if [ "$ovsx_seen" != "$want" ]; then ovsx_seen="$(ovsx_served)"; fi
             if [ "$vsce_seen" != "$want" ]; then vsce_seen="$(vsce_served)"; fi
             if [ "$ovsx_seen" = "$want" ] && [ "$vsce_seen" = "$want" ]; then

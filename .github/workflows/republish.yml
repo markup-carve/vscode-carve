@@ -23,7 +23,7 @@ jobs:
   republish:
     name: Publish an existing tag
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: release
     env:
       VSCE_PAT: ${{ secrets.VSCE_PAT }}
@@ -94,7 +94,7 @@ jobs:
 
           ovsx_seen=""
           vsce_seen=""
-          for _ in $(seq 1 20); do
+          for _ in $(seq 1 40); do
             if [ "$ovsx_seen" != "$want" ]; then ovsx_seen="$(ovsx_served)"; fi
             if [ "$vsce_seen" != "$want" ]; then vsce_seen="$(vsce_served)"; fi
             if [ "$ovsx_seen" = "$want" ] && [ "$vsce_seen" = "$want" ]; then
