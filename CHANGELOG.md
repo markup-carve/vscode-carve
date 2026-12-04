@@ -6,17 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixes
+## [0.2.1] - 2026-12-04
 
-- A comment block closed by a longer `%` run no longer colors the rest of the document as a comment (#490).
-
-### Improvements
-
-- Headings of levels 1 to 3 use a larger font in the editor (#491).
-
-## [0.2.0] - 2026-12-04
-
-The extension reads, previews and edits documents as Carve 0.2.
+The extension reads, previews and edits documents as Carve 0.2. It replaces the 0.2.0 package on the marketplaces, whose language server did not start (#495).
 
 ### Breaking
 
@@ -34,6 +26,7 @@ The extension reads, previews and edits documents as Carve 0.2.
 - A line directly under description or footnote text is highlighted as text, not as the heading, quote or list it would open elsewhere (#484).
 - A typed metadata block after a list, a quote, a fence, a table, a description list or a footnote is highlighted (#486).
 - Reference labels that wrap over a line receive the same syntax color as labels on one line (#493).
+- A comment block closed by a longer `%` run no longer colors the rest of the document as a comment (#490, #497).
 
 ### Improvements
 
@@ -42,8 +35,9 @@ The extension reads, previews and edits documents as Carve 0.2.
 - Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) are highlighted (#481).
 - Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#482).
 - Typed metadata blocks (`---yaml`, `---toml`, `---json`) are highlighted after line 1 (#485).
+- Headings of levels 1 to 3 use a larger font in the editor (#491, #498).
 
-**Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.1.19...v0.2.0
+**Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.1.19...v0.2.1
 
 ## [0.1.19] - 2026-11-26
 
