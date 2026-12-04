@@ -13,7 +13,7 @@
 #^^^ source.carve meta.frontmatter.yaml.carve punctuation.definition.frontmatter.end.carve
 >
 ># YAML body
-#^ source.carve markup.heading.carve punctuation.definition.heading.carve
-# ^ source.carve markup.heading.carve
-#  ^^^^^^^^^^ source.carve markup.heading.carve entity.name.section.carve
+#^ source.carve markup.heading.carve markup.heading.#.carve punctuation.definition.heading.carve
+# ^ source.carve markup.heading.carve markup.heading.#.carve
+#  ^^^^^^^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve
 >

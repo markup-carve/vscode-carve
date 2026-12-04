@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A comment block closed by a longer `%` run no longer colors the rest of the document as a comment (#490).
 
+### Improvements
+
+- Headings of levels 1 to 3 use a larger font in the editor (#491).
+
 ## [0.2.0] - 2026-12-04
 
 The extension reads, previews and edits documents as Carve 0.2.
