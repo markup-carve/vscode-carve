@@ -99,7 +99,7 @@ test('the export CDN revision matches the installed carve-grammars package', () 
   assert.equal(packageEntry.version, installed.version)
   assert.match(packageEntry.resolved ?? '', /registry\.npmjs\.org\/@markup-carve\/carve-grammars/)
   const revision = installed.version
-  assert.equal(revision, '0.2.0')
+  assert.equal(revision, '0.2.1')
   for (const src of scriptSrcs(exportHtmlDocument('x')).filter((s) => s.includes('/carve-grammars@'))) {
     assert.ok(src.includes(`@markup-carve/carve-grammars@${revision}/`), `${src} is not carve-grammars ${revision}`)
   }
