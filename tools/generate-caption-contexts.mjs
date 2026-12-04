@@ -41,9 +41,8 @@ function frame(begin, children, prefix = '', quoted = false) {
     patterns: [phase, gap],
   }
 }
-if (repository.images.patterns.some(rule => typeof rule.match !== 'string')) {
-  throw new Error('Image recognizers must remain match rules')
-}
+const imageRecognizers = repository.images.patterns.filter(rule => typeof rule.match === 'string')
+if (imageRecognizers.length !== 2) throw new Error('Expected two single-line image recognizers')
 const attributeMatch = repository.attributes.patterns[1]?.match
 const payloadStart = attributeMatch?.indexOf(String.raw`\{\s*(?:`) ?? -1
 if (payloadStart < 0) throw new Error('Strict attribute payload changed')
@@ -60,7 +59,7 @@ const interrupt = String.raw`(?:%%[ \t]*#(?:region|endregion)\b|\*{3,}[ \t]*$|%{
 const listMarker = String.raw`(?:[-*]|[0-9]+[.)]|[A-Za-z]\.(?= )|[A-Za-z]\)|[ivxlcdmIVXLCDM]+\.(?= )|[ivxlcdmIVXLCDM]+\)|\.) +`
 const containerInterrupt = '(?:' + interrupt + '|' + listMarker + String.raw`|: +)`
 const containerBlockStart = '(?:' + blockStart + '|' + listMarker + String.raw`|:: +|: +)`
-const image = '(?:' + repository.images.patterns.map(rule => rule.match).join('|') + ')' + String.raw`(?:[ \t]*` + attribute + String.raw`)*[ \t]*$`
+const image = '(?:' + imageRecognizers.map(rule => rule.match).join('|') + ')' + String.raw`(?:[ \t]*` + attribute + String.raw`)*[ \t]*$`
 const fence = repository['code-blocks'].patterns.find(rule => rule.begin)?.begin.slice(1)
 if (!fence || !fence.includes(String.raw`\2`)) throw new Error('Generic fence capture layout changed')
 const partialImage = String.raw`!\[[^\]\n]*$`
@@ -73,7 +72,7 @@ const hosts = [
   ['math', math, include('caption-math-on-host-line', 'caption-prose-continuation')],
   ['colon', String.raw`:{3,} +(?:figure|>)[ \t]*$`, include('caption-colon-host')],
 ]
-const closingImage = '(?:' + repository.images.patterns.map(rule => {
+const closingImage = '(?:' + imageRecognizers.map(rule => {
   const marker = rule.match.includes(String.raw`(\]\()`) ? String.raw`(\]\()` : String.raw`(\])`
   const start = rule.match.indexOf(marker)
   if (start < 0) throw new Error('Image closing syntax changed')
