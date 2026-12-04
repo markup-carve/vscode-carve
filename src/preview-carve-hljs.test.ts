@@ -75,9 +75,9 @@ test('the preview loads the csv and tsv grammar right after the carve grammar', 
 test('the export loads the grammars, csv and tsv included, and table palette from the CDN', () => {
   const srcs = scriptSrcs(exportHtmlDocument('x'))
   const hljs = srcs.findIndex((s) => s.includes('/highlight.min.js'))
-  assert.equal(srcs[hljs + 1], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.0/highlightjs/carve.js')
-  assert.equal(srcs[hljs + 2], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.0/highlightjs/delimited.js')
-  assert.match(exportHtmlDocument('x'), /carve-grammars@0.2.0\/shiki\/table-tokens\.css/)
+  assert.equal(srcs[hljs + 1], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/highlightjs/carve.js')
+  assert.equal(srcs[hljs + 2], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/highlightjs/delimited.js')
+  assert.match(exportHtmlDocument('x'), /carve-grammars@0.2.1\/shiki\/table-tokens\.css/)
   assert.match(exportHtmlDocument('x'), /setAttribute\('data-theme', colorScheme\?\.matches \? 'dark' : 'light'\)/)
   assert.match(exportHtmlDocument('x'), /@media \(prefers-color-scheme: dark\)[\s\S]*--carve-syntax-list: #f2cc60/)
   const dark = (JSON.parse(readFileSync(join(grammarsDir, 'themes', 'palette.json'), 'utf8')) as { dark: Record<string, string> }).dark
