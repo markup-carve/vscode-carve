@@ -52,14 +52,14 @@
 #  ^^^^^^^^^^^ source.carve
 >
 ># Heading [read][unclosed
-#^ source.carve markup.heading.carve punctuation.definition.heading.carve
-# ^ source.carve markup.heading.carve
-#  ^^^^^^^^ source.carve markup.heading.carve entity.name.section.carve
-#          ^ source.carve markup.heading.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.begin.carve
-#           ^^^^ source.carve markup.heading.carve entity.name.section.carve meta.link.reference.carve string.other.link.title.carve
-#               ^ source.carve markup.heading.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.end.carve
-#                ^ source.carve markup.heading.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.begin.carve
-#                 ^^^^^^^^^ source.carve markup.heading.carve entity.name.section.carve meta.link.reference.carve constant.other.reference.link.carve
+#^ source.carve markup.heading.carve markup.heading.#.carve punctuation.definition.heading.carve
+# ^ source.carve markup.heading.carve markup.heading.#.carve
+#  ^^^^^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve
+#          ^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#           ^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve meta.link.reference.carve string.other.link.title.carve
+#               ^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#                ^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#                 ^^^^^^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve meta.link.reference.carve constant.other.reference.link.carve
 >*next paragraph* follows.
 #^ source.carve punctuation.definition.bold.carve
 # ^^^^^^^^^^^^^^ source.carve markup.bold.carve
