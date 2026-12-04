@@ -4648,9 +4648,9 @@
       "patterns": [
         {
           "name": "comment.block.carve",
-          "comment": "A %%% fence line is a delimiter plus an insignificant tail (spec PART 9 section 28): only the leading run of % is structural, so `%%% TODO` opens and `%%% end` closes. %%% carries no info string - a raw passthrough block is a CODE fence with an =FORMAT info string - so `%%% html` is a comment. The end backreference matches the opener width exactly, so %%%% nests %%%.",
+          "comment": "A %%% fence line is a delimiter plus an insignificant tail (spec PART 9 section 28): only the leading run of % is structural, so `%%% TODO` opens. %%% carries no info string - a raw passthrough block is a CODE fence with an =FORMAT info string - so `%%% html` is a comment. A bare run at least as long as the opener closes (C2-B-109, C2-B-110), so %%%% nests %%%.",
           "begin": "^\\s*(%{3,})[^\\n]*$",
-          "end": "^\\s*\\1(?!%)[ \\t]*$"
+          "end": "^\\s*\\1%*[ \\t]*$"
         },
         {
           "name": "comment.line.percent.carve",
@@ -7770,7 +7770,7 @@
               "name": "punctuation.definition.quote.carve"
             }
           },
-          "end": "^(?![ \\t]*>\\3\\1\\2[ \\t]*>)(?:[ \\t]*>(?= ))*[ \\t]*\\4(?!%)[ \\t]*$|^(?![ \\t]*>\\3\\1\\2(?: |$))"
+          "end": "^(?![ \\t]*>\\3\\1\\2[ \\t]*>)(?:[ \\t]*>(?= ))*[ \\t]*\\4%*[ \\t]*$|^(?![ \\t]*>\\3\\1\\2(?: |$))"
         }
       ]
     },
@@ -7844,7 +7844,7 @@
               ]
             }
           },
-          "end": "^[ \\t]+\\3(?!%)[ \\t]*$|^(?![ \\t]*$)(?!\\1[ \\t])"
+          "end": "^[ \\t]+\\3%*[ \\t]*$|^(?![ \\t]*$)(?!\\1[ \\t])"
         }
       ]
     },
