@@ -3,3 +3,4 @@
 475: branch references in CI, docs and tests
 480: grammar drift gate declarations only
 494: grammar patch pin, the extension does not change
+495: packaging bug that no released version had

@@ -22,7 +22,6 @@ dist/**/*.d.ts
 node_modules/**/{test,tests,__tests__,docs,doc,example,examples}/**
 node_modules/**/.github/**
 node_modules/**/spec/**
-node_modules/**/src/**
 node_modules/**/tsconfig.json
 node_modules/**/*.map
 node_modules/**/*.ts
