@@ -5,6 +5,6 @@
 #      ^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
 #          ^ source.carve meta.attributes.carve
 >== Section
-#^^ source.carve markup.heading.carve punctuation.definition.heading.carve
-#  ^ source.carve markup.heading.carve
-#   ^^^^^^^^ source.carve markup.heading.carve entity.name.section.carve
+#^^ source.carve markup.heading.carve markup.heading.==.carve punctuation.definition.heading.carve
+#  ^ source.carve markup.heading.carve markup.heading.==.carve
+#   ^^^^^^^^ source.carve markup.heading.carve markup.heading.==.carve entity.name.section.carve
