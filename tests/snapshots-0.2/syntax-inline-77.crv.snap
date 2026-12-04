@@ -4,9 +4,15 @@
 #  ^^^ source.carve markup.bold.carve
 #     ^ source.carve punctuation.definition.bold.carve
 >bar][] and [x][foo
-#^^^^^^^^^^^^^^^^^^^ source.carve
+#^^^^^^^^^^^ source.carve
+#           ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#            ^ source.carve meta.link.reference.carve string.other.link.title.carve
+#             ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#              ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#               ^^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
 >bar]
-#^^^^^ source.carve
+#^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
+#   ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
 >
 >[*foo* bar]: /u
 #^^^^^^^^^^^^ source.carve meta.link.reference.definition.carve constant.other.reference.link.carve
