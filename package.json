@@ -545,7 +545,7 @@
   "devDependencies": {
     "@highlightjs/cdn-assets": "^11.11.1",
     "@markup-carve/carve-css": "0.2.0",
-    "@markup-carve/carve-grammars": "0.2.0",
+    "@markup-carve/carve-grammars": "0.2.1",
     "@shikijs/themes": "^4.5.0",
     "@types/node": "^22.10.2",
     "@types/vscode": "^1.95.0",
