@@ -1,5 +1,7 @@
 .github/**
 .gitignore
+_*
+_*/**
 .playwright-mcp/**
 .vscode/**
 .vscode-test/**

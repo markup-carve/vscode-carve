@@ -28,6 +28,7 @@ test('Markdown converts through the engine migration without counting clean asse
   // C2-W-035: the 0.2 writer spells a heading with `=`.
   assert.equal(carve, '= Title\n\n*bold* and /em/\n')
   assert.equal(diagnostics, 0)
+  assert.equal(convertToCarve('[a]: /u\n\nsee [a]\n', 'markdown').diagnostics, 0)
 })
 
 // Three Markdown shapes the engine imported wrongly until 0.1.10. The command

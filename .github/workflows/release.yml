@@ -110,6 +110,15 @@ jobs:
             echo "::error::tag $RELEASE_TAG does not match package.json ($declared)"
             exit 1
           fi
+          for surface in 'package-lock.json' 'package-lock.json root'; do
+            if [ "$surface" = 'package-lock.json' ]; then
+              got="$(node -p 'require("./package-lock.json").version')"
+            else
+              got="$(node -p 'require("./package-lock.json").packages[""].version')"
+            fi
+            [ "$got" = "$tag" ] \
+              || { echo "::error::$surface declares '$got', tag is '$tag'"; exit 1; }
+          done
 
       # main may pin a merged upstream commit while an engine release is
       # pending; a marketplace build must not ship one.
