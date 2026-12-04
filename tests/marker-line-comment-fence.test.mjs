@@ -256,7 +256,7 @@ test('a percent run glued to inline content is not a marker-line fence', () => {
  *
  * Each shape is measured against the pinned engine, not inferred: an unclosed
  * `> %%%` degrades to a line comment and leaves its body visible, a closer
- * repeats the opener's fence width exactly, and a marker run deeper than the
+ * is at least as long as the opener, and a marker run deeper than the
  * opener's does not close it.
  */
 const QUOTE_SHAPES = [
@@ -267,12 +267,9 @@ const QUOTE_SHAPES = [
   ['a marked blank line in the body', '> %%%\n> [r]: /url\n>\n> x\n> %%%\n\n[r][]\n'],
   // The blank line keeps the quote out of the item's paragraph (U-006).
   ['a quote inside a list item', '- a\n\n  > %%%\n  > [r]: /url\n  > %%%\n\n[r][]\n'],
-  // The closer matches the opener's width EXACTLY here too: the `> %%%%` in the
-  // middle does not close this fence, so the definition BELOW it is still
-  // hidden and only the real `> %%%` ends the run. Drop the width backreference
-  // and the fence closes early, which shows up as the hidden definition scoping
-  // live - a direction a swallow check cannot see.
-  ['a wider run inside the fence', '> %%%\n> a\n> %%%%\n> [r]: /url\n> %%%\n\n[r][]\n'],
+  // A run at least as long as the opener closes; a shorter one stays hidden.
+  ['a quote fence with a longer closer', '> %%%\n> [r]: /url\n> %%%%\n\n[r][]\n'],
+  ['a quote fence around a shorter run', '> %%%%\n> a\n> %%%\n> [r]: /url\n> %%%%\n\n[r][]\n'],
   // THE QUOTE ITSELF OPENED ON A LIST ITEM'S MARKER LINE
   // (markup-carve/vscode-carve#125). markup-carve/carve-grammars#246 left this
   // shape out of its own table, on the ground that a shape one grammar handles
@@ -362,3 +359,16 @@ test('a percent run glued to inline content is not a quote-marker fence', () => 
     assert.ok(!isComment(t), `nothing here is a comment, got ${t.scopes.join(' ')}`)
   }
 })
+
+for (const [label, src] of [
+  ['a block', '%%%\nhidden\n%%%%\n\n= Live\n'],
+  ['a quote', '> %%%\n> hidden\n> %%%%\n> Live\n'],
+  ['a list item', '- %%%\n  hidden\n  %%%%\n  Live\n'],
+]) {
+  test(`a longer run closes a comment in ${label}`, () => {
+    const tokens = tokenize(src)
+    assert.ok(tokens.filter((t) => t.text.includes('hidden')).every(isComment))
+    const live = tokens.filter((t) => t.text.includes('Live'))
+    assert.ok(live.length > 0 && !live.some(isComment), JSON.stringify(live))
+  })
+}
