@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { COLON_CONTAINER_LENGTHS } from './generate-fence-languages.mjs'
+import { TOP_LEVEL_COPY } from './grammar-attribution.mjs'
 
 const path = fileURLToPath(new URL('../syntaxes/carve.tmLanguage.json', import.meta.url))
 const source = readFileSync(path, 'utf8')
@@ -40,9 +41,8 @@ function frame(begin, children, prefix = '', quoted = false) {
     patterns: [phase, gap],
   }
 }
-if (repository.images.patterns.some(rule => typeof rule.match !== 'string')) {
-  throw new Error('Image recognizers must remain match rules')
-}
+const imageRecognizers = repository.images.patterns.filter(rule => typeof rule.match === 'string')
+if (imageRecognizers.length !== 2) throw new Error('Expected two single-line image recognizers')
 const attributeMatch = repository.attributes.patterns[1]?.match
 const payloadStart = attributeMatch?.indexOf(String.raw`\{\s*(?:`) ?? -1
 if (payloadStart < 0) throw new Error('Strict attribute payload changed')
@@ -59,7 +59,7 @@ const interrupt = String.raw`(?:%%[ \t]*#(?:region|endregion)\b|\*{3,}[ \t]*$|%{
 const listMarker = String.raw`(?:[-*]|[0-9]+[.)]|[A-Za-z]\.(?= )|[A-Za-z]\)|[ivxlcdmIVXLCDM]+\.(?= )|[ivxlcdmIVXLCDM]+\)|\.) +`
 const containerInterrupt = '(?:' + interrupt + '|' + listMarker + String.raw`|: +)`
 const containerBlockStart = '(?:' + blockStart + '|' + listMarker + String.raw`|:: +|: +)`
-const image = '(?:' + repository.images.patterns.map(rule => rule.match).join('|') + ')' + String.raw`(?:[ \t]*` + attribute + String.raw`)*[ \t]*$`
+const image = '(?:' + imageRecognizers.map(rule => rule.match).join('|') + ')' + String.raw`(?:[ \t]*` + attribute + String.raw`)*[ \t]*$`
 const fence = repository['code-blocks'].patterns.find(rule => rule.begin)?.begin.slice(1)
 if (!fence || !fence.includes(String.raw`\2`)) throw new Error('Generic fence capture layout changed')
 const partialImage = String.raw`!\[[^\]\n]*$`
@@ -72,7 +72,7 @@ const hosts = [
   ['math', math, include('caption-math-on-host-line', 'caption-prose-continuation')],
   ['colon', String.raw`:{3,} +(?:figure|>)[ \t]*$`, include('caption-colon-host')],
 ]
-const closingImage = '(?:' + repository.images.patterns.map(rule => {
+const closingImage = '(?:' + imageRecognizers.map(rule => {
   const marker = rule.match.includes(String.raw`(\]\()`) ? String.raw`(\]\()` : String.raw`(\])`
   const start = rule.match.indexOf(marker)
   if (start < 0) throw new Error('Image closing syntax changed')
@@ -223,25 +223,27 @@ const colonCaptures = { '0': { patterns: include('caption-colon-tokenizer') } }
 // there. The lengths match generate-fence-languages.mjs.
 updated = replaceEntry(updated, 'colon-containers', {
   patterns: COLON_CONTAINER_LENGTHS.map(n => ({
-    begin: String.raw`^(?=[ \t]*:{` + n + String.raw`}[ \t]+\S)(?=` + div + String.raw`)[ \t]*(:{` + n + String.raw`})[^\n]*$`,
+    begin: String.raw`^(?=[ \t]*:{` + n + String.raw`}(?:[ \t]+\S|[A-Za-z0-9_-]))(?=` + div + String.raw`)[ \t]*(:{` + n + String.raw`})[^\n]*$`,
     end: String.raw`^[ \t]*(:{` + n + String.raw`})[ \t]*$`,
     beginCaptures: colonCaptures,
     endCaptures: colonCaptures,
     patterns: [
       frame('^(?=' + fence + ')', include('code-blocks-in-colon-container-' + n, 'code-block-behind-a-container-prefix', 'code-fence-on-quote-marker-line'), String.raw`[ \t]*`),
       ...include('code-blocks-in-colon-container-' + n),
-      { include: '$self' },
+      ...include('typed-metadata-opener-as-text'),
+      ...include('colon-container-body'),
     ],
   })).concat({
     // Longer containers: one rule, the closer matched by backreference.
-    begin: String.raw`^(?=[ \t]*:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,}[ \t]+\S)(?=` + div + String.raw`)[ \t]*(:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,})[^\n]*$`,
+    begin: String.raw`^(?=[ \t]*:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,}(?:[ \t]+\S|[A-Za-z0-9_-]))(?=` + div + String.raw`)[ \t]*(:{` + (COLON_CONTAINER_LENGTHS.at(-1) + 1) + String.raw`,})[^\n]*$`,
     end: String.raw`^[ \t]*(\1)[ \t]*$`,
     beginCaptures: colonCaptures,
     endCaptures: colonCaptures,
     patterns: [
       frame('^(?=' + fence + ')', include('code-blocks-in-long-colon-container', 'code-block-behind-a-container-prefix', 'code-fence-on-quote-marker-line'), String.raw`[ \t]*`),
       ...include('code-blocks-in-long-colon-container'),
-      { include: '$self' },
+      ...include('typed-metadata-opener-as-text'),
+      ...include('colon-container-body'),
     ],
   }),
 })
@@ -362,19 +364,36 @@ updated = replaceEntry(updated, 'caption-paragraph-in-list', {
 })
 // A footnote or description body: a list marker at the content column
 // interrupts its paragraph, as in a list item (spec model on carve main).
-const noteParagraphEnd = String.raw`^(?=[ \t]*$|\S)|^(?=[ \t]+(?:[ \t]*$|` + interrupt + '|' + listMarker + '))'
-const noteMarkerLineParagraph = { begin: String.raw`\G(?<=[ \t])` + content, end: noteParagraphEnd, patterns: [...plusMarker, ...include('caption-paragraph-inline')] }
-updated = replaceEntry(updated, 'caption-paragraph-in-note', {
-  patterns: [
-    { begin: String.raw`^([ \t]+)` + content, end: noteParagraphEnd, patterns: include('caption-paragraph-inline') },
-    noteMarkerLineParagraph,
-  ],
-})
-updated = replaceEntry(updated, 'caption-paragraph-on-note-marker-line', { patterns: [noteMarkerLineParagraph] })
-updated = replaceEntry(updated, 'note-body', {
-  patterns: repository['container-body'].patterns.map(rule =>
-    rule.include === '#caption-paragraph-in-container' ? { include: '#caption-paragraph-in-note' } : rule),
-})
+// At column 0 its text holds every line but an interrupter and the opener that
+// closes the body (C2-B-024): the next definition below a footnote, the next
+// term or description below a description, also a list marker below an indented one.
+const noteEnd = closer => String.raw`^(?=[ \t]*(?:$|` + interrupt + String.raw`)|[ \t]+` + listMarker + '|' + closer + ')'
+// Behind the marker a block that holds no open text leaves nothing to continue, and a list
+// takes the next marker at column 0.
+const containerMarks = '(?:> +|' + listMarker + ')*'
+const closedOnMarkerLine = '(?=' + containerMarks + String.raw`(?:(?:#{1,6}|={1,6}) +\S|\*{3,}[ \t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\w-]*\[))`
+const listOnMarkerLine = '(?=(?:> +)*' + listMarker + ')'
+const noteParagraph = (begin, end) => ({ begin: begin + content, end, patterns: [...(begin.includes('G') ? plusMarker : []), ...include('caption-paragraph-inline')] })
+for (const [key, paragraph, closer] of [
+  ['note-body', 'caption-paragraph-in-note', String.raw`\*?\[[^\]\n]+\]: `],
+  ['description-text', 'caption-paragraph-in-description', String.raw`::? +(?![ \t]*$)`],
+  ['nested-description-text', 'caption-paragraph-in-nested-description', String.raw`[ \t]+::? +(?![ \t]*$)|` + listMarker],
+]) {
+  const markerLine = [
+    [closedOnMarkerLine, noteEnd(String.raw`\S`)],
+    [listOnMarkerLine, noteEnd(closer + '|' + listMarker)],
+    ['', noteEnd(closer)],
+  ].map(([guard, end]) => noteParagraph(String.raw`\G(?<=[ \t])` + guard, end))
+  updated = replaceEntry(updated, paragraph, { patterns: [noteParagraph(String.raw`^([ \t]+)`, noteEnd(closer)), ...markerLine] })
+  updated = replaceEntry(updated, key, {
+    patterns: [
+      // Text on a description's marker line comes before the block rules.
+      ...(key === 'note-body' ? [] : markerLine),
+      ...repository['container-body'].patterns.map(rule =>
+        rule.include === '#caption-paragraph-in-container' ? { include: '#' + paragraph } : rule),
+    ],
+  })
+}
 const paragraphIndex = grammar.patterns.findIndex(rule => rule.include === '#caption-paragraph')
 if (paragraphIndex < 0) throw new Error('Missing paragraph entry')
 updated = replaceEntry(updated, 'caption-paragraph-inline', { patterns: [...include('comments', 'thematic-break'), ...grammar.patterns.slice(paragraphIndex + 1)] })
@@ -383,6 +402,47 @@ updated = replaceEntry(updated, 'caption-colon-tokenizer', {
     if (typeof rule.match !== 'string' || !rule.match.startsWith('^')) throw new Error('Colon recognizers must remain anchored match rules')
     return { ...rule, match: rule.match.slice(1) }
   }),
+})
+// A typed metadata block after line 1 needs a blank line above it (C2-B-232), and a list, a note
+// or a caption host takes the blank lines below it. Their top-level copies open the block
+// themselves; a div keeps the plain entries, because a typed opener is text in it.
+const TOP = TOP_LEVEL_COPY
+const topLevel = ['captionable-blocks', 'captionable-blocks-in-list', 'captionable-blocks-in-container', 'lists', 'caption-list-body',
+  'definitions', 'note-body', 'description-lists', 'description-body', 'description-text', 'nested-description-text']
+const bodies = ['caption-list-body', 'note-body', 'description-text', 'nested-description-text']
+const typedOpener = String.raw`---(?: ?)[A-Za-z0-9]+[ \t]*$`
+updated = replaceEntry(updated, 'metadata-after-a-blank-line', {
+  patterns: [{ begin: String.raw`^[ \t]*\n`, end: '^(?!' + typedOpener + ')', patterns: include('metadata-block') }],
+})
+// The gap of a caption host, held open for the block; below a second blank line a caption is text.
+const topLevelGap = {
+  begin: String.raw`^[ \t]*\n`,
+  end: '^(?!' + typedOpener + String.raw`|[ \t]*$)`,
+  patterns: [
+    ...include('metadata-block'),
+    {
+      begin: String.raw`^[ \t]*\n`,
+      end: '^(?!' + typedOpener + String.raw`|[ \t]*$|[ \t]*\^ +\S)`,
+      patterns: include('metadata-block', 'caption-paragraph'),
+    },
+  ],
+}
+function topLevelCopy(value) {
+  if (Array.isArray(value)) return value.map(topLevelCopy)
+  if (!value || typeof value !== 'object') return value
+  if (value.begin === topLevelGap.begin) return topLevelGap
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'comment').map(([key, entry]) =>
+    [key, key === 'include' && topLevel.includes(entry.slice(1)) ? entry + TOP : topLevelCopy(entry)]))
+}
+const plain = JSON.parse(updated).repository
+for (const key of topLevel) {
+  const copy = topLevelCopy(plain[key])
+  if (bodies.includes(key)) copy.patterns.unshift(...include('metadata-after-a-blank-line'))
+  if (key === 'description-lists') for (const rule of copy.patterns) rule.patterns.unshift(...include('metadata-after-a-blank-line'))
+  updated = replaceEntry(updated, key + TOP, copy)
+}
+updated = replaceEntry(updated, 'colon-container-body', {
+  patterns: grammar.patterns.map(rule => ({ include: rule.include.endsWith(TOP) ? rule.include.slice(0, -TOP.length) : rule.include })),
 })
 if (process.argv.includes('--check')) {
   if (updated !== source) {

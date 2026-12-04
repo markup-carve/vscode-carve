@@ -163,3 +163,152 @@ test('a table row interrupts a paragraph and a region marker ends it (U-013, C2-
   assert.ok(hasScope('text\n```\nx\n```\n', FENCE))
   assert.ok(hasScope('text\n%% #region x\n\n# H\n', HEADING))
 })
+
+const LEAF = 'meta.leaf-extension.carve'
+const INLINE_EXT = 'meta.extension.inline.carve'
+
+test('a leaf extension line is a one-line block (C2-B-238, C2-B-239)', () => {
+  const src = '{#intro}\n::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}\n\n::embed[]\n'
+  assert.equal(
+    covered(src, LEAF),
+    '::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}::embed[]',
+  )
+  assert.equal(covered('::yt[a [b] `]`]{.c}  \n', LEAF), '::yt[a [b] `]`]{.c}  ')
+  assert.ok(hasScope('- item\n\n  ::yt[x]\n', LEAF))
+  assert.ok(hasScope('> ::yt[x]\n', LEAF))
+  assert.ok(hasScope('::: note\n::yt[x]\n:::\n', LEAF))
+})
+
+for (const source of ['::yt[x] trailing\n', 'para\n::yt[x]\n', '> para\n> ::yt[x]\n', ':: term\n: d\n', '::a-[x]\n', '::yt[x\n']) {
+  test(`${JSON.stringify(source)} holds no leaf or inline extension (C2-B-238, C2-I-129)`, () => {
+    assert.ok(!hasScope(source, LEAF))
+    assert.ok(!hasScope(source, INLINE_EXT))
+  })
+}
+
+test('an inline extension name and its place (C2-I-094, C2-I-129)', () => {
+  assert.equal(covered('a :_b[y] c', INLINE_EXT), ':_b[y]')
+  assert.equal(covered('a :ok[z]{} c', INLINE_EXT), ':ok[z]{}')
+  assert.equal(covered('a \\::n[x] c', INLINE_EXT), ':n[x]')
+  for (const text of ['std::vec[0]', ':a-[x]', ':a_[x]', ':_[x]', ':1a[x]']) {
+    assert.ok(!hasScope(`a ${text} b`, INLINE_EXT), text)
+  }
+})
+
+const FM = 'meta.frontmatter'
+
+test('a typed metadata block after line 1 is frontmatter (C2-B-232, C2-B-164)', () => {
+  const src = '# Title\n\n---yaml\na: 1\n---\n'
+  assert.equal(covered(src, 'meta.frontmatter.yaml.carve'), '---yamla: 1---')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.begin.carve'), '---')
+  assert.equal(covered(src, 'entity.name.type.frontmatter.carve'), 'yaml')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.end.carve'), '---')
+  assert.equal(covered(src, 'meta.embedded.block.yaml'), 'a: 1')
+  assert.ok(hasScope('x\n\n---toml\nb = 1\n---\n', 'meta.frontmatter.toml.carve'))
+  assert.ok(hasScope('x\n\n--- json\n{}\n---\n', 'meta.frontmatter.json.carve'))
+  assert.equal(covered('x\n\n---custom\nq\n---\n', 'entity.name.type.frontmatter.carve'), 'custom')
+})
+
+test('pending attribute lines open a later block without a blank line (C2-B-233)', () => {
+  assert.ok(hasScope('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('# T\n\n{#a}\n{.b}\n---toml\nb = 1\n---\n', 'meta.frontmatter.toml.carve'))
+  assert.equal(covered('# T\n\n{#meta}\n---yaml\na: 1\n---\n', 'entity.other.attribute-name.id.carve'), '#meta')
+  assert.ok(hasScope('x\n\n\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('# H\n{#m}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('x\n\n {#meta}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{_x=v}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+  assert.ok(hasScope('{title="a}b"}\n---yaml\na: 1\n---\n', 'meta.frontmatter.yaml.carve'))
+})
+
+for (const source of [
+  'text\n---yaml\na: 1\n---\n',
+  'x\n\n ---yaml\na: 1\n---\n',
+  'x\n\n> ---yaml\n> a: 1\n> ---\n',
+  '- item\n\n  ---yaml\n  a: 1\n  ---\n',
+  'x\n\n---\na: 1\n---\n',
+  'x\n\n---x-y\na\n---\n',
+  '---x-y\na\n---\n',
+  'x\n\n---yaml extra\na\n---\n',
+  '::: note\n\n---yaml\na: 1\n---\n:::\n',
+  '::: note\n{#m}\n---yaml\na: 1\n---\n:::\n',
+  '{#?}\n---yaml\na: 1\n---\n',
+  '{_x_}\n---yaml\na: 1\n---\n',
+  '# H\n---yaml\na: 1\n---\n',
+  '```\nx\n```\n---toml\nb = 1\n---\n',
+  '| a |\n---yaml\na: 1\n---\n',
+  '***\n---yaml\na: 1\n---\n',
+]) {
+  test(`${JSON.stringify(source)} opens no metadata block (C2-B-232, C2-B-164)`, () => {
+    assert.ok(!hasScope(source, FM))
+  })
+}
+
+test('a later metadata block opens below a list, a quote, a fence and a table (C2-B-232)', () => {
+  const src = '- a\n\n---yaml\nk: v\n---\n\n> q\n\n---toml\nb = 1\n---\n\n```\nx\n```\n\n---json\n{}\n---\n'
+  assert.equal(covered(src, 'meta.frontmatter.yaml.carve'), '---yamlk: v---')
+  assert.equal(covered(src, 'meta.frontmatter.toml.carve'), '---tomlb = 1---')
+  assert.equal(covered(src, 'meta.frontmatter.json.carve'), '---json{}---')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.begin.carve'), '---------')
+  assert.equal(covered(src, 'punctuation.definition.frontmatter.end.carve'), '---------')
+  assert.equal(covered(src, 'entity.name.type.frontmatter.carve'), 'yamltomljson')
+})
+
+for (const above of ['- a\n', '1. a\n', '- a\n  - b\n', '- a\n\n  b\n', '- ```\n  x\n  ```\n', '> q\n', '```\nx\n```\n', '| a |\n',
+  '![a](i.png)\n', ':: t\n: d\n', ':: t\n', '[^n]: a\n', '::: figure\nx\n:::\n']) {
+  for (const gap of ['\n', '\n\n', '\n \n\n']) {
+    test(`${JSON.stringify(above + gap)} lets a typed metadata block open and the document go on`, () => {
+      const src = above + gap + '---yaml\nk: v\n---\n\n# H\n'
+      const tokens = tokenize(src)
+      assert.deepEqual(tokens.find((t) => t.text === 'yaml').scopes,
+        ['source.carve', 'meta.frontmatter.yaml.carve', 'entity.name.type.frontmatter.carve'])
+      assert.equal(covered(src, FM), '---yamlk: v---')
+      assert.equal(covered(src, HEADING), '# H')
+      assert.ok(!hasScope('::: note\n' + src + ':::\n', FM), 'text inside a div')
+    })
+  }
+  test(`${JSON.stringify(above)} directly above a typed opener leaves it text`, () => {
+    assert.ok(!hasScope(above + '---yaml\nk: v\n---\n', FM))
+  })
+}
+
+test('a caption keeps its slot below one blank line and loses it below two', () => {
+  assert.ok(hasScope('> q\n\n^ cap\n', 'markup.table.caption'))
+  assert.ok(!hasScope('> q\n\n\n^ cap\n', 'markup.table.caption'))
+})
+
+// Every line but an interrupter continues the text above it (C2-B-024, U-008).
+const LAZY = ['# H', '= H', '> q', '- item', '1. item', '[r]: /u', '::youtube[x]', '{$s}: v']
+for (const [name, above] of [['description', ':: term\n: desc\n'], ['later description paragraph', ':: term\n: desc\n\n  para\n'],
+  ['footnote', '[^n]: note\n']]) {
+  for (const line of LAZY) {
+    if (name === 'footnote' && line === '[r]: /u') continue // a definition ends a footnote
+    test(`${JSON.stringify(line)} directly under ${name} text is text`, () => {
+      assert.deepEqual(tokenize(above + line).at(-1), { line, text: line, scopes: ['source.carve'] })
+    })
+  }
+  test(`a typed metadata opener directly under ${name} text is text`, () => {
+    assert.ok(!hasScope(above + '---yaml\nk: v\n---\n', FM))
+  })
+}
+
+for (const [line, scope] of [['```', FENCE], ['::: note', 'markup.other.div'], ['%%%', COMMENT], ['| a |', 'markup.table.row'], ['***', BREAK],
+  [': next', 'markup.list.definition.carve'], [':: next', 'markup.list.definition.term.carve']]) {
+  test(`${JSON.stringify(line)} ends description text`, () => {
+    assert.ok(tokenize(':: term\n: desc\n' + line).some((t) => t.line === line && t.scopes.some((s) => s.includes(scope))))
+  })
+}
+
+test('a list marker below an indented description continues the outer list', () => {
+  assert.equal(covered('- a\n\n  :: t\n  : d\n- b\n', 'markup.list.unnumbered.carve'), '- - ')
+})
+
+for (const [source, text] of [['[^1]: - a\n- x', '- x'], [':: t\n: - a\n- x', '- x']]) {
+  test(`${JSON.stringify(source)} opens a list item on its last line`, () => {
+    assert.ok(tokenize(source).some((t) => t.line === text && t.scopes.includes('markup.list.unnumbered.carve')))
+  })
+}
+
+test('a heading on a description marker line leaves no text to continue', () => {
+  assert.equal(covered(':: t\n: # H\n# J', HEADING), '# J')
+})

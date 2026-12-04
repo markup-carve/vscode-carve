@@ -77,6 +77,9 @@ export async function tokenize(grammar, text) {
   }
 }
 
+/** Suffix of the copies tools/generate-caption-contexts.mjs makes for the document level. */
+export const TOP_LEVEL_COPY = '-at-top-level'
+
 function withProbeScope(grammar, ruleName) {
   const copy = JSON.parse(JSON.stringify(grammar))
   if (!copy.repository?.[ruleName]) return null
@@ -91,6 +94,8 @@ function withProbeScope(grammar, ruleName) {
     }
   }
   walk(copy.repository[ruleName])
+  // The generated top-level copy of a rule is the same rule.
+  walk(copy.repository[ruleName + TOP_LEVEL_COPY])
   return copy
 }
 

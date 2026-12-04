@@ -12,20 +12,28 @@ The extension reads, previews and edits documents as Carve 0.2.
 
 ### Breaking
 
-- Preview, export, import, formatting and the bundled language server run on the Carve 0.2 engine (carve-js and carve-lsp 0.2). Carve 0.1 source can read differently; `carve upgrade` rewrites it (#448, #453).
+- Preview, export, import, formatting and the bundled language server run on the Carve 0.2 engine (carve-js and carve-lsp 0.2). Carve 0.1 source can read differently; `carve upgrade` rewrites it (#448, #450, #453).
 - The grammar's root scope is `source.carve`, as in carve-grammars. Themes or injections that target `text.carve` need the new name (#451, #453).
 - The preview renders 0.2 citations, written `:cite[key]` with a references directive; `[@key]` is text. Wiki links are written `:wiki[Page]`, and a tab's label is its quoted title (#453, #454).
 - **Carve: Export as a self-contained Carve file** no longer renames colliding ids or footnote labels. Carve 0.2 scopes footnote, reference and abbreviation keys per file, so the summary says when the copy renders differently (#454).
 
 ### Fixes
 
+- Clean Markdown imports no longer show a dropped-construct warning. Import warnings count only reported losses and simplifications, including HTML whitespace normalization.
 - A table row followed by a `%%` comment is highlighted as a row (C2-B-167).
 - A line of many unclosed inline openers highlights in linear time instead of rescanning the line for each opener (#455).
+- `std::vec[0]` and names that end in `-` or `_` are text, not inline extensions, as Carve 0.2 reads them (#482).
+- A line directly under description or footnote text is highlighted as text, not as the heading, quote or list it would open elsewhere (#484).
+- A typed metadata block after a list, a quote, a fence, a table, a description list or a footnote is highlighted (#486).
+- Reference labels that wrap over a line receive the same syntax color as labels on one line (#493).
 
 ### Improvements
 
 - `carve.preview.headingShift` (0 to 5, default 0) shifts heading levels in the preview and the HTML export (#467).
 - `carve.lint.upgrade` runs the 0.1 migration rules and offers their quick fixes, for moving a 0.1 document to 0.2 (#470).
+- Snippet definitions (`{$name}: value`) and uses (`{{ $name }}`) are highlighted (#481).
+- Leaf extension lines (`::youtube[ID]{width=640}`) and glued div names (`:::note`) are highlighted (#482).
+- Typed metadata blocks (`---yaml`, `---toml`, `---json`) are highlighted after line 1 (#485).
 
 **Full Changelog**: https://github.com/markup-carve/vscode-carve/compare/v0.1.19...v0.2.0
 

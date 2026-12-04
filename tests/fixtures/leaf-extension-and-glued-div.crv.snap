@@ -1,0 +1,63 @@
+>{#intro}
+#^ source.carve meta.attributes.carve
+# ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
+#       ^ source.carve meta.attributes.carve
+>::youtube[dQw4w9WgXcQ]{title="Never gonna give you up" width=640}
+#^^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#  ^^^^^^^ source.carve meta.leaf-extension.carve entity.name.function.extension.carve
+#         ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#          ^^^^^^^^^^^ source.carve meta.leaf-extension.carve string.unquoted.extension.carve
+#                     ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve meta.leaf-extension.carve meta.attributes.carve
+>
+>::embed[]
+#^^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#  ^^^^^ source.carve meta.leaf-extension.carve entity.name.function.extension.carve
+#       ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#        ^ source.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+>
+>> ::note[quoted]
+#^ source.carve markup.quote.carve punctuation.definition.quote.carve
+# ^ source.carve markup.quote.carve
+#  ^^ source.carve markup.quote.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#    ^^^^ source.carve markup.quote.carve meta.leaf-extension.carve entity.name.function.extension.carve
+#        ^ source.carve markup.quote.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+#         ^^^^^^ source.carve markup.quote.carve meta.leaf-extension.carve string.unquoted.extension.carve
+#               ^ source.carve markup.quote.carve meta.leaf-extension.carve punctuation.definition.extension.carve
+>
+>A paragraph
+#^^^^^^^^^^^^ source.carve
+>::youtube[lazy line]
+#^^^^^^^^^^^^^^^^^^^^^ source.carve
+>
+>::youtube[x] trailing text
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+>
+>:::note
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+#   ^^^^ source.carve markup.other.div.carve entity.name.type.div.carve
+>Glued name.
+#^^^^^^^^^^^^ source.carve
+>:::
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+>
+>:::[l]
+#^^^^^^^ source.carve
+>
+>std::vec[0] and :a-[x] stay text; :_ok[y]{} and \::n[x] are extensions.
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#                                  ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                   ^^^ source.carve meta.extension.inline.carve entity.name.function.extension.carve
+#                                      ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                       ^ source.carve meta.extension.inline.carve string.unquoted.extension.carve
+#                                        ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                         ^^ source.carve meta.extension.inline.carve meta.attributes.carve
+#                                           ^^^^^ source.carve
+#                                                ^^ source.carve constant.character.escape.carve
+#                                                  ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                                   ^ source.carve meta.extension.inline.carve entity.name.function.extension.carve
+#                                                    ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                                     ^ source.carve meta.extension.inline.carve string.unquoted.extension.carve
+#                                                      ^ source.carve meta.extension.inline.carve punctuation.definition.extension.carve
+#                                                       ^^^^^^^^^^^^^^^^^ source.carve
+>

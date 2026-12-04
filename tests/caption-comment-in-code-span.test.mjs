@@ -272,8 +272,8 @@ for (const body of [' :::', '> :::', ':::\tnote\ntext']) {
     assert.ok(covered('::: figure\n' + body + '\n:::\n^ group', 'markup.table.caption').includes('^ group'))
   })
 }
-test('a glued label opens a nested div with its own closer', () => {
-  assert.ok(covered('::: figure\n:::[l]\nx\n:::\n:::\n^ group', 'markup.table.caption').includes('^ group'))
+test('a label opens a nested div with its own closer', () => {
+  assert.ok(covered('::: figure\n::: [l]\nx\n:::\n:::\n^ group', 'markup.table.caption').includes('^ group'))
 })
 for (const lazy of ['continued', '- item']) {
   test(`a lazy quote line preserves its caption slot: ${lazy}`, () => {
@@ -285,8 +285,9 @@ for (const first of ['item', '![a](i.png)']) {
     assert.ok(!covered('- ' + first + '\n![b](j.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
   })
 }
-test('a document image after a footnote starts its own caption slot', () => {
-  assert.ok(covered('[^n]: intro\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
+test('an image starts its own caption slot below a footnote, not inside its text (C2-B-024)', () => {
+  assert.ok(covered('[^n]: intro\n\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
+  assert.ok(!covered('[^n]: intro\n![a](i.png)\n^ cap', 'markup.table.caption').includes('^ cap'))
 })
 test('the first image in a footnote body can take a caption', () => {
   assert.ok(covered('[^n]: ![a](i.png)\n  ^ cap', 'markup.table.caption').includes('^ cap'))

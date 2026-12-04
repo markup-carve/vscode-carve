@@ -1,7 +1,8 @@
 >----
-#^^^ source.carve meta.frontmatter.unknown.carve punctuation.definition.frontmatter.begin.carve
-#   ^ source.carve meta.frontmatter.unknown.carve entity.name.type.frontmatter.carve
+#^^^ source.carve constant.character.typography.carve
+#   ^^ source.carve
 >title: x
-#^^^^^^^^^ source.carve meta.frontmatter.unknown.carve meta.embedded.block.frontmatter
+#^^^^^^^^^ source.carve
 >----
-#^^^^^ source.carve meta.frontmatter.unknown.carve meta.embedded.block.frontmatter
+#^^^ source.carve constant.character.typography.carve
+#   ^^ source.carve

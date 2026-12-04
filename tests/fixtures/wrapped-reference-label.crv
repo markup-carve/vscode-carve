@@ -1,0 +1,33 @@
+[read][wrap
+ped] after the link.
+
+![alt][wrap
+ped] after the image.
+
+[read][unclosed
+- *next item*
+
+- [read][unclosed
+- *second item*
+- third item
+
+# Heading [read][unclosed
+*next paragraph* follows.
+
+:: Term [read][unclosed
+: *definition* follows.
+
+| [read][unclosed | *second cell* |
+
+> [read][wrap
+> ped] after the quoted link.
+
+[read][wrap
+- ped] after a marker-like continuation.
+
+[read][pipe|
+bar] after a pipe in prose.
+
+[wrap ped]: /target
+[wrap - ped]: /target
+[pipe| bar]: /target
