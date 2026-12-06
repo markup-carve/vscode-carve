@@ -111,7 +111,7 @@ export interface Engine {
   parseWithDiagnostics: (
     source: string,
     options: Record<string, unknown>,
-  ) => { document: unknown; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
+  ) => { tree: unknown; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
   includeDependencies: (doc: unknown) => Array<{ path: string; read: boolean; file?: string }>
 }
 
