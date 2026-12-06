@@ -25,6 +25,12 @@ interface TreeNode {
 
 type ParseWithLayout = typeof parseWithLayout
 
+function resultTree<T>(result: { tree?: T; document?: T }): T {
+  const tree = result.tree ?? result.document
+  if (tree === undefined) throw new Error('parseWithLayout returned no tree')
+  return tree
+}
+
 const TASK_KIND: Record<string, TableMarker['kind']> = {
   ' ': 'taskOpen', _: 'taskOpen', '/': 'taskProgress', '!': 'taskBlocked',
   x: 'taskDone', X: 'taskDone', '-': 'taskDropped', '>': 'taskDeferred', '?': 'taskUncertain',
@@ -48,7 +54,9 @@ function childNodes(node: TreeNode, path: string): Array<[TreeNode, string]> {
 }
 
 function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): { markers: TableMarker[]; codeLines: Set<number>; tableLines: Set<number> } {
-  const { tree, layout } = parse(text)
+  const parsed = parse(text)
+  const tree = resultTree(parsed)
+  const { layout } = parsed
   const formats = new Map(layout.nodes.map((entry) => [entry.path, entry.sourceFormat]))
   const boundaries = new Set<number>([0])
   const collect = (node: TreeNode, path: string): void => {
