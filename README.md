@@ -27,7 +27,3 @@ When crv2pdf is unavailable, the extension renders the same HTML as **Carve: Exp
 - [Carve documentation](https://markup-carve.github.io/carve/)
 - [Setup and full guide](docs/guide.md)
 - [Documentation index](docs/README.md)
-
-## License
-
-[MIT](LICENSE)
