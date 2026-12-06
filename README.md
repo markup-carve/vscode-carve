@@ -1,5 +1,9 @@
 # vscode-carve
 
+[![CI](https://img.shields.io/github/actions/workflow/status/markup-carve/vscode-carve/ci.yml?branch=main&label=CI)](https://github.com/markup-carve/vscode-carve/actions/workflows/ci.yml)
+[![Open VSX](https://img.shields.io/open-vsx/v/markup-carve/vscode-carve)](https://open-vsx.org/extension/markup-carve/vscode-carve)
+[![License](https://img.shields.io/github/license/markup-carve/vscode-carve)](LICENSE)
+
 Carve support for VS Code, with TextMate highlighting, preview, and a bundled language server. The extension bundles the Carve 0.2 engine and language server. See the [Carve documentation](https://markup-carve.github.io/carve/) for the markup language.
 
 ## Features
