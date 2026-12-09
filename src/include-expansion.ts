@@ -111,7 +111,7 @@ export interface Engine {
   parseWithDiagnostics: (
     source: string,
     options: Record<string, unknown>,
-  ) => { document: unknown; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
+  ) => { tree?: object; document?: object; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
   includeDependencies: (doc: unknown) => Array<{ path: string; read: boolean; file?: string }>
 }
 
@@ -286,10 +286,12 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
     includes: { resolver, file: input.sourcePath },
     ...(input.extensions ? { extensions: input.extensions } : {}),
   })
+  const tree = parsed.tree ?? parsed.document
+  if (tree === undefined) throw new Error('parseWithDiagnostics returned no tree')
   const warnings: IncludeWarning[] = []
   for (const diagnostic of parsed.diagnostics) {
     if (!diagnostic.code.startsWith('include')) continue
-    const range = rootRange(parsed.document, diagnostic, input.sourcePath) ?? { start: 0, end: 0 }
+    const range = rootRange(tree, diagnostic, input.sourcePath) ?? { start: 0, end: 0 }
     const start = locate(input.source, range.start)
     const end = locate(input.source, range.end)
     warnings.push({
@@ -304,7 +306,7 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
   }
   const seen = new Set<string>()
   const dependencies: IncludeDependency[] = []
-  for (const dependency of engine.includeDependencies(parsed.document)) {
+  for (const dependency of engine.includeDependencies(tree)) {
     const id = dependency.file ?? dependency.path
     if (seen.has(id)) continue
     seen.add(id)
@@ -312,9 +314,9 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
   }
   // After the merge and before the render: the destinations are the child's
   // until something rewrites them, and the renderer has no way to tell.
-  const rebased = input.rebase === false ? 0 : rebaseChildDestinations(parsed.document, input.sourcePath)
+  const rebased = input.rebase === false ? 0 : rebaseChildDestinations(tree, input.sourcePath)
   return {
-    doc: parsed.document,
+    doc: tree,
     warnings,
     suppressedWarnings: parsed.suppressedDiagnostics,
     dependencies,
