@@ -72,6 +72,18 @@ test('a nested include is inlined inside its quote', async () => {
   }
 })
 
+test('an included frontmatter header does not become the flattened document header', async () => {
+  const scene = book('{{ chapters/one.crv }}\n', {
+    'chapters/one.crv': '---yaml\ntitle: Child\n---\n\nChild body.\n',
+  })
+  try {
+    const result = await flatten(scene)
+    assert.equal(result.text, 'Child body.\n')
+  } finally {
+    scene.cleanup()
+  }
+})
+
 test('the flattened document renders identically to the expanded original', async () => {
   // The invariant `carve flatten` promises, pinned rather than assumed. Nothing
   // else here would catch a writer that produced plausible but different Carve.

@@ -59,13 +59,7 @@ export const PREVIEW_EXTENSIONS = [
   'imgFence',
 ] as const
 
-/**
- * Every extension factory the pinned engine exports that the preview
- * deliberately does NOT enable, each with the reason it stays off.
- *
- * The guard in `extension.test.ts` fails until a new factory is named in one
- * list or the other, so the decision has to be made rather than defaulted.
- */
+/** Disabled engine extensions, with reasons checked by extension.test.ts. */
 export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   // A DECISION, not a gap. The docs playground enabled headingPermalinks; this
   // preview will not. 0.2 ships no such extension, and if one returns it stays
@@ -117,13 +111,7 @@ const EXTENSION_FACTORIES: Record<string, () => PreviewExtensionSet> = {
   imgFence,
 }
 
-/**
- * The preview features that deliberately change the HTML of a TIER-1
- * construct. `externalLinks` adds `target`/`rel` to an off-site link and
- * `autolink` turns a bare URL into one; both are host transforms in 0.2 (see
- * `decorateLinks`). The conformance render leaves them out, so the corpus
- * measures the engine and not the preview's decoration.
- */
+/** Link decorations are preview-only; the conformance render leaves them out. */
 export const TIER1_DECORATING_EXTENSIONS = ['autolink', 'externalLinks'] as const
 
 /**

@@ -29,21 +29,28 @@ export interface Writer {
   render: (input: string | ReadonlyDocumentNode) => string
 }
 
-/** Replace resolved include nodes in a copy before asking the engine writer for source. */
-function inlineIncludes(node: Node): void {
-  for (const entries of Object.values(node)) {
-    if (!Array.isArray(entries)) continue
-    for (let index = 0; index < entries.length; index++) {
-      const child = entries[index] as Node
-      if (!child || typeof child !== 'object' || !('type' in child)) continue
-      if (child.type === 'include' && child.children) {
-        entries.splice(index, 1, ...child.children)
-        index--
-      } else {
-        inlineIncludes(child)
-      }
+/** Copy only changed node slots and replace resolved includes with their body. */
+function inlineIncludes(nodes: readonly Node[]): Node[] {
+  const result: Node[] = []
+  for (const node of nodes) {
+    if (node.type === 'include' && node.children) {
+      const first = node.children[0]
+      const body = first?.type === 'frontmatter' && first.pos?.startLine === 1
+        ? node.children.slice(1) : node.children
+      result.push(...inlineIncludes(body))
+      continue
     }
+    let copy: Node | undefined
+    for (const [key, value] of Object.entries(node)) {
+      if (!Array.isArray(value) || !value.some((child) => child && typeof child === 'object' && 'type' in child)) {
+        continue
+      }
+      copy ??= { ...node }
+      Object.assign(copy, { [key]: inlineIncludes(value as Node[]) })
+    }
+    result.push(copy ?? node)
   }
+  return result
 }
 
 export interface FlattenResult {
@@ -63,8 +70,9 @@ export function flattenDocument(
   input: Omit<ExpandInput, 'rebase'>,
 ): FlattenResult {
   const expansion = expandForRender(engine, { ...input, rebase: false })
-  const copy = structuredClone(expansion.doc as DocumentNode)
-  inlineIncludes(copy)
+  const document = expansion.doc as DocumentNode
+  const copy: DocumentNode = { ...document, children: inlineIncludes(document.children) as DocumentNode['children'] }
+  delete copy.stages
   const source = engine.write(copy)
   const same = engine.render(expansion.doc as ReadonlyDocumentNode) === engine.render(source)
   return { text: source, expansion, changed: !same }
