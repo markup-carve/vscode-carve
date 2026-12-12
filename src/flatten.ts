@@ -37,7 +37,7 @@ function inlineIncludes(nodes: readonly Node[]): Node[] {
       const first = node.children[0]
       const body = first?.type === 'frontmatter' && first.pos?.startLine === 1
         ? node.children.slice(1) : node.children
-      result.push(...inlineIncludes(body))
+      for (const child of inlineIncludes(body)) result.push(child)
       continue
     }
     let copy: Node | undefined

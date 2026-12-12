@@ -84,6 +84,17 @@ test('an included frontmatter header does not become the flattened document head
   }
 })
 
+test('a large included body flattens without exhausting argument slots', async () => {
+  const scene = book('{{ child.crv }}\n', { 'child.crv': 'x\n\n'.repeat(130_000) })
+  try {
+    const result = await flatten(scene)
+    assert.equal(result.text.match(/^x$/gm)?.length, 130_000)
+    assert.equal(result.changed, false)
+  } finally {
+    scene.cleanup()
+  }
+})
+
 test('the flattened document renders identically to the expanded original', async () => {
   // The invariant `carve flatten` promises, pinned rather than assumed. Nothing
   // else here would catch a writer that produced plausible but different Carve.
