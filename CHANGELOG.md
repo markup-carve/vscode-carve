@@ -10,7 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixes
 
-- Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer or compound operators.
+- Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer or compound operators (#503).
+
+### Improvements
+
+- Show semantic name examples with attribute spans (#502).
 
 ## [0.2.1] - 2026-12-04
 
