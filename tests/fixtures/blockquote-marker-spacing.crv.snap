@@ -2,10 +2,12 @@
 #^^^^^^^^^^ source.carve
 >
 >>>x
-#^^^^ source.carve
+#^^ source.carve
+#  ^^ source.carve
 >
 >>> x
-#^^^^^ source.carve
+#^^ source.carve
+#  ^^^ source.carve
 >
 >>	x
 #^^^^ source.carve

@@ -10,18 +10,20 @@
 #                               ^ source.carve
 #                                ^^^ source.carve constant.character.typography.carve
 #                                   ^ source.carve
-#                                    ^^^ source.carve constant.character.typography.carve
+#                                    ^^^ source.carve
 >
 >Deprecated but still rendered: <- -> <->
 #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
-#                               ^^ source.carve constant.character.typography.carve
+#                               ^^ source.carve
 #                                 ^ source.carve
-#                                  ^^ source.carve constant.character.typography.carve
+#                                  ^^ source.carve
 #                                    ^ source.carve
-#                                     ^^^ source.carve constant.character.typography.carve
+#                                     ^^^ source.carve
 >
 >Not an arrow: key => value stays literal, and p <= q is a comparison.
-#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#^^^^^^^^^^^^^^^^^^ source.carve
+#                  ^^ source.carve
+#                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
 #                                                ^^ source.carve constant.character.typography.carve
 #                                                  ^^^^^^^^^^^^^^^^^^^^ source.carve
 >
