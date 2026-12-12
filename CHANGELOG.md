@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-12
+
+### Fixes
+
+- Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer or compound operators.
+
 ## [0.2.1] - 2026-12-04
 
 The extension reads, previews and edits documents as Carve 0.2. It replaces the 0.2.0 package on the marketplaces, whose language server did not start (#495).
