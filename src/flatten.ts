@@ -7,10 +7,9 @@
  * flattening asks for the other document, the one that can be handed to
  * something with no filesystem behind it.
  *
- * Expansion goes through the shared include path, then the engine's `flatten`,
- * the call `carve flatten` makes, splices each include's children in place and
- * runs the Carve WRITER. Nothing here reimplements the merge semantics, which is
- * what keeps this from diverging from the CLI silently (#198).
+ * Expansion goes through the shared include path. A copy replaces each
+ * resolved include with its children before the engine writer produces source.
+ * The engine resolves the includes, so this code does not repeat that work.
  *
  * NOT REBASED, on purpose. A child's relative destinations are rewritten for a
  * RENDER (#192) because the result is resolved from the parent's folder. `carve
@@ -22,10 +21,29 @@
  * Kept free of `vscode` imports, like the rest of this tier.
  */
 import { expandForRender, type Engine, type ExpandInput, type ExpansionResult } from './include-expansion.js'
+import type { DocumentNode, Node, ReadonlyDocumentNode } from '@markup-carve/carve'
 
 /** The engine call this module needs, so a test can see exactly what is called. */
 export interface Writer {
-  flatten: (doc: unknown) => { source: string; same: boolean }
+  write: (document: ReadonlyDocumentNode) => string
+  render: (input: string | ReadonlyDocumentNode) => string
+}
+
+/** Replace resolved include nodes in a copy before asking the engine writer for source. */
+function inlineIncludes(node: Node): void {
+  for (const entries of Object.values(node)) {
+    if (!Array.isArray(entries)) continue
+    for (let index = 0; index < entries.length; index++) {
+      const child = entries[index] as Node
+      if (!child || typeof child !== 'object' || !('type' in child)) continue
+      if (child.type === 'include' && child.children) {
+        entries.splice(index, 1, ...child.children)
+        index--
+      } else {
+        inlineIncludes(child)
+      }
+    }
+  }
 }
 
 export interface FlattenResult {
@@ -45,7 +63,10 @@ export function flattenDocument(
   input: Omit<ExpandInput, 'rebase'>,
 ): FlattenResult {
   const expansion = expandForRender(engine, { ...input, rebase: false })
-  const { source, same } = engine.flatten(expansion.doc)
+  const copy = structuredClone(expansion.doc as DocumentNode)
+  inlineIncludes(copy)
+  const source = engine.write(copy)
+  const same = engine.render(expansion.doc as ReadonlyDocumentNode) === engine.render(source)
   return { text: source, expansion, changed: !same }
 }
 

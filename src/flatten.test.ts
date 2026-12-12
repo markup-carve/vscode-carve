@@ -60,6 +60,18 @@ test('the children are merged into one document, and the directives are gone', a
   }
 })
 
+test('a nested include is inlined inside its quote', async () => {
+  const scene = book('> Quote\n>\n> {{ chapters/one.crv }}\n', { 'chapters/one.crv': 'Child.\n' })
+  try {
+    const result = await flatten(scene)
+    assert.match(result.text, /> Child\./)
+    assert.doesNotMatch(result.text, /\{\{/)
+    assert.equal(result.changed, false)
+  } finally {
+    scene.cleanup()
+  }
+})
+
 test('the flattened document renders identically to the expanded original', async () => {
   // The invariant `carve flatten` promises, pinned rather than assumed. Nothing
   // else here would catch a writer that produced plausible but different Carve.

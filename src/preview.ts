@@ -1,4 +1,4 @@
-import { parse, render, renderWithDocumentTransforms, tabsExtensions, tabsRenderer, type DocumentTransform } from '@markup-carve/carve'
+import { parse, render, renderWithDocumentTransforms, type NamedDocumentTransform } from '@markup-carve/carve'
 import {
   chart,
   citations,
@@ -11,6 +11,7 @@ import {
   mathBlock,
   mermaid,
   spoiler,
+  tabs,
   wikilinks,
   withExtensions,
 } from '@markup-carve/carve/extensions'
@@ -24,7 +25,7 @@ type ExtensionRenderers = NonNullable<RenderOptions['renderers']>
 export interface PreviewExtensionSet {
   extensions: ExtensionDefinitions
   renderers: ExtensionRenderers
-  transforms?: readonly DocumentTransform[]
+  transforms?: readonly NamedDocumentTransform[]
 }
 
 /**
@@ -40,8 +41,7 @@ export interface PreviewExtensionSet {
  * exports from `@markup-carve/carve/extensions` is classified one way or the
  * other.
  *
- * `autolink` and `externalLinks` are no longer engine extensions in 0.2; the
- * preview rebuilds them as a document transform (`decorateLinks`).
+ * The preview applies its own link decoration through `decorateLinks`.
  */
 export const PREVIEW_EXTENSIONS = [
   'details',
@@ -81,6 +81,13 @@ export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   colorSwatch: 'needs :color[] markers, nothing to show zero-config',
   codeCallouts: 'needs <n> markers plus a bound list, nothing to show zero-config',
   semanticSpan: 'consumes samp/var/cite/dfn, contradicting the corpus-pinned HTML for the core semantic-name examples',
+  autolink: 'the preview already links bare URLs through decorateLinks',
+  externalLinks: 'the preview already decorates off-site links through decorateLinks',
+  linkPolicy: 'needs a host URL policy',
+  headingNumbers: 'the preview does not number headings',
+  headingReference: 'the preview does not add heading references',
+  tableOfContents: 'needs a configured table of contents target',
+  tocPlacement: 'needs a configured table of contents target',
 
   // Fenced-diagram presets whose client library the preview does not bundle.
   // Only mermaid and chart are wired up in media/.
@@ -99,7 +106,7 @@ const EXTENSION_FACTORIES: Record<string, () => PreviewExtensionSet> = {
   spoiler,
   mermaid,
   mathBlock,
-  tabs: () => ({ extensions: tabsExtensions, renderers: { 'carve.tabs': tabsRenderer } }),
+  tabs,
   codeGroup,
   listTable,
   chart,
@@ -129,7 +136,7 @@ export const TIER1_CLAIMING_EXTENSIONS = ['spoiler'] as const
 
 function extensionSet(names: readonly string[]): PreviewExtensionSet {
   const merged = withExtensions(...names.map((name) => EXTENSION_FACTORIES[name]!()))
-  return { extensions: merged.extensions ?? [], renderers: merged.renderers ?? {}, transforms: merged.transforms ?? [] }
+  return { extensions: merged.extensions, renderers: merged.renderers }
 }
 
 /**
