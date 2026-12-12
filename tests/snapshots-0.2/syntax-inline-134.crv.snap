@@ -1,0 +1,46 @@
+>a <-> b, a <--> b, a <---> b, a <=> b, a <==> b, a <===> b
+#^^ source.carve
+#  ^^^ source.carve
+#     ^^^^^^ source.carve
+#           ^^^^ source.carve constant.character.typography.carve
+#               ^^^^^^ source.carve
+#                     ^^^^^ source.carve constant.character.typography.carve
+#                          ^^^^^^ source.carve
+#                                ^^^ source.carve
+#                                   ^^^^^^ source.carve
+#                                         ^^^^ source.carve constant.character.typography.carve
+#                                             ^^^^^^ source.carve
+#                                                   ^^^^^ source.carve constant.character.typography.carve
+#                                                        ^^^ source.carve
+>a --> b, a ---> b, a <-- b, a <--- b, a ==> b, a ===> b, a <== b, a <=== b
+#^^ source.carve
+#  ^^^ source.carve constant.character.typography.carve
+#     ^^^^^^ source.carve
+#           ^^^^ source.carve constant.character.typography.carve
+#               ^^^^^^ source.carve
+#                     ^^^ source.carve constant.character.typography.carve
+#                        ^^^^^^ source.carve
+#                              ^^^^ source.carve constant.character.typography.carve
+#                                  ^^^^^^ source.carve
+#                                        ^^^ source.carve constant.character.typography.carve
+#                                           ^^^^^^ source.carve
+#                                                 ^^^^ source.carve constant.character.typography.carve
+#                                                     ^^^^^^ source.carve
+#                                                           ^^^ source.carve constant.character.typography.carve
+#                                                              ^^^^^^ source.carve
+#                                                                    ^^^^ source.carve constant.character.typography.carve
+#                                                                        ^^^ source.carve
+>a ----> b, a <==== b, a -> b, a <- b, a => b, a <= b
+#^^ source.carve
+#  ^^^^^ source.carve
+#       ^^^^^^ source.carve
+#             ^^^^^ source.carve
+#                  ^^^^^^ source.carve
+#                        ^^ source.carve
+#                          ^^^^^^ source.carve
+#                                ^^ source.carve
+#                                  ^^^^^^ source.carve
+#                                        ^^ source.carve
+#                                          ^^^^^^ source.carve
+#                                                ^^ source.carve constant.character.typography.carve
+#                                                  ^^^ source.carve

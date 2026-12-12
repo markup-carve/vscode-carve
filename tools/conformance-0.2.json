@@ -1,5 +1,5 @@
 {
- "commit": "8d4bd6530fece8d0ba2823f426faf373464f5ec9",
+ "commit": "abea793a175f1143dc2a4306a2ed0b5c90d78572",
  "examples": [
   {
    "id": "syntax-blocks-1",
@@ -292,7 +292,7 @@
   {
    "id": "syntax-blocks-246",
    "input": ". [x] . x",
-   "html": "<ol class=\"task-list\">\n  <li data-task-state=\"x\" class=\"task\"><input type=\"checkbox\" checked disabled> \n    <ol>\n      <li>x</li>\n    </ol>\n  </li>\n</ol>"
+   "html": "<ol class=\"task-list\">\n  <li data-task-state=\"x\" class=\"task\"><input type=\"checkbox\" checked disabled aria-label=\"x\"> \n    <ol>\n      <li>x</li>\n    </ol>\n  </li>\n</ol>"
   },
   {
    "id": "syntax-blocks-46",
@@ -2087,7 +2087,7 @@
   {
    "id": "syntax-inline-122",
    "input": "a ===> b <==> c",
-   "html": "<p>a =⇒ b ⇐&gt; c</p>"
+   "html": "<p>a ⟹ b ⇔ c</p>"
   },
   {
    "id": "syntax-inline-94",
@@ -2122,12 +2122,22 @@
   {
    "id": "syntax-inline-100",
    "input": "a--->b and a<---b and a --> b",
-   "html": "<p>a—&gt;b and a&lt;—b and a → b</p>"
+   "html": "<p>a⟶b and a⟵b and a → b</p>"
+  },
+  {
+   "id": "syntax-inline-134",
+   "input": "a <-> b, a <--> b, a <---> b, a <=> b, a <==> b, a <===> b\na --> b, a ---> b, a <-- b, a <--- b, a ==> b, a ===> b, a <== b, a <=== b\na ----> b, a <==== b, a -> b, a <- b, a => b, a <= b",
+   "html": "<p>a &lt;-&gt; b, a ↔ b, a ⟷ b, a &lt;=&gt; b, a ⇔ b, a ⟺ b\na → b, a ⟶ b, a ← b, a ⟵ b, a ⇒ b, a ⟹ b, a ⇐ b, a ⟸ b\na ----&gt; b, a &lt;==== b, a -&gt; b, a &lt;- b, a =&gt; b, a ≤ b</p>"
+  },
+  {
+   "id": "syntax-inline-135",
+   "input": "a !== b, a >>= b, x <<= 1, f >=> g, f <=< g, x =>= y, a !=! b\na != b, a!=b, 0<=x<=1, x >= y, a<=b",
+   "html": "<p>a !== b, a &gt;&gt;= b, x &lt;&lt;= 1, f &gt;=&gt; g, f &lt;=&lt; g, x =&gt;= y, a !=! b\na ≠ b, a≠b, 0≤x≤1, x ≥ y, a≤b</p>"
   },
   {
    "id": "syntax-inline-101",
    "input": "x -- y and wait... really and a --> b <-- c <--> d ==> e <== f <=> g",
-   "html": "<p>x – y and wait… really and a → b ← c ↔ d ⇒ e ⇐ f ⇔ g</p>"
+   "html": "<p>x – y and wait… really and a → b ← c ↔ d ⇒ e ⇐ f &lt;=&gt; g</p>"
   },
   {
    "id": "syntax-inline-102",
@@ -2467,7 +2477,7 @@
   {
    "id": "html-84",
    "input": "- [x] %% hidden",
-   "html": "<ul class=\"task-list\">\n  <li data-task-state=\"x\" class=\"task\" style=\"list-style: none\"><input type=\"checkbox\" checked disabled> </li>\n</ul>"
+   "html": "<ul class=\"task-list\">\n  <li data-task-state=\"x\" class=\"task\" style=\"list-style: none\"><input type=\"checkbox\" checked disabled aria-label=\"Task\"> </li>\n</ul>"
   },
   {
    "id": "html-82",

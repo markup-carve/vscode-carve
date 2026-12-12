@@ -60,6 +60,41 @@ test('the children are merged into one document, and the directives are gone', a
   }
 })
 
+test('a nested include is inlined inside its quote', async () => {
+  const scene = book('> Quote\n>\n> {{ chapters/one.crv }}\n', { 'chapters/one.crv': 'Child.\n' })
+  try {
+    const result = await flatten(scene)
+    assert.match(result.text, /> Child\./)
+    assert.doesNotMatch(result.text, /\{\{/)
+    assert.equal(result.changed, false)
+  } finally {
+    scene.cleanup()
+  }
+})
+
+test('an included frontmatter header does not become the flattened document header', async () => {
+  const scene = book('{{ chapters/one.crv }}\n', {
+    'chapters/one.crv': '---yaml\ntitle: Child\n---\n\nChild body.\n',
+  })
+  try {
+    const result = await flatten(scene)
+    assert.equal(result.text, 'Child body.\n')
+  } finally {
+    scene.cleanup()
+  }
+})
+
+test('a large included body flattens without exhausting argument slots', async () => {
+  const scene = book('{{ child.crv }}\n', { 'child.crv': 'x\n\n'.repeat(130_000) })
+  try {
+    const result = await flatten(scene)
+    assert.equal(result.text.match(/^x$/gm)?.length, 130_000)
+    assert.equal(result.changed, false)
+  } finally {
+    scene.cleanup()
+  }
+})
+
 test('the flattened document renders identically to the expanded original', async () => {
   // The invariant `carve flatten` promises, pinned rather than assumed. Nothing
   // else here would catch a writer that produced plausible but different Carve.

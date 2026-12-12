@@ -7,10 +7,9 @@
  * flattening asks for the other document, the one that can be handed to
  * something with no filesystem behind it.
  *
- * Expansion goes through the shared include path, then the engine's `flatten`,
- * the call `carve flatten` makes, splices each include's children in place and
- * runs the Carve WRITER. Nothing here reimplements the merge semantics, which is
- * what keeps this from diverging from the CLI silently (#198).
+ * Expansion goes through the shared include path. A copy replaces each
+ * resolved include with its children before the engine writer produces source.
+ * The engine resolves the includes, so this code does not repeat that work.
  *
  * NOT REBASED, on purpose. A child's relative destinations are rewritten for a
  * RENDER (#192) because the result is resolved from the parent's folder. `carve
@@ -22,10 +21,36 @@
  * Kept free of `vscode` imports, like the rest of this tier.
  */
 import { expandForRender, type Engine, type ExpandInput, type ExpansionResult } from './include-expansion.js'
+import type { DocumentNode, Node, ReadonlyDocumentNode } from '@markup-carve/carve'
 
 /** The engine call this module needs, so a test can see exactly what is called. */
 export interface Writer {
-  flatten: (doc: unknown) => { source: string; same: boolean }
+  write: (document: ReadonlyDocumentNode) => string
+  render: (input: string | ReadonlyDocumentNode) => string
+}
+
+/** Copy only changed node slots and replace resolved includes with their body. */
+function inlineIncludes(nodes: readonly Node[]): Node[] {
+  const result: Node[] = []
+  for (const node of nodes) {
+    if (node.type === 'include' && node.children) {
+      const first = node.children[0]
+      const body = first?.type === 'frontmatter' && first.pos?.startLine === 1
+        ? node.children.slice(1) : node.children
+      for (const child of inlineIncludes(body)) result.push(child)
+      continue
+    }
+    let copy: Node | undefined
+    for (const [key, value] of Object.entries(node)) {
+      if (!Array.isArray(value) || !value.some((child) => child && typeof child === 'object' && 'type' in child)) {
+        continue
+      }
+      copy ??= { ...node }
+      Object.assign(copy, { [key]: inlineIncludes(value as Node[]) })
+    }
+    result.push(copy ?? node)
+  }
+  return result
 }
 
 export interface FlattenResult {
@@ -45,7 +70,11 @@ export function flattenDocument(
   input: Omit<ExpandInput, 'rebase'>,
 ): FlattenResult {
   const expansion = expandForRender(engine, { ...input, rebase: false })
-  const { source, same } = engine.flatten(expansion.doc)
+  const document = expansion.doc as DocumentNode
+  const copy: DocumentNode = { ...document, children: inlineIncludes(document.children) as DocumentNode['children'] }
+  delete copy.stages
+  const source = engine.write(copy)
+  const same = engine.render(expansion.doc as ReadonlyDocumentNode) === engine.render(source)
   return { text: source, expansion, changed: !same }
 }
 

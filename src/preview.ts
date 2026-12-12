@@ -1,4 +1,4 @@
-import { parse, render, renderWithDocumentTransforms, tabsExtensions, tabsRenderer, type DocumentTransform } from '@markup-carve/carve'
+import { parse, render, renderWithDocumentTransforms, type NamedDocumentTransform } from '@markup-carve/carve'
 import {
   chart,
   citations,
@@ -11,6 +11,7 @@ import {
   mathBlock,
   mermaid,
   spoiler,
+  tabs,
   wikilinks,
   withExtensions,
 } from '@markup-carve/carve/extensions'
@@ -24,7 +25,7 @@ type ExtensionRenderers = NonNullable<RenderOptions['renderers']>
 export interface PreviewExtensionSet {
   extensions: ExtensionDefinitions
   renderers: ExtensionRenderers
-  transforms?: readonly DocumentTransform[]
+  transforms?: readonly NamedDocumentTransform[]
 }
 
 /**
@@ -40,8 +41,7 @@ export interface PreviewExtensionSet {
  * exports from `@markup-carve/carve/extensions` is classified one way or the
  * other.
  *
- * `autolink` and `externalLinks` are no longer engine extensions in 0.2; the
- * preview rebuilds them as a document transform (`decorateLinks`).
+ * The preview applies its own link decoration through `decorateLinks`.
  */
 export const PREVIEW_EXTENSIONS = [
   'details',
@@ -59,13 +59,7 @@ export const PREVIEW_EXTENSIONS = [
   'imgFence',
 ] as const
 
-/**
- * Every extension factory the pinned engine exports that the preview
- * deliberately does NOT enable, each with the reason it stays off.
- *
- * The guard in `extension.test.ts` fails until a new factory is named in one
- * list or the other, so the decision has to be made rather than defaulted.
- */
+/** Disabled engine extensions, with reasons checked by extension.test.ts. */
 export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   // A DECISION, not a gap. The docs playground enabled headingPermalinks; this
   // preview will not. 0.2 ships no such extension, and if one returns it stays
@@ -81,6 +75,13 @@ export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   colorSwatch: 'needs :color[] markers, nothing to show zero-config',
   codeCallouts: 'needs <n> markers plus a bound list, nothing to show zero-config',
   semanticSpan: 'consumes samp/var/cite/dfn, contradicting the corpus-pinned HTML for the core semantic-name examples',
+  autolink: 'the preview already links bare URLs through decorateLinks',
+  externalLinks: 'the preview already decorates off-site links through decorateLinks',
+  linkPolicy: 'needs a host URL policy',
+  headingNumbers: 'the preview does not number headings',
+  headingReference: 'the preview does not add heading references',
+  tableOfContents: 'needs a configured table of contents target',
+  tocPlacement: 'needs a configured table of contents target',
 
   // Fenced-diagram presets whose client library the preview does not bundle.
   // Only mermaid and chart are wired up in media/.
@@ -99,7 +100,7 @@ const EXTENSION_FACTORIES: Record<string, () => PreviewExtensionSet> = {
   spoiler,
   mermaid,
   mathBlock,
-  tabs: () => ({ extensions: tabsExtensions, renderers: { 'carve.tabs': tabsRenderer } }),
+  tabs,
   codeGroup,
   listTable,
   chart,
@@ -110,13 +111,7 @@ const EXTENSION_FACTORIES: Record<string, () => PreviewExtensionSet> = {
   imgFence,
 }
 
-/**
- * The preview features that deliberately change the HTML of a TIER-1
- * construct. `externalLinks` adds `target`/`rel` to an off-site link and
- * `autolink` turns a bare URL into one; both are host transforms in 0.2 (see
- * `decorateLinks`). The conformance render leaves them out, so the corpus
- * measures the engine and not the preview's decoration.
- */
+/** Link decorations are preview-only; the conformance render leaves them out. */
 export const TIER1_DECORATING_EXTENSIONS = ['autolink', 'externalLinks'] as const
 
 /**
@@ -129,7 +124,7 @@ export const TIER1_CLAIMING_EXTENSIONS = ['spoiler'] as const
 
 function extensionSet(names: readonly string[]): PreviewExtensionSet {
   const merged = withExtensions(...names.map((name) => EXTENSION_FACTORIES[name]!()))
-  return { extensions: merged.extensions ?? [], renderers: merged.renderers ?? {}, transforms: merged.transforms ?? [] }
+  return { extensions: merged.extensions, renderers: merged.renderers }
 }
 
 /**
@@ -1176,12 +1171,12 @@ const CDN = {
   katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css',
   katexAutoRender: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js',
   hljsJs: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js',
-  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/highlightjs/carve.js',
-  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/highlightjs/delimited.js',
+  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/highlightjs/carve.js',
+  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/highlightjs/delimited.js',
   hljsLightCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github.min.css',
   hljsDarkCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css',
-  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/shiki/table-tokens.css',
-  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.1/themes/carve-code.css',
+  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/shiki/table-tokens.css',
+  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/themes/carve-code.css',
 } as const
 
 export interface ExportOptions {

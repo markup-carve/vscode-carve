@@ -18,8 +18,8 @@
  * resolver-call bound. Nothing here adds a pre-read size check, which would
  * contradict the clause.
  *
- * DENIALS ARE NOT SWALLOWED. The engine reports only the 0.2 error class
- * (`not_found`, `outside_root`); the server's resolver knows the finer reason. The class it reports
+ * DENIALS ARE NOT SWALLOWED. The engine reports a cause class;
+ * the server's resolver knows the finer reason. The class it reports
  * is captured per target and handed back, so a preview can say "outside the
  * containment root" instead of leaving a refused include looking like ordinary
  * prose. §19 I7 keeps the class off the rendered message - a resolver's own
@@ -31,6 +31,7 @@
  * rather than through the editor.
  */
 import { statSync } from 'node:fs'
+import type { IncludeError, IncludeResolver } from '@markup-carve/carve'
 import { rebaseChildDestinations } from './include-rebase.js'
 
 /** Why the server's resolver refused a target. §19's denial classes. */
@@ -111,7 +112,7 @@ export interface Engine {
   parseWithDiagnostics: (
     source: string,
     options: Record<string, unknown>,
-  ) => { document: unknown; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
+  ) => { tree?: object; document?: object; diagnostics: EngineDiagnostic[]; suppressedDiagnostics: number }
   includeDependencies: (doc: unknown) => Array<{ path: string; read: boolean; file?: string }>
 }
 
@@ -213,9 +214,12 @@ export function utf16Offset(source: string, codepointOffset: number): number {
   return units
 }
 
-type V2Resolved = { text: string; id: string } | { error: 'not_found' | 'outside_root' | 'unreadable' }
-
 const OUTSIDE_ROOT: ReadonlySet<IncludeDenial> = new Set(['outside-root', 'absolute-denied', 'remote-not-allowed'])
+
+function engineCause(denial: IncludeDenial): IncludeError {
+  if (OUTSIDE_ROOT.has(denial)) return 'outside-root'
+  return denial === 'not-found' ? 'not-found' : 'unreadable'
+}
 
 interface PosNode {
   pos?: { startOffset: number; endOffset: number; file?: string }
@@ -261,7 +265,7 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
   const refusals: IncludeRefusal[] = []
   const cache = input.cache
   let chargedBytes = 0
-  const resolver = (request: { path: string; from?: string }): V2Resolved => {
+  const resolver: IncludeResolver = (request) => {
     const result = input.resolve(request.path, {
       sourcePath: input.sourcePath,
       stack: request.from === undefined ? [] : [request.from],
@@ -269,7 +273,7 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
     })
     if (!result.ok) {
       refusals.push({ path: request.path, denial: result.denial, ...(result.watch ? { watch: result.watch } : {}) })
-      return { error: OUTSIDE_ROOT.has(result.denial) ? 'outside_root' : 'not_found' }
+      return { error: engineCause(result.denial) }
     }
     const openBuffer = result.version?.startsWith('open:') === true
     const cached = openBuffer ? undefined : cache?.get(result.id)
@@ -286,10 +290,12 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
     includes: { resolver, file: input.sourcePath },
     ...(input.extensions ? { extensions: input.extensions } : {}),
   })
+  const tree = parsed.tree ?? parsed.document
+  if (tree === undefined) throw new Error('parseWithDiagnostics returned no tree')
   const warnings: IncludeWarning[] = []
   for (const diagnostic of parsed.diagnostics) {
     if (!diagnostic.code.startsWith('include')) continue
-    const range = rootRange(parsed.document, diagnostic, input.sourcePath) ?? { start: 0, end: 0 }
+    const range = rootRange(tree, diagnostic, input.sourcePath) ?? { start: 0, end: 0 }
     const start = locate(input.source, range.start)
     const end = locate(input.source, range.end)
     warnings.push({
@@ -304,7 +310,7 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
   }
   const seen = new Set<string>()
   const dependencies: IncludeDependency[] = []
-  for (const dependency of engine.includeDependencies(parsed.document)) {
+  for (const dependency of engine.includeDependencies(tree)) {
     const id = dependency.file ?? dependency.path
     if (seen.has(id)) continue
     seen.add(id)
@@ -312,9 +318,9 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
   }
   // After the merge and before the render: the destinations are the child's
   // until something rewrites them, and the renderer has no way to tell.
-  const rebased = input.rebase === false ? 0 : rebaseChildDestinations(parsed.document, input.sourcePath)
+  const rebased = input.rebase === false ? 0 : rebaseChildDestinations(tree, input.sourcePath)
   return {
-    doc: parsed.document,
+    doc: tree,
     warnings,
     suppressedWarnings: parsed.suppressedDiagnostics,
     dependencies,

@@ -25,6 +25,12 @@ interface TreeNode {
 
 type ParseWithLayout = typeof parseWithLayout
 
+function resultTree<T>(result: { tree?: T; document?: T }): T {
+  const tree = result.tree ?? result.document
+  if (tree === undefined) throw new Error('parseWithLayout returned no tree')
+  return tree
+}
+
 const TASK_KIND: Record<string, TableMarker['kind']> = {
   ' ': 'taskOpen', _: 'taskOpen', '/': 'taskProgress', '!': 'taskBlocked',
   x: 'taskDone', X: 'taskDone', '-': 'taskDropped', '>': 'taskDeferred', '?': 'taskUncertain',
@@ -48,7 +54,9 @@ function childNodes(node: TreeNode, path: string): Array<[TreeNode, string]> {
 }
 
 function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): { markers: TableMarker[]; codeLines: Set<number>; tableLines: Set<number> } {
-  const { document, layout } = parse(text)
+  const parsed = parse(text)
+  const tree = resultTree(parsed)
+  const { layout } = parsed
   const formats = new Map(layout.nodes.map((entry) => [entry.path, entry.sourceFormat]))
   const boundaries = new Set<number>([0])
   const collect = (node: TreeNode, path: string): void => {
@@ -58,7 +66,7 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
     }
     for (const [child, childPath] of childNodes(node, path)) collect(child, childPath)
   }
-  collect(document as unknown as TreeNode, '')
+  collect(tree as unknown as TreeNode, '')
   // Tree offsets are UTF-8 bytes; editor columns are UTF-16 code units.
   const locations = new Map<number, { line: number; column: number }>([[0, { line: 0, column: 0 }]])
   let byte = 0
@@ -167,7 +175,7 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
     }
     for (const [child, childPath] of childNodes(node, path)) walk(child, childPath)
   }
-  walk(document as unknown as TreeNode, '')
+  walk(tree as unknown as TreeNode, '')
   return { markers, codeLines, tableLines }
 }
 

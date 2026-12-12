@@ -236,9 +236,8 @@ test('wraps preview HTML in a CSP-safe document', () => {
 
 test('every extension the engine ships is either enabled or excluded with a reason', async () => {
   // 0.2 ships its standard extensions from their own entry; a factory returns a
-  // bundle of definitions, renderers or document transforms. `tabs` is the one
-  // standard extension the core entry holds (tabsExtensions, tabsRenderer).
-  const lib = { ...(await import('@markup-carve/carve/extensions')), tabs: () => ({ extensions: [{}] }) } as Record<string, unknown>
+  // bundle of definitions, renderers or document transforms.
+  const lib = await import('@markup-carve/carve/extensions') as Record<string, unknown>
   const isFactory = (value: unknown): boolean => {
     if (typeof value !== 'function') return false
     let made: unknown
@@ -333,7 +332,6 @@ function renderBundle(lib: typeof import('@markup-carve/carve'), source: string,
 test('exactly the declared extensions decorate Tier-1 output', async () => {
   const lib = await import('@markup-carve/carve')
   const extensions = await import('@markup-carve/carve/extensions') as unknown as Record<string, () => Bundle>
-  const tabs = () => ({ extensions: lib.tabsExtensions as never[], renderers: { 'carve.tabs': lib.tabsRenderer } as never })
 
   // A link and a bare URL - between them, the Tier-1 constructs the corpus pins
   // that an extension is most likely to decorate. autolink and externalLinks
@@ -342,7 +340,7 @@ test('exactly the declared extensions decorate Tier-1 output', async () => {
   const bare = lib.render(PROBE)
 
   const changed = PREVIEW_EXTENSIONS
-    .filter((name) => renderBundle(lib, PROBE, name === 'tabs' ? tabs() : extensions[name]!()) !== bare)
+    .filter((name) => renderBundle(lib, PROBE, extensions[name]!()) !== bare)
     .slice()
     .sort()
 
