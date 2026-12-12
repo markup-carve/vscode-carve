@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixes
 
 - Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer or compound operators (#503).
+- Keep smart dash and arrow color when unrelated punctuation follows the operator, including `--><` and `-->-` (#499).
 
 ### Improvements
 
