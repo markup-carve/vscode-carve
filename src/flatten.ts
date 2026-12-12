@@ -74,8 +74,7 @@ export function flattenDocument(
   const copy: DocumentNode = { ...document, children: inlineIncludes(document.children) as DocumentNode['children'] }
   delete copy.stages
   const source = engine.write(copy)
-  // Rendering the copied tree avoids parsing the source we just wrote.
-  const same = engine.render(expansion.doc as ReadonlyDocumentNode) === engine.render(copy)
+  const same = engine.render(expansion.doc as ReadonlyDocumentNode) === engine.render(source)
   return { text: source, expansion, changed: !same }
 }
 
