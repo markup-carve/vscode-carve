@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixes
 
+- Keep preview table cells in their columns when the editor cursor is on a table row (#504).
 - Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer or compound operators (#503).
 - Keep smart dash and arrow color when unrelated punctuation follows the operator, including `--><` and `-->-` (#499).
 

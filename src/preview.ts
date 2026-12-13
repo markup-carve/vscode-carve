@@ -728,8 +728,8 @@ export function previewDocument(source: string, options: PreviewOptions): string
     /* --- Scroll sync -------------------------------------------------- */
 
     [data-source-line] { scroll-margin-top: 8px; }
-    .carve-active { position: relative; }
-    .carve-active::before {
+    .carve-active:not(:is(table, caption, colgroup, col, thead, tbody, tfoot, tr, td, th)) { position: relative; }
+    .carve-active:not(:is(table, caption, colgroup, col, thead, tbody, tfoot, tr, td, th))::before {
       content: "";
       position: absolute;
       left: -16px;
@@ -738,6 +738,9 @@ export function previewDocument(source: string, options: PreviewOptions): string
       width: var(--carve-accent-width);
       border-radius: 2px;
       background: var(--vscode-editorCursor-foreground, var(--carve-accent));
+    }
+    .carve-active-table-marker {
+      box-shadow: inset var(--carve-accent-width) 0 var(--vscode-editorCursor-foreground, var(--carve-accent));
     }
     /* The {.diff} presentation on a language fence. Core emits
      * pre.diff > code.language-x; highlightCode() keeps the language
@@ -1114,12 +1117,23 @@ export function previewDocument(source: string, options: PreviewOptions): string
         suppressTimer = setTimeout(() => { suppressScroll = false }, 150)
       }
 
+      function tableMarkerTarget(active) {
+        if (active.matches('td, th')) return active
+        if (active.matches('tr, thead, tbody, tfoot')) return active.querySelector('th, td') || active
+        return active.closest('table')?.querySelector('th, td') || active
+      }
+
       function highlightLine(line) {
         const a = anchors()
         document.querySelectorAll('.carve-active').forEach((e) => e.classList.remove('carve-active'))
+        document.querySelectorAll('.carve-active-table-marker').forEach((e) => e.classList.remove('carve-active-table-marker'))
         if (!a.length) return
         const i = segmentFor(a, (next) => next.line <= line)
-        a[i].el.classList.add('carve-active')
+        const active = a[i].el
+        active.classList.add('carve-active')
+        if (active.matches('table, caption, colgroup, col, thead, tbody, tfoot, tr, td, th')) {
+          tableMarkerTarget(active).classList.add('carve-active-table-marker')
+        }
       }
 
       window.addEventListener('scroll', () => {
