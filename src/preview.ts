@@ -1185,12 +1185,12 @@ const CDN = {
   katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css',
   katexAutoRender: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js',
   hljsJs: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js',
-  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/highlightjs/carve.js',
-  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/highlightjs/delimited.js',
+  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.3/highlightjs/carve.js',
+  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.3/highlightjs/delimited.js',
   hljsLightCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github.min.css',
   hljsDarkCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css',
-  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/shiki/table-tokens.css',
-  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.2/themes/carve-code.css',
+  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.3/shiki/table-tokens.css',
+  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.3/themes/carve-code.css',
 } as const
 
 export interface ExportOptions {
