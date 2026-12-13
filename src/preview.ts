@@ -739,7 +739,7 @@ export function previewDocument(source: string, options: PreviewOptions): string
       border-radius: 2px;
       background: var(--vscode-editorCursor-foreground, var(--carve-accent));
     }
-    .carve-active-cell {
+    .carve-active-table-marker {
       box-shadow: inset var(--carve-accent-width) 0 var(--vscode-editorCursor-foreground, var(--carve-accent));
     }
     /* The {.diff} presentation on a language fence. Core emits
@@ -1117,22 +1117,22 @@ export function previewDocument(source: string, options: PreviewOptions): string
         suppressTimer = setTimeout(() => { suppressScroll = false }, 150)
       }
 
-      function tableMarkerCell(active) {
+      function tableMarkerTarget(active) {
         if (active.matches('td, th')) return active
-        if (active.matches('tr, thead, tbody, tfoot')) return active.querySelector('th, td')
-        return active.closest('table')?.querySelector('th, td')
+        if (active.matches('tr, thead, tbody, tfoot')) return active.querySelector('th, td') || active
+        return active.closest('table')?.querySelector('th, td') || active
       }
 
       function highlightLine(line) {
         const a = anchors()
         document.querySelectorAll('.carve-active').forEach((e) => e.classList.remove('carve-active'))
-        document.querySelectorAll('.carve-active-cell').forEach((e) => e.classList.remove('carve-active-cell'))
+        document.querySelectorAll('.carve-active-table-marker').forEach((e) => e.classList.remove('carve-active-table-marker'))
         if (!a.length) return
         const i = segmentFor(a, (next) => next.line <= line)
         const active = a[i].el
         active.classList.add('carve-active')
         if (active.matches('table, caption, colgroup, col, thead, tbody, tfoot, tr, td, th')) {
-          tableMarkerCell(active)?.classList.add('carve-active-cell')
+          tableMarkerTarget(active).classList.add('carve-active-table-marker')
         }
       }
 
