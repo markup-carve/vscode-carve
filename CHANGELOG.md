@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Improvements
 
-- Show semantic name examples with attribute spans (#502).
+- Show semantic name examples with attribute spans (#502, #506).
 
 ## [0.2.1] - 2026-12-04
 
