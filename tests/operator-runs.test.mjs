@@ -32,7 +32,7 @@ for (const [source, expected] of [
 ]) {
   test(`operator suffix ${source}`, () => assert.deepEqual(smart(source), expected))
 }
-for (const source of ['<->', '->', '<=>', '=>', '!==', '---->', '<----', '<-----', '<====>']) {
+for (const source of ['<->', '->', '<=>', '=>', '!==', '---->', '<----', '<-----', '<====>', '!------>']) {
   test(`operator remains text ${source}`, () => assert.deepEqual(smart(`a ${source} b`), []))
 }
 for (const [source, expected] of [
