@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
+### Fixes
+
+- The grammar check now flags regressions in definition list highlighting after the removal of an obsolete exception (#509, #510).
+
+### Improvements
+
+- The extension is built on Carve 0.2.2, carve-grammars 0.2.5, and carve-lsp 0.2.2. Preview and HTML export use the updated grammar for code highlighting (#508).
+
 ## [0.2.2] - 2026-12-12
 
 ### Fixes
