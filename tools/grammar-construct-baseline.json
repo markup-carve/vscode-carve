@@ -8,7 +8,6 @@
   "upstream:critic_comment": "no fixture holds a critic comment",
   "upstream:attributes_multiline": "no fixture holds an attribute block crossing a line break",
   "upstream:heading_tag": "no fixture holds a tag on a heading",
-  "upstream:definition_list": "a definition term is left unscoped locally - a real coverage gap, not bookkeeping",
   "upstream:block_comment_on_quote_marker_line_in_container": "no fixture holds a comment fence on a quote marker line inside a container",
   "upstream:block_comment_on_quote_on_marker_line": "no fixture holds a comment fence on a quote on a list marker line",
   "upstream:heading_in_container": "no fixture holds a heading behind a container prefix that upstream's rule reaches",
