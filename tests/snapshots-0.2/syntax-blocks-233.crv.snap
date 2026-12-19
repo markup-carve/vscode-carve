@@ -9,22 +9,30 @@
 >
 >```js}
 #^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.begin.carve
-#   ^^^ source.carve markup.raw.block.fenced.code.carve entity.name.type.language.carve
+#   ^^ source.carve markup.raw.block.fenced.code.carve entity.name.type.language.carve
+#     ^ source.carve markup.raw.block.fenced.code.carve
 >code
 #^^^^^ source.carve markup.raw.block.fenced.code.carve
 >```
 #^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.end.carve
 >
 >```=html~
-#^^^^^^^^^^ source.carve
-><b>x</b>
-#^^^^^^^^^ source.carve
->```
 #^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.begin.carve
+#   ^^^^^ source.carve markup.raw.block.fenced.code.carve entity.name.type.language.carve
+#        ^ source.carve markup.raw.block.fenced.code.carve
+><b>x</b>
+#^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve
+>```
+#^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.end.carve
 >
 >::: note{.x}
-#^^^^^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+#   ^ source.carve markup.other.div.carve
+#    ^^^^ source.carve markup.other.div.carve entity.name.type.div.carve
+#        ^ source.carve markup.other.div.carve meta.attributes.carve
+#         ^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#           ^ source.carve markup.other.div.carve meta.attributes.carve
 >n
-#^^ source.carve markup.raw.block.fenced.code.carve
+#^^ source.carve
 >:::
-#^^^^ source.carve markup.raw.block.fenced.code.carve
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
