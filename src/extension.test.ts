@@ -706,11 +706,11 @@ test('grammar: fence header + label, header-first order', async () => {
   assert.ok(findScoped(opener, '[Composer]', 'entity.name.label.carve'))
 })
 
-test('grammar: fence header + label, label-first order', async () => {
+test('grammar: a title behind the label is further words (C2-B-117)', async () => {
   const [opener] = await tokenizeLines(['```php [Composer] "x"', 'y', '```'])
   assert.ok(findScoped(opener, 'php', 'entity.name.type.language.carve'))
   assert.ok(findScoped(opener, '[Composer]', 'entity.name.label.carve'))
-  assert.ok(findScoped(opener, '"x"', 'string.quoted.double.carve'))
+  assert.equal(findScoped(opener, '"x"', 'string.quoted.double.carve'), undefined)
 })
 
 test('grammar: bare label abutting the fence (no language)', async () => {

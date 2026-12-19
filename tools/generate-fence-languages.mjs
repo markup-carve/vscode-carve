@@ -35,7 +35,9 @@ for (const { words, language, textmate } of table.languages) {
   else LANGUAGES.push([language, words.map(escapeWord), textmate])
 }
 
-const LANGUAGE_CAPTURE = '([^`~\\s\\["]+)?'
+// The generic language word (`language_word`, C2-B-225); the language rules narrow it to one
+// language, and the lookahead behind it keeps `js` from matching the start of `jsx`.
+const LANGUAGE_CAPTURE = '(=?[#+\\-./A-Za-z0-9_]+)?'
 const BARE_FENCE = '[ \\t]*`{3,}[ \\t]*$'
 // [generated entry, hand-written entry, index among its begin rules, while guard, end suffix]
 // [generated entry, hand-written entry, index among its begin rules, while guard]
