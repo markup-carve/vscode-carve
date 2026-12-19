@@ -324,7 +324,7 @@
             ]
           },
           "default": {},
-          "markdownDescription": "Diagnostic severity by rule name, for example `{ \"broken-crossref\": \"error\" }`. `off` hides the rule."
+          "markdownDescription": "Diagnostic severity by rule name, for example `{ \"broken-crossref\": \"error\" }`. `off` hides the rule. A style rule, such as `heading-marker-mixed`, is off by default; any other severity turns it on."
         },
         "carve.inlayHints.enabled": {
           "type": "boolean",
