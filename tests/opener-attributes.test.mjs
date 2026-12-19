@@ -86,6 +86,9 @@ const shapes = [
   ['a tab before the title, which makes it further words', '```js\t"T" {.x}', ''],
   ['a spaced raw format', '``` =html {.x}', ''],
   ['a raw format and a title', '```=html "T" {.x}', ''],
+  ['a raw format, a title and a label', '```=html "T" [L] {.x}', ''],
+  ['attributes behind two spaces after the language', '```js  {.x}', '{.x}'],
+  ['attributes glued to the title', '```js "T"{.x}', '{.x}'],
   ['an escaped quote in the title', '```js "say \\"hi\\"" {.x}', '{.x}'],
   ['blocks that are not glued are further words', '```js {.x} {.y}', ''],
   ['further words', '```js title', ''],
@@ -109,6 +112,11 @@ for (const [name, opener, attributes] of shapes) {
 test('a language behind two spaces is no language', () => {
   const [opener] = tokenize('```  js {.x}\ncode\n```')
   assert.ok(!opener.some((t) => has(t, 'entity.name.type.language')))
+})
+
+test('a raw format takes no title and no label (C2-B-122)', () => {
+  const [opener] = tokenize('```=html "T" [L]\n<b>x</b>\n```')
+  assert.ok(!opener.some((t) => has(t, 'string.quoted.double') || has(t, 'entity.name.label')))
 })
 
 test('an opener whose language only starts a known language keeps the longer word', () => {
@@ -178,6 +186,7 @@ test('a figure group with attributes keeps its caption slot', () => {
   for (const [src, at] of [
     ['::: figure {#f}\n![a](b.png)\n:::\n^ cap', 3],
     [':::figure{#f}\n![a](b.png)\n:::\n^ cap', 3],
+    ['::: figure {title=a\u00a0b}\n![a](b.png)\n:::\n^ cap', 3],
     ['- ::: figure {#f}\n  ![a](b.png)\n  :::\n  ^ cap', 3],
     ['> ::: figure {#f}\n> ![a](b.png)\n> :::\n> ^ cap', 3],
   ]) {
