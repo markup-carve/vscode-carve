@@ -1,0 +1,46 @@
+>{#a .intro data-v=1}
+#^ source.carve meta.attributes.carve
+# ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
+#   ^ source.carve meta.attributes.carve
+#    ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#          ^ source.carve meta.attributes.carve
+#           ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
+#                 ^ source.carve meta.attributes.carve
+#                  ^ source.carve meta.attributes.carve string.unquoted.attribute.carve
+#                   ^ source.carve meta.attributes.carve
+>::: warning "Read first" [upgrade] {#up .wide data-v=2}
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+#   ^ source.carve markup.other.div.carve
+#    ^^^^^^^ source.carve markup.other.div.carve entity.name.type.div.carve
+#           ^ source.carve markup.other.div.carve
+#            ^^^^^^^^^^^^ source.carve markup.other.div.carve string.quoted.double.carve
+#                        ^ source.carve markup.other.div.carve
+#                         ^^^^^^^^^ source.carve markup.other.div.carve entity.name.label.carve
+#                                  ^ source.carve markup.other.div.carve
+#                                   ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                    ^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.id.carve
+#                                       ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                        ^^^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#                                             ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                              ^^^^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.carve
+#                                                    ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                                     ^ source.carve markup.other.div.carve meta.attributes.carve string.unquoted.attribute.carve
+#                                                      ^ source.carve markup.other.div.carve meta.attributes.carve
+>Body
+#^^^^^ source.carve
+>:::
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+>
+>```python "setup.py" {.numberLines}
+#^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.begin.carve
+#   ^^^^^^ source.carve markup.raw.block.fenced.code.carve entity.name.type.language.carve
+#         ^ source.carve markup.raw.block.fenced.code.carve
+#          ^^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve string.quoted.double.carve
+#                    ^ source.carve markup.raw.block.fenced.code.carve
+#                     ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve
+#                      ^^^^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#                                  ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve
+>x = 1
+#^^^^^^ source.carve markup.raw.block.fenced.code.carve
+>```
+#^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.end.carve

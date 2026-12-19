@@ -324,7 +324,7 @@
             ]
           },
           "default": {},
-          "markdownDescription": "Diagnostic severity by rule name, for example `{ \"broken-crossref\": \"error\" }`. `off` hides the rule."
+          "markdownDescription": "Diagnostic severity by rule name, for example `{ \"broken-crossref\": \"error\" }`. `off` hides the rule. A style rule, such as `heading-marker-mixed`, is off by default; any other severity turns it on."
         },
         "carve.inlayHints.enabled": {
           "type": "boolean",
@@ -568,7 +568,7 @@
     "package": "vsce package"
   },
   "dependencies": {
-    "@markup-carve/carve": "0.2.2",
+    "@markup-carve/carve": "0.2.3",
     "@markup-carve/carve-lsp": "0.2.2",
     "vscode-languageclient": "^9.0.1",
     "vscode-oniguruma": "^1.5.1",
@@ -576,8 +576,8 @@
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "^11.11.1",
-    "@markup-carve/carve-css": "0.2.1",
-    "@markup-carve/carve-grammars": "0.2.5",
+    "@markup-carve/carve-css": "0.2.2",
+    "@markup-carve/carve-grammars": "0.2.8",
     "@shikijs/themes": "^4.5.0",
     "@types/node": "^22.10.2",
     "@types/vscode": "^1.95.0",
@@ -591,6 +591,6 @@
     "vscode-tmgrammar-test": "^0.1.3"
   },
   "overrides": {
-    "@markup-carve/carve": "0.2.2"
+    "@markup-carve/carve": "0.2.3"
   }
 }

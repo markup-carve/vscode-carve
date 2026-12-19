@@ -452,7 +452,7 @@ let twoParserMismatches = 0
 // The key is whatever `package.json` declares - a published version once both
 // packages were on npm, a 40-hex revision before that. Either way it is the one
 // string that changes when the engine moves, which is all this key has to be.
-const ENGINE_PIN = '0.2.2'
+const ENGINE_PIN = '0.2.3'
 const ENGINE_LAG = {}
 const lagWaived = []
 const lagStale = []
@@ -473,7 +473,6 @@ const EXPECTED_ERRORS = {
   'syntax-blocks-220.crv': 'malformed CSV quoting',
   'syntax-blocks-222.crv': 'an unclosed admonition',
   'syntax-blocks-223.crv': 'an unclosed comment fence',
-  'syntax-blocks-233.crv': 'inline attributes after a div name',
   'syntax-blocks-239.crv': 'more widths than columns',
   'syntax-blocks-256.crv': 'an unclosed code fence in a container',
   'syntax-blocks-288.crv': 'an unclosed line block',

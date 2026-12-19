@@ -68,7 +68,7 @@ A TextMate rule sees one line at a time, so a few shapes color differently from 
 | `carve.lint.upgrade` | `false` | Run the 0.1 migration rules (`deprecated-*`, `thematic-break-spelling` and the other upgrade rules) and offer their quick fixes. Turn it on while moving a 0.1 document to 0.2. |
 | `carve.extensions` | `[]` | Language extensions the server enables for diagnostics and highlighting, such as `semantic-span`. |
 | `carve.platforms` | `[]` | Platforms whose rendering the server checks against; currently `github`. |
-| `carve.severities` | `{}` | Diagnostic severity by rule name: `error`, `warning`, `information`, `hint` or `off`, for example `{ "broken-crossref": "error" }`. |
+| `carve.severities` | `{}` | Diagnostic severity by rule name: `error`, `warning`, `information`, `hint` or `off`, for example `{ "broken-crossref": "error" }`. A severity other than `off` also turns on a style rule, which is off by default (see [Style rules](#style-rules)). |
 | `carve.inlayHints.enabled` | `true` | Show the server's inlay hints: generated heading identifiers, colon-fence closers and the bare list marker hint. |
 | `carve.inlayHints.bareListMarkers` | `true` | Show the hint after a bare list marker on the line being edited. |
 | `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one. |
@@ -87,6 +87,34 @@ The extension also sets one editor default for Carve files only:
 | Setting | Default for `[carve]` | Description |
 |---------|-----------------------|-------------|
 | `editor.formatOnType` | `true` | Lets the language server continue a block on Enter. VS Code only asks the server when this is on, and its own default is off. To turn it off, set `"[carve]": { "editor.formatOnType": false }` in your settings. |
+
+### Style rules
+
+Since Carve 0.2.3 the eight style rules are off by default:
+`block-opener-overindented`, `fence-closer-indented`,
+`figure-group-single-panel`, `heading-marker-mixed`,
+`list-item-block-overindented`, `plus-attach`,
+`slash-emphasis-across-lines` and `table-column-arity`. A document that used to
+show these warnings now shows none of them. To turn one back on, give it a
+severity in `carve.severities`:
+
+```json
+{
+  "carve.severities": {
+    "heading-marker-mixed": "warning",
+    "plus-attach": "information"
+  }
+}
+```
+
+With that setting, a document that mixes `#` and `=` headings gets a
+`heading-marker-mixed` warning again. `off` hides any rule, a style rule or not.
+
+`table-column-arity` has two parts. Its warning about a positional list with
+fewer entries than the table has columns is a style rule and off by default.
+Its error about a list with more entries than columns, such as
+`{aligns="left,right,center"}` above a two-column table, stays on. A severity
+for `table-column-arity` applies to both.
 
 ### Includes
 
