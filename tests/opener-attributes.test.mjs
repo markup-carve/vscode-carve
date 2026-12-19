@@ -89,6 +89,7 @@ const shapes = [
   ['a raw format, a title and a label', '```=html "T" [L] {.x}', ''],
   ['attributes behind two spaces after the language', '```js  {.x}', '{.x}'],
   ['attributes glued to the title', '```js "T"{.x}', '{.x}'],
+  ['an opening brace inside an unquoted value', '```js {title=a{b .ok}', '{title=a{b .ok}'],
   ['an escaped quote in the title', '```js "say \\"hi\\"" {.x}', '{.x}'],
   ['blocks that are not glued are further words', '```js {.x} {.y}', ''],
   ['further words', '```js title', ''],
