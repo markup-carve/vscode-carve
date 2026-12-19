@@ -114,6 +114,13 @@ test('a language behind two spaces is no language', () => {
   assert.ok(!opener.some((t) => has(t, 'entity.name.type.language')))
 })
 
+test('an unquoted value runs to a space or tab, not to a no-break space (C2-I-032)', () => {
+  const [opener] = tokenize('```js {title=a\u00a0.foo}\nx\n```')
+  const value = opener.find((t) => has(t, 'string.unquoted.attribute'))
+  assert.equal(value?.text, 'a\u00a0.foo')
+  assert.ok(!opener.some((t) => has(t, 'entity.other.attribute-name.class')))
+})
+
 test('a raw format takes no title and no label (C2-B-122)', () => {
   const [opener] = tokenize('```=html "T" [L]\n<b>x</b>\n```')
   assert.ok(!opener.some((t) => has(t, 'string.quoted.double') || has(t, 'entity.name.label')))
