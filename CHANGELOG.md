@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Improvements
 
+- Preview and HTML export use carve-grammars 0.2.9, so the attribute block that ends a fence or div opener is colored (#517).
 - The extension is built on Carve 0.2.3 and carve-grammars 0.2.8; carve-lsp stays 0.2.2. Preview and HTML export use carve-grammars 0.2.8 for code highlighting (#515).
 - Carve 0.2.3 turns its style rules off by default. The guide lists them and shows how `carve.severities` turns one back on (#515).
 
