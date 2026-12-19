@@ -93,6 +93,7 @@ const shapes = [
   ['a longer run', '````js {.x}', '{.x}'],
   ['a character outside the language word, which starts further words', '```js~ {.x}', ''],
   ['a brace outside the language word', '```js} {.x}', ''],
+  ['a non-ASCII letter, which ends the language word', '```jsé {.x}', ''],
   ['a title glued to the language, which is further words', '```js"Title" {.x}', ''],
   ['a title behind two spaces and no language', '```  "Title" {.x}', ''],
   ['a label before the title, which makes the title further words', '```js [label] "Title" {.x}', ''],
@@ -148,6 +149,9 @@ test('a div opener takes an attribute block', () => {
     ['::: note "say \\"hi\\"" {.x}', 'entity.name.type.div', '{.x}'],
     [':::figure{#f}', 'entity.name.type.figure-group', '{#f}'],
     [':::note "Example: >x" {#ok}', 'entity.name.type.div', '{#ok}'],
+    ['::: note "see ::: >" {.x}', 'entity.name.type.div', '{.x}'],
+    ['::: note! {.x}', 'entity.name.type.div', ''],
+    ['::: note [L] "Title" {.x}', 'entity.name.type.div', ''],
   ]
   for (const [opener, scope, attributes] of cases) {
     const [line] = tokenize(opener)
