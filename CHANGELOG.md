@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-19
+
+### Fixes
+
+- A fence or div opener that ends in an attribute block, such as ```` ```js {.x} ```` or `::: note {#id}`, now opens its block. Before, the line was prose and its closer opened a code block that ran to the end of the document. Further words in an opener no longer stop it from opening either (#512).
+- Long opener lines, such as a fence with a very long title or a colon run followed by many spaces, tokenize in linear time instead of stalling highlighting (#513, #514).
+
+### Improvements
+
+- The extension is built on Carve 0.2.3 and carve-grammars 0.2.8; carve-lsp stays 0.2.2. Preview and HTML export use carve-grammars 0.2.8 for code highlighting (#515).
+- Carve 0.2.3 turns its style rules off by default. The guide lists them and shows how `carve.severities` turns one back on (#515).
+
 ## [0.2.3] - 2026-12-15
 
 ### Fixes
