@@ -133,7 +133,8 @@ test('a closed span after the unclosed run is still styled', () => {
 // A caption host's frame ended in `(?<=^…)$`, so every position of the opener line
 // ran a lookbehind back to the line start: an 8,000-character title took 900 ms (#513).
 test('a long block opener line grows linearly with its length', () => {
-  const shapes = [['fence title', (n) => '```js "' + 'x'.repeat(n) + '"'], ['table row', (n) => '| ' + 'x'.repeat(n) + ' |'], ['colon run and spaces', (n) => ':::' + ' '.repeat(n) + 'x']]
+  const shapes = [['fence title', (n) => '```js "' + 'x'.repeat(n) + '"'], ['table row', (n) => '| ' + 'x'.repeat(n) + ' |'], ['colon run and spaces', (n) => ':::' + ' '.repeat(n) + 'x'],
+    ['fence further words', (n) => '```js ' + 'a'.repeat(n) + ' {.x}'], ['fence attribute blocks', (n) => '```js ' + '{a}'.repeat(n / 4) + '!']]
   const cases = shapes.flatMap(([name, make]) => [2000, 16000].map((n) => [`${name} ${n}`, make(n)]))
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, JSON.stringify(cases)], {
     cwd: root,
