@@ -110,6 +110,12 @@ severity in `carve.severities`:
 With that setting, a document that mixes `#` and `=` headings gets a
 `heading-marker-mixed` warning again. `off` hides any rule, a style rule or not.
 
+`table-column-arity` has two parts. Its warning about a positional list with
+fewer entries than the table has columns is a style rule and off by default.
+Its error about a list with more entries than columns, such as
+`{aligns="left,right,center"}` above a two-column table, stays on. A severity
+for `table-column-arity` applies to both.
+
 ### Includes
 
 A `{{ chapters/intro.crv }}` directive is resolved against the workspace folder
