@@ -20,7 +20,8 @@ const blank = String.raw`^(?:> ?)*[ \t]*\n`
 function frame(begin, children, prefix = '', quoted = false) {
   const caption = '^' + prefix + marker
   const validBlank = quoted ? '^' + prefix.replace(/ $/, '') + String.raw` ?[ \t]*\n` : String.raw`^[ \t]*\n`
-  const finished = String.raw`(?<=^(?:> ?)*[ \t]*\n)$`
+  // `$` before the lookbehind: a variable-length lookbehind tried at every position of a long line is quadratic (#513).
+  const finished = String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
   const phase = {
     begin: children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
@@ -36,7 +37,7 @@ function frame(begin, children, prefix = '', quoted = false) {
   if (quoted) gap.beginCaptures = { '1': { patterns: include('caption-quote-prefix') } }
   return {
     begin,
-    end: caption + '|(?=^(?!\\G)(?!' + validBlank.slice(1) + '))|(?<=^' + prefix + String.raw`\^ +[^\n]*)$|` + finished,
+    end: caption + '|(?=^(?!\\G)(?!' + validBlank.slice(1) + '))|$(?<=^' + prefix + String.raw`\^ +[^\n]*)|` + finished,
     endCaptures: captures,
     patterns: [phase, gap],
   }
@@ -405,7 +406,8 @@ updated = replaceEntry(updated, 'caption-paragraph-inline', { patterns: [...incl
 updated = replaceEntry(updated, 'caption-colon-tokenizer', {
   patterns: repository.divs.patterns.map(({ comment, ...rule }) => {
     if (typeof rule.match !== 'string' || !rule.match.startsWith('^')) throw new Error('Colon recognizers must remain anchored match rules')
-    return { ...rule, match: rule.match.slice(1) }
+    // Unanchored, a copy would restart its leading [ \t]* at every space of a long run (#513).
+    return { ...rule, match: String.raw`(?:(?<![ \t])|(?![ \t]))` + rule.match.slice(1) }
   }),
 })
 // A typed metadata block after line 1 needs a blank line above it (C2-B-232), and a list, a note
