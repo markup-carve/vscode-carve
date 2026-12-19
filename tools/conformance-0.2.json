@@ -1,5 +1,5 @@
 {
- "commit": "ec06cef0cd945c41b24b1ac0de19d269ab1f5a21",
+ "commit": "47c6556f3e2c144f8408d028eb8c8224d757ac04",
  "examples": [
   {
    "id": "syntax-blocks-1",
@@ -683,7 +683,7 @@
   {
    "id": "syntax-blocks-112",
    "input": "```js {.x}\ncode\n```",
-   "html": "<pre><code class=\"language-js\">code\n</code></pre>"
+   "html": "<pre class=\"x\"><code class=\"language-js\">code\n</code></pre>"
   },
   {
    "id": "syntax-blocks-279",
@@ -783,7 +783,7 @@
   {
    "id": "syntax-blocks-233",
    "input": "::: glossary>\nq\n:::\n\n```js}\ncode\n```\n\n```=html~\n<b>x</b>\n```\n\n::: note{.x}\nn\n:::",
-   "html": "<div class=\"glossary\">\n  <p>q</p>\n</div>\n<pre><code class=\"language-js\">code\n</code></pre>\n<pre><code class=\"language-html\">&lt;b&gt;x&lt;/b&gt;\n</code></pre>\n<aside class=\"admonition note\" aria-label=\"Note\">\n  <p>n</p>\n</aside>"
+   "html": "<div class=\"glossary\">\n  <p>q</p>\n</div>\n<pre><code class=\"language-js\">code\n</code></pre>\n<pre><code class=\"language-html\">&lt;b&gt;x&lt;/b&gt;\n</code></pre>\n<aside class=\"admonition note x\" aria-label=\"Note\">\n  <p>n</p>\n</aside>"
   },
   {
    "id": "syntax-blocks-283",
@@ -812,6 +812,24 @@
    "id": "syntax-blocks-240",
    "input": "::: >a\nx\n:::\n\n::: *\ny\n:::",
    "html": "<blockquote><p>x</p></blockquote>\n<div>\n  <p>y</p>\n</div>",
+   "diagnostics": [
+    "fence-title-syntax"
+   ]
+  },
+  {
+   "id": "syntax-blocks-298",
+   "input": "{#a .intro data-v=1}\n::: warning \"Read first\" [upgrade] {#up .wide data-v=2}\nBody\n:::\n\n```python \"setup.py\" {.numberLines}\nx = 1\n```",
+   "html": "<aside id=\"up\" class=\"admonition warning intro wide\" data-v=\"2\" aria-labelledby=\"adm-1\">\n  <p class=\"admonition-title\" id=\"adm-1\">Read first</p>\n  <p class=\"div-label\">upgrade</p>\n  <p>Body</p>\n</aside>\n<pre title=\"setup.py\" class=\"numberLines\"><code class=\"language-python\">x = 1\n</code></pre>"
+  },
+  {
+   "id": "syntax-blocks-299",
+   "input": "::: {.warning}\na\n:::\n\n:::{.warning} b",
+   "html": "<div class=\"warning\">\n  <p>a</p>\n</div>\n<p>:::{.warning} b</p>"
+  },
+  {
+   "id": "syntax-blocks-300",
+   "input": "::: note {.x} \"T\"\na\n:::",
+   "html": "<aside class=\"admonition note\" aria-label=\"Note\">\n  <p>a</p>\n</aside>",
    "diagnostics": [
     "fence-title-syntax"
    ]
