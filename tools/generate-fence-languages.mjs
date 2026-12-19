@@ -35,7 +35,8 @@ for (const { words, language, textmate } of table.languages) {
   else LANGUAGES.push([language, words.map(escapeWord), textmate])
 }
 
-const LANGUAGE_CAPTURE = '([^`~\\s\\["{]+)?'
+// A language is glued to the run or behind one space (C2-B-122).
+const LANGUAGE_CAPTURE = '(?: ?([^`~\\s\\["{]+))?'
 const BARE_FENCE = '[ \\t]*`{3,}[ \\t]*$'
 // [generated entry, hand-written entry, index among its begin rules, while guard, end suffix]
 // [generated entry, hand-written entry, index among its begin rules, while guard]
@@ -63,7 +64,7 @@ function languageRule(generic, [id, words, scopes], whileGuard, endSuffix = '') 
     throw new Error(`generic fence rule no longer has exactly one language capture: ${generic.begin}`)
   }
   const { comment, ...rule } = generic
-  rule.begin = generic.begin.replace(LANGUAGE_CAPTURE, `((?i:${words.join('|')}))`)
+  rule.begin = generic.begin.replace(LANGUAGE_CAPTURE, ` ?((?i:${words.join('|')}))`)
   rule.end = generic.end + endSuffix
   const include = scopes.map((scope) => ({ include: scope }))
   // Carve holds fences of its own, so it gets the exact closer from the outer

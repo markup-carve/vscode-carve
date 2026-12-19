@@ -65,11 +65,11 @@ if (!fence || !fence.includes(String.raw`\2`)) throw new Error('Generic fence ca
 const partialImage = String.raw`!\[[^\]\n]*$`
 const math = repository.math.patterns[0].match + String.raw`(?:[ \t]*` + attribute + String.raw`)*[ \t]*$`
 // Only a one-line image is a caption host in 0.2 (C2-B-017), so a multi-line image is prose.
-// `::: figure {#f}` hosts a caption too (C2-B-255): reuse the attribute run of the figure rule.
+// A figure group may carry attributes and a glued name (C2-B-119, C2-B-255); reuse the figure rule's run.
 const figureRule = repository.divs.patterns.find(rule => typeof rule.match === 'string' && rule.match.includes('(figure)'))
 const figureAttributes = figureRule?.match.match(/\(figure\)(\(\?: \*\(.*\)\)\?)\[ \\t\]\*\$$/)?.[1]
 if (!figureAttributes) throw new Error('Figure opener attribute run changed')
-const colonHost = String.raw`:{3,} +(?:figure` + figureAttributes.replace('(?: *(', '(?: *(?:') + String.raw`|>)[ \t]*$`
+const colonHost = String.raw`:{3,}(?: *figure` + figureAttributes.replace('(?: *(', '(?: *(?:') + String.raw`| +>)[ \t]*$`
 const hosts = [
   ['image', image, include('caption-image-on-host-line', 'caption-prose-continuation')],
   ['table', String.raw`\|[^\n]*\|[ \t]*$`, include('table-row-behind-a-container-prefix', 'tables')],
@@ -95,7 +95,7 @@ function containerChildren(children) {
 }
 const patterns = [
   {
-    begin: String.raw`^(?=(?:[-*]|[0-9]+[.)]) +(?:(?:\[[ xX]\]) +)?(:{3,}) ` + colonHost.slice(String.raw`:{3,} `.length) + ')',
+    begin: String.raw`^(?=(?:[-*]|[0-9]+[.)]) +(?:(?:\[[ xX]\]) +)?(:{3,})` + colonHost.slice(String.raw`:{3,}`.length) + ')',
     end: '(?=^)',
     applyEndPatternLast: true,
     patterns: include('lists'),

@@ -81,6 +81,12 @@ const shapes = [
   ['attributes behind two spaces and no part, which are further words', '```  {.x}', ''],
   ['attributes behind a tab, which are further words', '```js\t{.x}', ''],
   ['a block with a bare key that starts with an underscore', '```js {.x}{_a}', ''],
+  ['a tab inside the block', '```js {#a\t.x}', ''],
+  ['two spaces before the language, which make it further words', '```  js {.x}', ''],
+  ['a tab before the title, which makes it further words', '```js\t"T" {.x}', ''],
+  ['a spaced raw format', '``` =html {.x}', ''],
+  ['a raw format and a title', '```=html "T" {.x}', ''],
+  ['an escaped quote in the title', '```js "say \\"hi\\"" {.x}', '{.x}'],
   ['blocks that are not glued are further words', '```js {.x} {.y}', ''],
   ['further words', '```js title', ''],
   ['further words before attributes', '```js foo {.x}', ''],
@@ -93,6 +99,11 @@ for (const [name, opener, attributes] of shapes) {
     assertFence(`${opener}\nlet a = *b*\n${run}\n\nafter *em*`, { open: 0, close: 2, after: 4, attributes })
   })
 }
+
+test('a language behind two spaces is no language', () => {
+  const [opener] = tokenize('```  js {.x}\ncode\n```')
+  assert.ok(!opener.some((t) => has(t, 'entity.name.type.language')))
+})
 
 test('an opener whose language only starts a known language keeps the longer word', () => {
   const [opener] = tokenize('```jsx {.x}\ncode\n```')
@@ -126,6 +137,11 @@ test('a div opener takes an attribute block', () => {
     [':::note{.x}{k=v :de}', 'entity.name.type.div', '{.x}{k=v :de}'],
     ['::: note\t{.x}', 'entity.name.type.div', ''],
     ['::: | {.x}', 'punctuation.definition.div', ''],
+    ['::: | "T" {.x}', 'punctuation.definition.div', ''],
+    ['::: > [L] {.x}', 'punctuation.definition.div', ''],
+    ['::: note {#a\t.x}', 'entity.name.type.div', ''],
+    ['::: note "say \\"hi\\"" {.x}', 'entity.name.type.div', '{.x}'],
+    [':::figure{#f}', 'entity.name.type.figure-group', '{#f}'],
   ]
   for (const [opener, scope, attributes] of cases) {
     const [line] = tokenize(opener)
@@ -151,6 +167,7 @@ test('a backtick anywhere in the info string keeps the line from opening a fence
 test('a figure group with attributes keeps its caption slot', () => {
   for (const [src, at] of [
     ['::: figure {#f}\n![a](b.png)\n:::\n^ cap', 3],
+    [':::figure{#f}\n![a](b.png)\n:::\n^ cap', 3],
     ['- ::: figure {#f}\n  ![a](b.png)\n  :::\n  ^ cap', 3],
     ['> ::: figure {#f}\n> ![a](b.png)\n> :::\n> ^ cap', 3],
   ]) {
