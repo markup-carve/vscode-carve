@@ -20,7 +20,8 @@ const blank = String.raw`^(?:> ?)*[ \t]*\n`
 function frame(begin, children, prefix = '', quoted = false) {
   const caption = '^' + prefix + marker
   const validBlank = quoted ? '^' + prefix.replace(/ $/, '') + String.raw` ?[ \t]*\n` : String.raw`^[ \t]*\n`
-  const finished = String.raw`(?<=^(?:> ?)*[ \t]*\n)$`
+  // `$` before the lookbehind: a variable-length lookbehind tried at every position of a long line is quadratic (#513).
+  const finished = String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
   const phase = {
     begin: children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
@@ -36,7 +37,7 @@ function frame(begin, children, prefix = '', quoted = false) {
   if (quoted) gap.beginCaptures = { '1': { patterns: include('caption-quote-prefix') } }
   return {
     begin,
-    end: caption + '|(?=^(?!\\G)(?!' + validBlank.slice(1) + '))|(?<=^' + prefix + String.raw`\^ +[^\n]*)$|` + finished,
+    end: caption + '|(?=^(?!\\G)(?!' + validBlank.slice(1) + '))|$(?<=^' + prefix + String.raw`\^ +[^\n]*)|` + finished,
     endCaptures: captures,
     patterns: [phase, gap],
   }

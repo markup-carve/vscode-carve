@@ -129,3 +129,24 @@ test('a closed span after the unclosed run is still styled', () => {
   assert.equal(result.status, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).closed.styled, true)
 })
+
+// A caption host's frame ended in `(?<=^…)$`, so every position of the opener line
+// ran a lookbehind back to the line start: an 8,000-character title took 900 ms (#513).
+test('a long block opener line grows linearly with its length', () => {
+  const shapes = [['fence title', (n) => '```js "' + 'x'.repeat(n) + '"'], ['table row', (n) => '| ' + 'x'.repeat(n) + ' |']]
+  const cases = shapes.flatMap(([name, make]) => [2000, 16000].map((n) => [`${name} ${n}`, make(n)]))
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, JSON.stringify(cases)], {
+    cwd: root,
+    timeout: 120000,
+    encoding: 'utf8',
+  })
+  assert.equal(result.error, undefined, 'tokenizing ran past the two-minute deadline')
+  assert.equal(result.status, 0, result.stderr)
+  const measured = JSON.parse(result.stdout)
+  for (const [name] of shapes) {
+    const short = measured[`${name} 2000`]
+    const long = measured[`${name} 16000`]
+    const growth = long.ms / Math.max(short.ms, GROWTH_FLOOR_MS)
+    assert.ok(growth < GROWTH_LIMIT, `${name}: ${short.ms.toFixed(1)} ms at 2,000 characters, ${long.ms.toFixed(1)} ms at 16,000, ${growth.toFixed(1)}x, limit ${GROWTH_LIMIT}x`)
+  }
+})
