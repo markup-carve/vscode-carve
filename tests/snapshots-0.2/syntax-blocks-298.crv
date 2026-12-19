@@ -1,0 +1,8 @@
+{#a .intro data-v=1}
+::: warning "Read first" [upgrade] {#up .wide data-v=2}
+Body
+:::
+
+```python "setup.py" {.numberLines}
+x = 1
+```

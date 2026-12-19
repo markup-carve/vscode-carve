@@ -1,0 +1,17 @@
+>::: {.warning}
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+#   ^ source.carve markup.other.div.carve
+#    ^ source.carve markup.other.div.carve meta.attributes.carve
+#     ^^^^^^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#             ^ source.carve markup.other.div.carve meta.attributes.carve
+>a
+#^^ source.carve
+>:::
+#^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
+>
+>:::{.warning} b
+#^^^ source.carve
+#   ^ source.carve meta.attributes.carve
+#    ^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#            ^ source.carve meta.attributes.carve
+#             ^^^ source.carve
