@@ -76,7 +76,11 @@ const shapes = [
   ['attributes glued to the run', '```{.x}', '{.x}'],
   ['a run of glued blocks', '```js {#a .b}{k="v}"}', '{#a .b}{k="v}"}'],
   ['title, label and attributes', '```js "Title" [label] {.x}', '{.x}'],
-  ['a raw format with attributes', '```=html {.x}', '{.x}'],
+  ['a raw format and attributes, which it does not take', '```=html {.x}', ''],
+  ['a raw format and glued attributes, which it does not take', '```=html{.x}', ''],
+  ['attributes behind two spaces and no part, which are further words', '```  {.x}', ''],
+  ['attributes behind a tab, which are further words', '```js\t{.x}', ''],
+  ['a block with a bare key that starts with an underscore', '```js {.x}{_a}', ''],
   ['blocks that are not glued are further words', '```js {.x} {.y}', ''],
   ['further words', '```js title', ''],
   ['further words before attributes', '```js foo {.x}', ''],
@@ -119,12 +123,39 @@ test('a div opener takes an attribute block', () => {
     ['::: note "Title" {.x}', 'entity.name.type.div', '{.x}'],
     ['::: figure {#f}', 'entity.name.type.figure-group', '{#f}'],
     ['> ::: note {.q}', 'entity.name.type.div', '{.q}'],
+    [':::note{.x}{k=v :de}', 'entity.name.type.div', '{.x}{k=v :de}'],
+    ['::: note\t{.x}', 'entity.name.type.div', ''],
+    ['::: | {.x}', 'punctuation.definition.div', ''],
   ]
   for (const [opener, scope, attributes] of cases) {
     const [line] = tokenize(opener)
     assert.ok(lineHas(line, scope), `${opener} opens: ${scope}`)
     const scoped = line.filter((t) => has(t, 'meta.attributes')).map((t) => t.text).join('')
     assert.equal(scoped, attributes, `attribute scope on ${opener}`)
+  }
+})
+
+test('an opener that is no div opener stays text', () => {
+  for (const line of [':::{.x}', ':::\t{.x}']) {
+    const [tokens] = tokenize(line)
+    assert.ok(!lineHas(tokens, 'markup.other.div'), `${JSON.stringify(line)} is text`)
+  }
+})
+
+test('a backtick anywhere in the info string keeps the line from opening a fence', () => {
+  const lines = tokenize('```js "a`b" {.x}\nnot *code*\n\nafter *em*')
+  assert.ok(!lineHas(lines[0], 'punctuation.definition.raw.begin'))
+  assert.ok(lineHas(lines[1], 'markup.bold') && !lineHas(lines[1], 'markup.raw'))
+})
+
+test('a figure group with attributes keeps its caption slot', () => {
+  for (const [src, at] of [
+    ['::: figure {#f}\n![a](b.png)\n:::\n^ cap', 3],
+    ['- ::: figure {#f}\n  ![a](b.png)\n  :::\n  ^ cap', 3],
+    ['> ::: figure {#f}\n> ![a](b.png)\n> :::\n> ^ cap', 3],
+  ]) {
+    const lines = tokenize(src)
+    assert.ok(lineHas(lines[at], 'markup.table.caption'), `caption under ${JSON.stringify(src)}`)
   }
 })
 
@@ -140,7 +171,7 @@ test('every generated opener variant opens, closes and leaves the next paragraph
   const runs = ['```', '````']
   const languages = ['', 'js', 'python', 'carve', 'c++', '=html', 'unknown-lang']
   const middles = ['', ' "T"', ' [l]', ' "T" [l]']
-  const tails = [' {.x}', '{.x}', ' {#i .c k=v}', ' {.a}{.b}', ' {k="}"}', ' {.x} {.y}', ' words', ' {.x', '']
+  const tails = [' {.x}', '{.x}', ' {#i .c k=v}', ' {.a}{.b}', ' {k="}"}', ' {.x} {.y}', ' words', ' {.x', '\t{.x}', '  {.x}', '{_a}', '']
   const hosts = [
     { wrap: (l) => l, closer: (r) => r },
     { wrap: (l) => `- ${l}`, closer: (r) => `  ${r}`, body: '  ' },
