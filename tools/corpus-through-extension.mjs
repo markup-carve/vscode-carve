@@ -473,7 +473,6 @@ const EXPECTED_ERRORS = {
   'syntax-blocks-220.crv': 'malformed CSV quoting',
   'syntax-blocks-222.crv': 'an unclosed admonition',
   'syntax-blocks-223.crv': 'an unclosed comment fence',
-  'syntax-blocks-239.crv': 'more widths than columns',
   'syntax-blocks-256.crv': 'an unclosed code fence in a container',
   'syntax-blocks-288.crv': 'an unclosed line block',
 }
