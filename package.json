@@ -569,7 +569,7 @@
   },
   "dependencies": {
     "@markup-carve/carve": "0.2.3",
-    "@markup-carve/carve-lsp": "0.2.3",
+    "@markup-carve/carve-lsp": "0.2.4",
     "vscode-languageclient": "^9.0.1",
     "vscode-oniguruma": "^1.5.1",
     "vscode-textmate": "^7.0.1"
