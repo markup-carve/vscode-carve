@@ -50,3 +50,25 @@ test('a wiki link of an export saved elsewhere names the same page', async (t) =
   assert.match(html, /href="\.\.\/docs\/some-page"/)
   assert.match(html, /href="#Part"/)
 })
+
+test('a wiki link of an included file resolves from the folder of that file', async (t) => {
+  const { root } = await openWorkspace(t, {
+    'docs/book.crv': ':wiki[Root]\n\n{{ sub/child.crv }}\n\n{{ beside.crv }}\n',
+    'docs/sub/child.crv': ':wiki[Other] [l](other.crv) :wiki[Other#Part|text] :wiki[#Part] :wiki[/top]\n\n{{ deep/leaf.crv }}\n',
+    'docs/sub/deep/leaf.crv': ':wiki[Leaf]\n',
+    'docs/beside.crv': ':wiki[Beside]\n',
+  }, 'docs/book.crv')
+  const exported = async (...target) => {
+    host.saveTarget = join(root, ...target)
+    await commands.executeCommand('carve.exportHtml')
+    return hrefs(readFileSync(host.saveTarget, 'utf8'))
+  }
+  const hrefs = (html) => [...html.slice(html.indexOf('<main')).matchAll(/<a href="([^"]*)"/g)].map((match) => match[1])
+
+  const beside = ['root', 'sub/other', 'sub/other.crv', 'sub/other#Part', '#Part', '/top', 'sub/deep/leaf', 'beside']
+  assert.deepEqual(await exported('docs', 'book.html'), beside)
+  assert.deepEqual(await exported('out', 'book.html'),
+    beside.map((href) => /^[#/]/.test(href) ? href : `../docs/${href}`))
+  assert.deepEqual(await exported('docs', 'sub', 'book.html'),
+    ['../root', 'other', 'other.crv', 'other#Part', '#Part', '/top', 'deep/leaf', '../beside'])
+})

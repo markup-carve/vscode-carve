@@ -261,6 +261,8 @@ export interface PreviewRenderOptions {
    * the SAME set it parsed with; anyone else omits it and gets a fresh one.
    */
   extensions?: PreviewExtensionSet
+  /** Path of the document, which the wiki links of its included files are rewritten against. */
+  sourcePath?: string
   /** Rewrite relative destinations for an output saved in another folder. */
   move?: ExportMove
 }
@@ -271,7 +273,7 @@ export interface ExportMove {
   to: string
 }
 
-function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions' | 'move'>, set: PreviewExtensionSet): RenderOptions {
+function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions' | 'sourcePath' | 'move'>, set: PreviewExtensionSet): RenderOptions {
   const social = render.mentionUrl || render.tagUrl
     ? { ...(render.mentionUrl ? { mentionUrl: render.mentionUrl } : {}), ...(render.tagUrl ? { tagUrl: render.tagUrl } : {}) }
     : undefined
@@ -296,13 +298,12 @@ function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensio
  * `decorateLinks` before the render.
  */
 export function renderPreviewBody(source: string, options: PreviewRenderOptions = {}): string {
-  const { document, extensions: supplied, move, ...rest } = options
+  const { document, extensions: supplied, sourcePath, move, ...rest } = options
   let set = supplied ?? previewExtensions()
   const tree = document ?? parse(source, { extensions: set.extensions })
-  if (move) {
-    rebaseExportDestinations(tree, move.from, move.to)
-    set = withMovedWikiLinks(set, move)
-  }
+  if (move) rebaseExportDestinations(tree, move.from, move.to)
+  const from = move?.from ?? sourcePath
+  if (from !== undefined) set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
   const included = rest.sourceLine ? markIncludedLines(tree) : undefined
   const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
   return included ? stampIncludedLines(html, included) : html
@@ -355,7 +356,11 @@ function stampIncludedLines(html: string, included: ReadonlyMap<number, Included
   })
 }
 
-/** The wiki renderer makes its destination from the page name, so there is none in the tree to rebase. */
+/**
+ * The wiki renderer makes its destination from the page name, so there is none
+ * in the tree to rebase. It moves in one step, from the file that holds the link
+ * to the output.
+ */
 function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): PreviewExtensionSet {
   const wiki = set.renderers['carve.wiki']
   if (!wiki?.render) return set
@@ -364,7 +369,7 @@ function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): Preview
     const link = draw(node, host)
     if (link.type !== 'element') return link
     const attributes = link.attributes?.map(([name, value]): [string, string | true] =>
-      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, move.from, move.to) : value])
+      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, node.pos?.file ?? move.from, move.to) : value])
     return attributes ? { ...link, attributes } : link
   }
   return { ...set, renderers: { ...set.renderers, 'carve.wiki': { ...wiki, render } } }
@@ -416,7 +421,7 @@ export function markdownExportSummary(name: string, result: MarkdownExport): str
 export function renderConformanceBody(source: string, options: PreviewRenderOptions = {}): string {
   const claiming = new Set<string>(TIER1_CLAIMING_EXTENSIONS as readonly string[])
   const set = extensionSet(PREVIEW_EXTENSIONS.filter((name) => !claiming.has(name)))
-  const { document: _document, extensions: _extensions, move: _move, ...rest } = options
+  const { document: _document, extensions: _extensions, sourcePath: _sourcePath, move: _move, ...rest } = options
   return renderWithDocumentTransforms(source, set.transforms ?? [], { ...engineOptions(rest, set), rawHtml: false }).html
 }
 

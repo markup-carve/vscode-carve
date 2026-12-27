@@ -533,6 +533,7 @@ async function renderPreviewNow(
   const render = previewRenderOptions()
   render.extensions = extensions
   if (expansion) render.document = expansion.doc
+  render.sourcePath = document.uri.fsPath
   const roots = previewResourceRoots(context, document)
   const rootsKey = roots.map(String).join('\n')
   if (rootsKey !== previewRootsKey) {
@@ -804,6 +805,7 @@ async function renderExportHtml(
   const render = previewRenderOptions()
   render.extensions = extensions
   if (expansion) render.document = expansion.doc
+  render.sourcePath = document.uri.fsPath
   if (target) render.move = exportMove(document, target)
   return exportHtmlDocument(document.getText(), {
     title: name,

@@ -135,3 +135,12 @@ test('an unsaved child is shown before its cached file, and the file again once 
   await fire('closeText', child)
   await until(() => body().includes('Saved.'), 'the saved text')
 })
+
+test('a wiki link of an included file opens the page beside that file', async (t) => {
+  await openWorkspace(t, {
+    'main.crv': ':wiki[Root]\n\n{{ sub/child.crv }}\n',
+    'sub/child.crv': 'See :wiki[Other] and [l](other.crv).\n',
+  }, 'main.crv')
+  await preview('See')
+  assert.deepEqual([...body().matchAll(/<a href="([^"]*)"/g)].map((match) => match[1]), ['root', 'sub/other', 'sub/other.crv'])
+})
