@@ -158,7 +158,18 @@ test('a refused include keeps its directive, and the summary says so', async () 
     const result = await flatten(scene)
     assert.match(result.text, /\{\{ \.\.\/outside\.crv \}\}/)
     assert.deepEqual(result.expansion.refusals.map((r) => r.denial), ['outside-root'])
-    assert.match(flattenSummary(result, 'book.flat.crv'), /1 include could not be read/)
+    assert.match(flattenSummary(result, 'book.flat.crv'), /1 include was not expanded, so its directive is still in the output\. outside-root: \.\.\/outside\.crv\./)
+  } finally {
+    scene.cleanup()
+  }
+})
+
+test('a failed selection is not counted as a flattened file', async () => {
+  const scene = book('{{ one.crv #absent }}\n', { 'one.crv': '# One\n' })
+  try {
+    const summary = flattenSummary(await flatten(scene), 'book.flat.crv')
+    assert.match(summary, /^Flattened 0 included files/)
+    assert.match(summary, /no heading or block has the id absent/)
   } finally {
     scene.cleanup()
   }

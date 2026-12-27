@@ -4,12 +4,18 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MAX_BUNDLE_CANDIDATES, buildBundle, bundleDirectory, bundlePath, bundleSummary } from './bundle.js'
+import { MAX_BUNDLE_CANDIDATES, buildBundle, bundleDirectory, bundleIsIncomplete, bundlePath, bundleSummary, layoutRoot, writeBundle, type IncludeWalk } from './bundle.js'
+import type { ServerResolver } from './include-expansion.js'
 import { carveInitializationOptions } from './includes.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // Compiled test runs from dist/; the project root is one level up.
 const projectRoot = dirname(here)
+
+const include = (path: string, file: string, children: unknown[] = []) => ({ type: 'include', path, file, children })
+/** A walk that expanded `children` and read `sources`. */
+const walked = (children: unknown[], sources: Record<string, string>, rest: Partial<IncludeWalk> = {}): IncludeWalk =>
+  ({ expanded: { type: 'document', children }, sources: new Map(Object.entries(sources)), dependencies: [], ...rest })
 
 test('a target inside the root becomes a path inside the bundle', () => {
   assert.equal(bundlePath('/book', '/book/chapters/one.crv'), 'chapters/one.crv')
@@ -20,6 +26,7 @@ test('a target outside the root is refused rather than escaping the bundle', () 
   assert.equal(bundlePath('/book', '/outside/secret.crv'), null)
   assert.equal(bundlePath('/book', '/book'), null, 'the root itself is not a file to copy')
   assert.equal(bundlePath('/book', '/booktown/root.crv'), null, 'a prefix match is not containment')
+  assert.equal(bundlePath('/book', '/book/..notes/one.crv'), '..notes/one.crv', 'a name starting with two dots is not an escape')
 })
 
 test('the bundle carries the document and every file it read', () => {
@@ -27,21 +34,17 @@ test('the bundle carries the document and every file it read', () => {
     documentPath: '/book/root.crv',
     source: 'Root\n\n{{ chapters/one.crv }}\n',
     includeRoot: '/book',
-    walk: {
-      documents: [
-        { id: '/book/chapters/one.crv', source: '# One\n' },
-        { id: '/book/shared/glossary.crv', source: 'Terms\n' },
-      ],
-      dependencies: [
-        { id: '/book/chapters/one.crv', resolved: true },
-        { id: '/book/shared/glossary.crv', resolved: true },
-      ],
-    },
-  })
+    walk: walked(
+      [include('chapters/one.crv', '/book/chapters/one.crv', [include('../shared/glossary.crv', '/book/shared/glossary.crv')])],
+      { '/book/chapters/one.crv': '# One\n', '/book/shared/glossary.crv': 'Terms\n' },
+      { dependencies: [{ id: '/book/chapters/one.crv', resolved: true }, { id: '/book/shared/glossary.crv', resolved: true }] },
+    ),
+  })!
   assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'chapters/one.crv', 'shared/glossary.crv'])
   assert.equal(bundle.files[0]?.source, 'Root\n\n{{ chapters/one.crv }}\n')
   assert.match(bundle.files[0]?.source ?? '', /\{\{/, 'a bundle keeps the directives; merging them is what flattening does')
   assert.deepEqual(bundle.missing, [])
+  assert.deepEqual(bundle.unused, [])
 })
 
 test('a target that could not be read is named, not silently dropped', () => {
@@ -49,8 +52,8 @@ test('a target that could not be read is named, not silently dropped', () => {
     documentPath: '/book/root.crv',
     source: 'Root\n',
     includeRoot: '/book',
-    walk: { documents: [], dependencies: [{ id: 'chapters/gone.crv', resolved: false }, { id: '../outside.crv', resolved: false }] },
-  })
+    walk: walked([], {}, { dependencies: [{ id: 'chapters/gone.crv', resolved: false }, { id: '../outside.crv', resolved: false }] }),
+  })!
   assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv'])
   assert.deepEqual(bundle.missing, ['chapters/gone.crv', '../outside.crv'])
 })
@@ -60,11 +63,8 @@ test('a file the walk reached twice is written once', () => {
     documentPath: '/book/root.crv',
     source: 'Root\n',
     includeRoot: '/book',
-    walk: {
-      documents: [{ id: '/book/shared.crv', source: 'S\n' }, { id: '/book/shared.crv', source: 'S\n' }],
-      dependencies: [],
-    },
-  })
+    walk: walked([include('shared.crv', '/book/shared.crv'), include('./shared.crv', '/book/shared.crv')], { '/book/shared.crv': 'S\n' }),
+  })!
   assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'shared.crv'])
 })
 
@@ -73,9 +73,111 @@ test('a document outside the containment root contributes no file', () => {
     documentPath: '/book/root.crv',
     source: 'Root\n',
     includeRoot: '/book',
-    walk: { documents: [{ id: '/elsewhere/leak.crv', source: 'secret\n' }], dependencies: [] },
-  })
+    walk: walked([include('../elsewhere/leak.crv', '/elsewhere/leak.crv')], { '/elsewhere/leak.crv': 'secret\n' }),
+  })!
   assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv'])
+})
+
+test('a document outside the include root widens the layout to the nearest folder holding both', () => {
+  assert.equal(layoutRoot('/book', ['/book/chapters/one.crv']), '/book')
+  assert.equal(layoutRoot('/srv/book/examples', ['/srv/book/root.crv']), '/srv/book')
+  const bundle = buildBundle({
+    documentPath: '/srv/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/srv/book/examples',
+    walk: walked(
+      [include('examples/demo.crv', '/srv/book/examples/demo.crv'), include('private.crv', '/srv/book/private.crv')],
+      { '/srv/book/examples/demo.crv': 'D\n', '/srv/book/private.crv': 'secret\n' },
+    ),
+  })!
+  assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'examples/demo.crv'], 'the include root still decides what is copied')
+})
+
+test('no bundle is built when no folder holds both paths', () => {
+  assert.equal(buildBundle({ documentPath: '/', source: '', includeRoot: '/book', walk: walked([], {}) }), null)
+})
+
+test('two files a symlink puts at one path are reported', () => {
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(
+      [include('x.crv', '/book/x.crv'), include('link/one.crv', '/book/tree/real/one.crv', [include('../x.crv', '/book/tree/x.crv')])],
+      { '/book/x.crv': 'X\n', '/book/tree/real/one.crv': 'One\n', '/book/tree/x.crv': 'Other\n' },
+    ),
+  })!
+  assert.deepEqual(bundle.files.map((file) => [file.path, file.source]), [['root.crv', 'Root\n'], ['x.crv', 'X\n'], ['link/one.crv', 'One\n']])
+  assert.deepEqual(bundle.findings, ['Symlinks make x.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a file a symlink puts below another file is reported instead of failing the export', () => {
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(
+      [include('notes', '/book/notes'), include('link/one.crv', '/book/tree/real/one.crv', [include('../notes/two.crv', '/book/tree/notes/two.crv')])],
+      { '/book/notes': 'N\n', '/book/tree/real/one.crv': 'One\n', '/book/tree/notes/two.crv': 'Two\n' },
+      { dependencies: [{ id: '/book/tree/notes/two.crv', resolved: true }] },
+    ),
+  })!
+  assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'notes', 'link/one.crv'])
+  assert.deepEqual(bundle.unused, [])
+  assert.deepEqual(bundle.findings, ['Symlinks make notes/two.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a file is not overwritten by one whose name differs only in case', async () => {
+  const disk = new Map<string, string>()
+  const planned = { files: [{ path: 'x.crv', source: 'First\n' }, { path: 'X.crv', source: 'Second\n' }, { path: 'x.CRV', source: 'First\n' }], missing: [], unused: [], findings: [] }
+  const written = await writeBundle(
+    planned,
+    (file) => disk.has(file.toLowerCase()),
+    async (file) => { disk.set(file.path.toLowerCase(), file.source) },
+  )
+  assert.deepEqual([...disk.values()], ['First\n'])
+  assert.deepEqual(written.files.map((file) => file.path), ['x.crv'])
+  assert.deepEqual(written.findings, ['Symlinks make X.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a bundle of many files is laid out in linear time', () => {
+  const names = Array.from({ length: 20_000 }, (_, i) => `f${i}.crv`)
+  const started = performance.now()
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(names.map((name) => include(name, `/book/${name}`)), Object.fromEntries(names.map((name) => [`/book/${name}`, 'x\n']))),
+  })!
+  assert.equal(bundle.files.length, 20_001)
+  assert.ok(performance.now() - started < 5000, `${performance.now() - started} ms`)
+})
+
+test('a directive that climbs above the include root and back stays inside the bundle', () => {
+  const bundle = buildBundle({
+    documentPath: '/p/book/root.crv',
+    source: '{{ two.crv }}\n\n{{ ../book/two.crv }}\n',
+    includeRoot: '/p/book',
+    walk: walked([include('two.crv', '/p/book/two.crv'), include('../book/two.crv', '/p/book/two.crv')], { '/p/book/two.crv': 'Two\n' }),
+  })!
+  assert.deepEqual(bundle.files.map((file) => file.path), ['book/root.crv', 'book/two.crv'])
+})
+
+test('a file that was read for a failed include is reported, not counted', () => {
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked([], { '/book/one.crv': 'One\n' }, {
+      dependencies: [{ id: '/book/one.crv', resolved: true }],
+      warnings: [{ rule: 'include-section', message: 'No such section.' }, { rule: 'include-not-found', message: 'Listed as missing.' }],
+    }),
+  })!
+  assert.equal(bundleIsIncomplete(bundle), true)
+  assert.equal(
+    bundleSummary(bundle, 'root.bundle'),
+    'Bundled 1 file into root.bundle. Directives are kept, so the bundle is still a set of documents. 1 file was read but adds nothing to the document and is not in it: one.crv. No such section.',
+  )
 })
 
 test('the bundle folder lands beside the document, stepping over names in use', () => {
@@ -90,9 +192,9 @@ test('an exhausted name space refuses rather than looping', () => {
 })
 
 test('the summary says what is in the bundle and what is missing from it', () => {
-  const empty = { files: [{ path: 'root.crv', source: '' }], missing: [] }
+  const empty = { files: [{ path: 'root.crv', source: '' }], missing: [], unused: [], findings: [] }
   assert.equal(bundleSummary(empty, 'root.bundle'), 'Bundled 1 file into root.bundle. Directives are kept, so the bundle is still a set of documents.')
-  const lossy = { files: [{ path: 'root.crv', source: '' }, { path: 'a.crv', source: '' }], missing: ['a.crv', 'b.crv', 'c.crv', 'd.crv'] }
+  const lossy = { files: [{ path: 'root.crv', source: '' }, { path: 'a.crv', source: '' }], missing: ['a.crv', 'b.crv', 'c.crv', 'd.crv'], unused: [], findings: [] }
   assert.equal(
     bundleSummary(lossy, 'root.bundle'),
     'Bundled 2 files into root.bundle. Directives are kept, so the bundle is still a set of documents. 4 includes could not be read and are not in it: a.crv, b.crv, c.crv, and 1 more.',
@@ -151,11 +253,17 @@ test('the walk the bundle runs reaches a nested child and refuses one outside th
       settings: settings.readIncludeSettings!(sent),
       workspaceTrusted: settings.readWorkspaceTrusted!(sent),
       workspaceRoots: [root],
-    }) as { includeRoot?: string } | undefined
-    assert.notEqual(options, undefined, 'the gate stayed closed on the payload the bundle command sends')
+    }) as { includeRoot: string; resolver: ServerResolver } | undefined
+    assert.ok(options, 'the gate stayed closed on the payload the bundle command sends')
 
-    const walk = includes.resolveIncludes!(source, options) as Parameters<typeof buildBundle>[0]['walk']
-    const bundle = buildBundle({ documentPath, source, includeRoot: options?.includeRoot ?? '', walk })
+    const sources = new Map<string, string>()
+    const resolver: ServerResolver = (target, ctx) => {
+      const result = options.resolver(target, ctx)
+      if (result.ok) sources.set(result.id, result.source)
+      return result
+    }
+    const walk = includes.resolveIncludes!(source, { ...options, resolver }) as Omit<IncludeWalk, 'sources'>
+    const bundle = buildBundle({ documentPath, source, includeRoot: options.includeRoot, walk: { ...walk, sources } })!
     assert.deepEqual(bundle.files.map((file) => file.path).sort(), ['book.crv', 'chapters/deep.crv', 'chapters/one.crv'])
     assert.equal(bundle.missing.length, 1, 'the target outside the root is reported')
     assert.doesNotMatch(JSON.stringify(bundle.files), /CLASSIFIED-PAYLOAD/, 'nothing from outside the root reaches the bundle')

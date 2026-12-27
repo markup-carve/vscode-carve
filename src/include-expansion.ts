@@ -90,6 +90,10 @@ export interface ExpansionResult {
   dependencies: IncludeDependency[]
   chargedBytes: number
   refusals: IncludeRefusal[]
+  /** Files merged into the document. A file that was read for a selection that failed is not one. */
+  expandedFiles: string[]
+  /** How many directives stand in the document as written. */
+  unexpanded: number
   /**
    * Relative destinations a child contributed that were rewritten against the
    * parent's folder (#192). Reported rather than assumed: a rebase that moved
@@ -246,6 +250,31 @@ function rootRange(doc: unknown, diagnostic: EngineDiagnostic, rootFile: string)
   return anchor
 }
 
+/**
+ * The files that became part of the tree, and the number of includes that did
+ * not. C2-N-017: an include has `children` exactly when it was expanded, and an
+ * empty list when it selected nothing.
+ */
+function expansionOutcome(tree: unknown): { expandedFiles: string[]; unexpanded: number } {
+  const files = new Set<string>()
+  let unexpanded = 0
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item)
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    const node = value as { type?: string; file?: string; children?: unknown }
+    if (node.type === 'include') {
+      if (node.children === undefined) unexpanded++
+      else if (node.file !== undefined) files.add(node.file)
+    }
+    for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child)
+  }
+  walk(tree)
+  return { expandedFiles: [...files], unexpanded }
+}
+
 /** Byte offset to codepoint offset, and the 1-based line and column there. */
 function locate(source: string, byte: number): { offset: number; line: number; column: number } {
   let bytes = 0
@@ -326,26 +355,49 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
     dependencies,
     chargedBytes,
     refusals,
+    ...expansionOutcome(tree),
     rebased,
   }
 }
 
+/** Engine messages listed before a report stops enumerating. */
+export const FINDINGS_SHOWN = 3
+
+/** The rules that report a resolver refusal. */
+const REFUSAL_RULES: ReadonlySet<string> = new Set(['include-not-found', 'include-outside-root', 'include-unreadable'])
+
+/** The engine's messages about includes, less the refusals, which a caller lists by path. */
+export function includeFindings(warnings: ReadonlyArray<Pick<IncludeWarning, 'rule' | 'message'>>): string[] {
+  const messages = [...new Set(
+    warnings.filter((warning) => !REFUSAL_RULES.has(warning.rule)).map((warning) => warning.message),
+  )]
+  const rest = messages.length - FINDINGS_SHOWN
+  if (rest <= 0) return messages
+  return [...messages.slice(0, FINDINGS_SHOWN), `${rest} more include warning${rest === 1 ? '' : 's'}.`]
+}
+
+/** Why includes are missing or changed: the refused paths by class, then the engine's other messages. */
+export function includeProblems(result: ExpansionResult): string[] {
+  const byClass = new Map<IncludeDenial, Set<string>>()
+  for (const refusal of result.refusals) {
+    byClass.set(refusal.denial, (byClass.get(refusal.denial) ?? new Set()).add(refusal.path))
+  }
+  const refused = [...byClass].map(([denial, paths]) => `${denial}: ${[...paths].join(', ')}`).join('; ')
+  return [...(refused ? [`${refused}.`] : []), ...includeFindings(result.warnings)]
+}
+
 /**
- * One line naming what a render refused, or null when it refused nothing.
+ * One line naming the includes a render left out or changed, or null when there
+ * is nothing to say.
  *
  * A preview that swallows a denial is worse than one that refuses loudly: a
  * missing chapter and a chapter that was never included look identical on the
  * page.
  */
-export function refusalSummary(result: ExpansionResult): string | null {
-  if (result.refusals.length === 0) return null
-  const byClass = new Map<IncludeDenial, string[]>()
-  for (const refusal of result.refusals) {
-    const paths = byClass.get(refusal.denial) ?? []
-    paths.push(refusal.path)
-    byClass.set(refusal.denial, paths)
-  }
-  const parts = [...byClass].map(([denial, paths]) => `${denial}: ${[...new Set(paths)].join(', ')}`)
-  const count = result.refusals.length
-  return `Carve: ${count} include${count === 1 ? '' : 's'} refused. ${parts.join('; ')}`
+export function includeSummary(result: ExpansionResult): string | null {
+  const problems = includeProblems(result)
+  const { unexpanded } = result
+  if (unexpanded === 0 && problems.length === 0) return null
+  const lead = unexpanded === 0 ? [] : [`${unexpanded} include${unexpanded === 1 ? ' was' : 's were'} not expanded.`]
+  return `Carve: ${[...lead, ...problems].join(' ')}`
 }

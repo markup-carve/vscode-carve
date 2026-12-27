@@ -37,6 +37,15 @@ change, so a construct whose reading is the point of the work also gets an
 assertion test beside it (`tests/*.test.mjs`), registered in the `test:grammar`
 script.
 
+## Commands without an editor
+
+`tests/host/*.test.mjs` runs the built `dist/extension.js` in plain Node against
+a small stand-in for the `vscode` module (`tests/host/vscode-stub.mjs`), so a
+test can run a command and read back the files and messages it produced. They
+are part of `npm run test:unit` and need a build first. The stand-in covers only
+what the extension uses; activation in a real VS Code is `npm run
+test:activation`.
+
 ## Corpus through the extension
 
 The grammar snapshots above measure TextMate scopes and cannot see engine output

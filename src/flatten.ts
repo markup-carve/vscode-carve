@@ -20,7 +20,7 @@
  *
  * Kept free of `vscode` imports, like the rest of this tier.
  */
-import { expandForRender, type Engine, type ExpandInput, type ExpansionResult } from './include-expansion.js'
+import { expandForRender, includeProblems, type Engine, type ExpandInput, type ExpansionResult } from './include-expansion.js'
 import type { DocumentNode, Node, ReadonlyDocumentNode } from '@markup-carve/carve'
 
 /** The engine call this module needs, so a test can see exactly what is called. */
@@ -98,17 +98,17 @@ function count(n: number, noun: string): string {
  * being visible in it.
  */
 export function flattenSummary(result: FlattenResult, destination: string): string {
-  const merged = result.expansion.dependencies.filter((dependency) => dependency.resolved).length
   const parts = [
-    `Flattened ${count(merged, 'included file')} into ${destination}.`,
+    `Flattened ${count(result.expansion.expandedFiles.length, 'included file')} into ${destination}.`,
     'The output is canonical Carve, so formatting is normalized rather than preserved.',
   ]
   if (result.changed) {
     parts.push('A footnote, reference or abbreviation key is defined in more than one file, so the flattened copy renders differently.')
   }
-  const refused = result.expansion.refusals.length
-  if (refused > 0) {
-    parts.push(`${count(refused, 'include')} could not be read, so ${refused === 1 ? 'its' : 'their'} directive is still in the output.`)
+  const { unexpanded } = result.expansion
+  if (unexpanded > 0) {
+    parts.push(`${count(unexpanded, 'include')} ${unexpanded === 1 ? 'was not expanded, so its directive is' : 'were not expanded, so their directives are'} still in the output.`)
   }
+  parts.push(...includeProblems(result.expansion))
   return parts.join(' ')
 }
