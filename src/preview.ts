@@ -16,6 +16,7 @@ import {
   withExtensions,
 } from '@markup-carve/carve/extensions'
 import { toMarkdown } from '@markup-carve/carve/export'
+import { rebaseExportDestinations } from './include-rebase.js'
 
 type RenderOptions = NonNullable<Parameters<typeof render>[1]>
 type ExtensionDefinitions = NonNullable<RenderOptions['extensions']>
@@ -246,9 +247,17 @@ export interface PreviewRenderOptions {
    * the SAME set it parsed with; anyone else omits it and gets a fresh one.
    */
   extensions?: PreviewExtensionSet
+  /** Rewrite relative destinations for an output saved in another folder. */
+  move?: ExportMove
 }
 
-function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions'>, set: PreviewExtensionSet): RenderOptions {
+/** Paths of the document and of the file its export is written to. */
+export interface ExportMove {
+  from: string
+  to: string
+}
+
+function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions' | 'move'>, set: PreviewExtensionSet): RenderOptions {
   const social = render.mentionUrl || render.tagUrl
     ? { ...(render.mentionUrl ? { mentionUrl: render.mentionUrl } : {}), ...(render.tagUrl ? { tagUrl: render.tagUrl } : {}) }
     : undefined
@@ -273,9 +282,10 @@ function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensio
  * `decorateLinks` before the render.
  */
 export function renderPreviewBody(source: string, options: PreviewRenderOptions = {}): string {
-  const { document, extensions: supplied, ...rest } = options
+  const { document, extensions: supplied, move, ...rest } = options
   const set = supplied ?? previewExtensions()
   const tree = document ?? parse(source, { extensions: set.extensions })
+  if (move) rebaseExportDestinations(tree, move.from, move.to)
   return renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set)).html
 }
 
@@ -286,9 +296,38 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
  * export is the engine's own (`toMarkdown`). What lands on disk is what it
  * writes, with no wrapper.
  */
-export function renderMarkdown(source: string, document?: unknown): string {
+export function renderMarkdown(source: string, document?: unknown, move?: ExportMove): MarkdownExport {
   const tree = document ?? parse(source)
-  return toMarkdown(tree as Parameters<typeof toMarkdown>[0]).output
+  if (move) rebaseExportDestinations(tree, move.from, move.to)
+  const result = toMarkdown(tree as Parameters<typeof toMarkdown>[0])
+  // With includes expanded, the caller already reports the ones that failed.
+  const losses = result.diagnostics.filter((entry) =>
+    entry.channel === 'render-loss' && (document === undefined || entry.code !== 'include-unresolved'))
+  return {
+    output: result.output,
+    losses: losses.map((entry) => entry.message),
+    suppressedLosses: result.suppressedDiagnostics,
+  }
+}
+
+export interface MarkdownExport {
+  output: string
+  /** What Markdown could not hold, one engine message per place. */
+  losses: string[]
+  /** Losses past the engine's limit, counted only. */
+  suppressedLosses: number
+}
+
+/** Kinds of loss named before the export message stops enumerating. */
+export const LOSSES_SHOWN = 3
+
+/** The message of a finished Markdown export, with what the file lost. */
+export function markdownExportSummary(name: string, result: MarkdownExport): string {
+  const total = result.losses.length + result.suppressedLosses
+  if (total === 0) return `Exported ${name}`
+  const kinds = [...new Set(result.losses.map((message) => message.replace(/\.$/, '')))]
+  const more = kinds.length > LOSSES_SHOWN || result.suppressedLosses > 0 ? '; and more' : ''
+  return `Exported ${name}; ${total} part(s) of the document were dropped or simplified: ${kinds.slice(0, LOSSES_SHOWN).join('; ')}${more}.`
 }
 
 /**
@@ -298,7 +337,7 @@ export function renderMarkdown(source: string, document?: unknown): string {
 export function renderConformanceBody(source: string, options: PreviewRenderOptions = {}): string {
   const claiming = new Set<string>(TIER1_CLAIMING_EXTENSIONS as readonly string[])
   const set = extensionSet(PREVIEW_EXTENSIONS.filter((name) => !claiming.has(name)))
-  const { document: _document, extensions: _extensions, ...rest } = options
+  const { document: _document, extensions: _extensions, move: _move, ...rest } = options
   return renderWithDocumentTransforms(source, set.transforms ?? [], { ...engineOptions(rest, set), rawHtml: false }).html
 }
 

@@ -35,6 +35,7 @@ VS Code support for [Carve](https://github.com/markup-carve/carve), a lightweigh
   - links `@mentions` and `#tags` and renders `:emoji:` shortcodes when configured (see settings below).
 - Export commands:
   - **Carve: Export to HTML** writes a self-contained HTML file (Mermaid, KaTeX, and highlight.js load from a CDN; theming follows the reader's color scheme).
+  - **Carve: Export to Markdown** writes Markdown and names what Markdown cannot hold, such as raw LaTeX or merged table cells.
   - **Carve: Export Bundle (document and its includes)** writes the document and every file it pulls in into a folder beside it, keeping the directives and the file boundaries.
   - **Carve: Export to PDF** writes a PDF with crv2pdf or an installed Chrome, Chromium, or Edge browser. **Carve: Print Preview** opens the print dialog for the preview.
 - Import command: **Carve: Import from Markdown or HTML** converts a `.md` or `.html` file to a sibling `.crv` with the carve-js importer and opens it. It works on the active editor, a file from the explorer context menu, or a file picked from a dialog, and asks before overwriting an existing `.crv`.
@@ -150,7 +151,9 @@ A child's relative links and images are rebased against the CHILD's folder. For 
 chapter at `chapters/intro.crv` writing `[see](figures/one.png)` means
 `chapters/figures/one.png`, and that is what the preview and the exports resolve
 - not `figures/one.png` beside the book, which is how a link silently reaches a
-different existing file.
+different existing file. An HTML or Markdown export saved in another folder than
+the document has its relative links and images rewritten the same way, so they
+still reach the same files. Paths inside raw HTML are left as written.
 
 **Bundling** hands the whole document over as a set of files. **Carve: Export
 Bundle** writes the open document and every file it includes, transitively, into

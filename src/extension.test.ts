@@ -20,6 +20,7 @@ import {
   previewDocument,
   renderConformanceBody,
   renderPreviewBody,
+  markdownExportSummary,
   renderMarkdown,
   rewriteRelativeImageSources,
   symbolsFromEmojiSetting,
@@ -837,9 +838,23 @@ test('the Markdown export writes the engine Markdown, with no HTML wrapper', () 
   // What lands on disk has to be what carveToMarkdown writes: the HTML export
   // builds a standalone page around its output, and wrapping Markdown in one
   // would corrupt it.
-  const md = renderMarkdown('# Title\n\n- one\n- two\n')
+  const { output: md } = renderMarkdown('# Title\n\n- one\n- two\n')
   assert.match(md, /^# Title/, 'the Markdown export does not render a heading')
   assert.doesNotMatch(md, /<!DOCTYPE|<html|<body/i, 'the Markdown export wraps its output in HTML')
+})
+
+test('the Markdown export says what Markdown could not hold', () => {
+  const latex = renderMarkdown('```=latex\n\\x\n```\n')
+  assert.equal(latex.output, '')
+  assert.equal(
+    markdownExportSummary('book.md', latex),
+    'Exported book.md; 1 part(s) of the document were dropped or simplified: Dropped block raw format "latex" while rendering markdown.',
+  )
+  const merged = renderMarkdown('|= a |= b |\n| c | < |\n')
+  assert.match(markdownExportSummary('book.md', merged), /1 part\(s\).*Flattened a spanned table cell/)
+  assert.equal(markdownExportSummary('book.md', renderMarkdown('Plain.\n')), 'Exported book.md')
+  const many = { output: '', losses: ['a.', 'a.', 'b', 'c', 'd'], suppressedLosses: 7 }
+  assert.equal(markdownExportSummary('x.md', many), 'Exported x.md; 12 part(s) of the document were dropped or simplified: a; b; c; and more.')
 })
 
 // THE PREVIEW SCROLL LOOP, PINNED.

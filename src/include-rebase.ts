@@ -57,14 +57,23 @@ export function rebaseDestination(destination: string, childPath: string, parent
   const target = cut === -1 ? destination : destination.slice(0, cut)
   const suffix = cut === -1 ? '' : destination.slice(cut)
   if (target === '') return destination
-  const absolute = path.resolve(path.dirname(childPath), target)
-  const rebased = path.relative(path.dirname(parentPath), absolute)
-  if (rebased === '') return destination
-  const posix = rebased.split(path.sep).join('/')
-  // `path.relative` drops a leading `./`, which is fine, but it also produces a
-  // bare name for a sibling - and a bare name is still relative, so it needs no
-  // reintroduction.
-  return posix + suffix
+  const from = folderInUrl(childPath)
+  const base = folderInUrl(parentPath)
+  if (from === base) return destination
+  const absolute = path.resolve(from, target)
+  const relative = path.relative(base, absolute)
+  // Two Windows drives have no relative path between them.
+  if (path.isAbsolute(relative)) return destination
+  const rebased = relative.split(path.sep).join('/')
+  if (/(?:^|\/)\.{0,2}$/.test(target)) return (rebased === '' ? './' : `${rebased}/`) + suffix
+  if (rebased === '') return `../${path.basename(absolute)}${suffix}`
+  // `../a:b.png` can become `a:b.png`, whose colon would read as a scheme.
+  return (HAS_SCHEME.test(rebased) ? './' : '') + rebased + suffix
+}
+
+/** The folder of a file, with the characters escaped that would end or change a URL path. */
+function folderInUrl(file: string): string {
+  return path.dirname(file).replace(/[%#? ]/g, encodeURIComponent)
 }
 
 interface Node {
@@ -81,6 +90,23 @@ interface Node {
  * links in it.
  */
 export function rebaseChildDestinations(doc: unknown, parentPath: string): number {
+  return rewriteDestinations(doc, (destination, file) =>
+    file === undefined || file === parentPath ? destination : rebaseDestination(destination, file, parentPath))
+}
+
+/**
+ * Rewrite every relative destination in a document at `fromPath` for an export
+ * saved at `toPath`. The destinations of included files are already rebased to
+ * `fromPath` at this point.
+ */
+export function rebaseExportDestinations(doc: unknown, fromPath: string, toPath: string): number {
+  return rewriteDestinations(doc, (destination) => rebaseDestination(destination, fromPath, toPath))
+}
+
+function rewriteDestinations(
+  doc: unknown,
+  rewrite: (destination: string, file: string | undefined) => string,
+): number {
   let moved = 0
   const walk = (node: unknown, inheritedFile: string | undefined): void => {
     if (Array.isArray(node)) {
@@ -91,10 +117,10 @@ export function rebaseChildDestinations(doc: unknown, parentPath: string): numbe
     const current = node as Node
     const file = typeof current.pos?.file === 'string' ? current.pos.file : inheritedFile
     const field = current.type ? FIELDS[current.type] : undefined
-    if (field !== undefined && file !== undefined && file !== parentPath) {
+    if (field !== undefined) {
       const destination = current[field]
       if (typeof destination === 'string') {
-        const rebased = rebaseDestination(destination, file, parentPath)
+        const rebased = rewrite(destination, file)
         if (rebased !== destination) {
           current[field] = rebased
           moved++
