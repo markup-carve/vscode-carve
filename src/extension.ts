@@ -11,7 +11,7 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
 } from 'vscode-languageclient/node.js'
-import { buildBundle, bundleDirectory, bundleIsIncomplete, bundleSummary, type IncludeWalk } from './bundle.js'
+import { buildBundle, bundleDirectory, bundleIsIncomplete, bundleSummary, writeBundle, type IncludeWalk } from './bundle.js'
 import {
   expandForRender,
   IncludeCache,
@@ -894,11 +894,14 @@ async function exportBundle(context: vscode.ExtensionContext): Promise<void> {
     return
   }
   const root = vscode.Uri.file(directory)
-  for (const file of bundle.files) {
-    await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(root, ...file.path.split('/')), new TextEncoder().encode(file.source))
-  }
-  const show = bundleIsIncomplete(bundle) ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
-  const pick = await show(bundleSummary(bundle, basename(directory)), 'Reveal')
+  const target = (path: string): vscode.Uri => vscode.Uri.joinPath(root, ...path.split('/'))
+  const written = await writeBundle(
+    bundle,
+    (path) => existsSync(target(path).fsPath),
+    (file) => vscode.workspace.fs.writeFile(target(file.path), new TextEncoder().encode(file.source)),
+  )
+  const show = bundleIsIncomplete(written) ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
+  const pick = await show(bundleSummary(written, basename(directory)), 'Reveal')
   if (pick === 'Reveal') await vscode.commands.executeCommand('revealFileInOS', root)
 }
 

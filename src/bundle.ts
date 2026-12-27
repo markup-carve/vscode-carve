@@ -169,10 +169,36 @@ export function buildBundle(input: BundleInput): Bundle | null {
     missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
     findings: [
-      ...[...clashes].map((place) => `Symlinks make ${bundlePath(root, place) ?? place} clash with another file, so it is not in the bundle.`),
+      ...[...clashes].map((place) => clashFinding(bundlePath(root, place) ?? place)),
       ...includeFindings(walk.warnings ?? []),
     ],
   }
+}
+
+function clashFinding(place: string): string {
+  return `Symlinks make ${place} clash with another file, so it is not in the bundle.`
+}
+
+/**
+ * Write the bundle into its new folder and return what is in it. A file that is
+ * already there was written a moment ago under a name that differs only in case.
+ */
+export async function writeBundle(
+  bundle: Bundle,
+  exists: (file: string) => boolean,
+  write: (file: BundleFile) => PromiseLike<void>,
+): Promise<Bundle> {
+  const files: BundleFile[] = []
+  const findings = [...bundle.findings]
+  for (const file of bundle.files) {
+    if (exists(file.path)) {
+      findings.unshift(clashFinding(file.path))
+      continue
+    }
+    await write(file)
+    files.push(file)
+  }
+  return { ...bundle, files, findings }
 }
 
 /**

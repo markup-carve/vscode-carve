@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { MAX_BUNDLE_CANDIDATES, buildBundle, bundleDirectory, bundleIsIncomplete, bundlePath, bundleSummary, layoutRoot, type IncludeWalk } from './bundle.js'
+import { MAX_BUNDLE_CANDIDATES, buildBundle, bundleDirectory, bundleIsIncomplete, bundlePath, bundleSummary, layoutRoot, writeBundle, type IncludeWalk } from './bundle.js'
 import type { ServerResolver } from './include-expansion.js'
 import { carveInitializationOptions } from './includes.js'
 
@@ -125,6 +125,19 @@ test('a file a symlink puts below another file is reported instead of failing th
   assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'notes', 'link/one.crv'])
   assert.deepEqual(bundle.unused, [])
   assert.deepEqual(bundle.findings, ['Symlinks make notes/two.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a file is not overwritten by one whose name differs only in case', async () => {
+  const disk = new Map<string, string>()
+  const planned = { files: [{ path: 'x.crv', source: 'First\n' }, { path: 'X.crv', source: 'Second\n' }], missing: [], unused: [], findings: [] }
+  const written = await writeBundle(
+    planned,
+    (file) => disk.has(file.toLowerCase()),
+    async (file) => { disk.set(file.path.toLowerCase(), file.source) },
+  )
+  assert.deepEqual([...disk.values()], ['First\n'])
+  assert.deepEqual(written.files.map((file) => file.path), ['x.crv'])
+  assert.deepEqual(written.findings, ['Symlinks make X.crv clash with another file, so it is not in the bundle.'])
 })
 
 test('a bundle of many files is laid out in linear time', () => {
