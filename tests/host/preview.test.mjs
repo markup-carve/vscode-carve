@@ -108,6 +108,23 @@ test('a file replaced under the same modification time is shown', async (t) => {
   await until(() => body().includes('LONGER TEXT.'), 'the replaced file')
 })
 
+test('a file replaced while includes are off is shown once they are on again', async (t) => {
+  const { root } = await openWorkspace(t, { 'book.crv': '{{ one.crv }}\n', 'one.crv': 'Old.\n' }, 'book.crv')
+  const replace = (text) => { fs.writeFileSync(join(root, 'one.crv'), text); fs.utimesSync(join(root, 'one.crv'), 1e9, 1e9) }
+  const set = async (enabled) => {
+    host.settings['carve.includes.enabled'] = enabled
+    await fire('configuration', { affectsConfiguration: (key) => key === 'carve.includes' })
+  }
+  replace('Old.\n')
+  await preview('Old.')
+  await set('off')
+  await until(() => body().includes('{{ one.crv }}'), 'the directive as written')
+  replace('New.\n')
+  await set('on')
+  await until(() => /Old|New/.test(body()), 'the include')
+  assert.match(body(), /New\./)
+})
+
 test('an unsaved child is shown before its cached file, and the file again once it closes', async (t) => {
   const { root } = await openWorkspace(t, { 'book.crv': '{{ one.crv }}\n', 'one.crv': 'Saved.\n' }, 'book.crv')
   await preview('Saved.')

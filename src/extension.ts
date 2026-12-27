@@ -711,9 +711,11 @@ function watchIncludeTargets(
   document: vscode.TextDocument,
   expansion: ExpansionResult | undefined,
 ): void {
+  const targets = new Set(expansion ? watchTargets(expansion) : [])
+  // Nothing reports a change to a file that is no longer watched.
+  for (const path of includeWatchedPaths) if (!targets.has(path)) includeCache?.invalidate(path)
   disposeIncludeWatchers()
-  if (!expansion) return
-  for (const target of watchTargets(expansion)) {
+  for (const target of targets) {
     includeWatchedPaths.add(target)
     // A path outside the workspace folders is only watched through a pattern relative to its own folder.
     const watcher = vscode.workspace.createFileSystemWatcher(
