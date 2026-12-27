@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { parse, render, renderWithDocumentTransforms, type NamedDocumentTransform } from '@markup-carve/carve'
 import {
   chart,
@@ -149,17 +150,30 @@ interface TreeNode {
 }
 
 const BARE_URL = /https?:\/\/[^\s<>]+/g
-const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/
+const TRAILING_PUNCTUATION = /[.,;:!?'")\]]/
 const OFF_SITE = /^https?:\/\//i
 // Text in these nodes is not prose a bare URL could be linked from.
 const NO_AUTOLINK = new Set(['link', 'image', 'code', 'code_block', 'raw_block', 'raw_inline', 'math', 'autolink', 'url'])
+
+/** The URL without the punctuation that ends the sentence around it; a `)` that closes a `(` of the URL stays. */
+function withoutTrailingPunctuation(url: string): string {
+  let unopened = 0
+  for (const character of url) unopened += character === ')' ? 1 : character === '(' ? -1 : 0
+  let end = url.length
+  for (; end > 0 && TRAILING_PUNCTUATION.test(url[end - 1]!); end--) {
+    if (url[end - 1] !== ')') continue
+    if (unopened <= 0) break
+    unopened--
+  }
+  return url.slice(0, end)
+}
 
 function autolinkedText(node: TreeNode): TreeNode[] {
   const value = node.value ?? ''
   const pieces: TreeNode[] = []
   let at = 0
   for (const match of value.matchAll(BARE_URL)) {
-    const url = match[0].replace(TRAILING_PUNCTUATION, '')
+    const url = withoutTrailingPunctuation(match[0])
     if (!url.match(/^https?:\/\/./)) continue
     if (match.index > at) pieces.push({ type: 'text', value: value.slice(at, match.index) })
     pieces.push({ type: 'link', href: url, children: [{ type: 'text', value: url }] })
@@ -289,7 +303,56 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
     rebaseExportDestinations(tree, move.from, move.to)
     set = withMovedWikiLinks(set, move)
   }
-  return renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set)).html
+  const included = rest.sourceLine ? markIncludedLines(tree) : undefined
+  const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
+  return included ? stampIncludedLines(html, included) : html
+}
+
+/** The start line of an included node, which `pos` lends to a mark while the page is rendered. */
+interface IncludedLine {
+  pos: { startLine: number }
+  line: number
+  directive: number
+}
+
+/**
+ * The engine stamps an included element with the line of its own file. Scroll
+ * sync needs the line of the directive in the previewed document as well, on
+ * every element the engine stamps, so a start line below a directive becomes a
+ * number that stands for both, and `stampIncludedLines` puts them back. The
+ * numbers start at a random one, so no number in the text can be taken for one.
+ */
+function markIncludedLines(tree: unknown): Map<number, IncludedLine> {
+  const included = new Map<number, IncludedLine>()
+  // Several nodes can share one position.
+  const marked = new Set<unknown>()
+  const first = randomInt(1e12, 1e14)
+  const walk = (value: unknown, directive: number | undefined): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item, directive)
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    const node = value as { type?: string; pos?: { startLine: number } }
+    const inside = directive ?? (node.type === 'include' ? node.pos?.startLine : undefined)
+    if (directive !== undefined && node.pos && !marked.has(node.pos)) {
+      marked.add(node.pos)
+      const mark = first + included.size
+      included.set(mark, { pos: node.pos, line: node.pos.startLine, directive })
+      node.pos.startLine = mark
+    }
+    for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child, inside)
+  }
+  walk(tree, undefined)
+  return included
+}
+
+function stampIncludedLines(html: string, included: ReadonlyMap<number, IncludedLine>): string {
+  for (const { pos, line } of included.values()) pos.startLine = line
+  return html.replace(/ data-source-line="(\d{13,})"/g, (stamp, mark: string) => {
+    const at = included.get(Number(mark))
+    return at ? ` data-source-line="${at.line}" data-parent-line="${at.directive}"` : stamp
+  })
 }
 
 /** The wiki renderer makes its destination from the page name, so there is none in the tree to rebase. */
@@ -854,6 +917,8 @@ export function previewDocument(source: string, options: PreviewOptions): string
           // highlight still map to the diagram block.
           const sourceLine = pre.getAttribute('data-source-line')
           if (sourceLine) div.setAttribute('data-source-line', sourceLine)
+          const parentLine = pre.getAttribute('data-parent-line')
+          if (parentLine) div.setAttribute('data-parent-line', parentLine)
           div.textContent = node.textContent || ''
           // Kept so a theme switch can redraw the diagram: mermaid consumes
           // this element's content when it renders.
@@ -1132,19 +1197,31 @@ export function previewDocument(source: string, options: PreviewOptions): string
       // --- Scroll sync (line-anchored) ---
       // Each top-level block carries data-source-line (1-based). We map
       // between editor lines and document offsets by interpolating between
-      // the nearest anchored blocks.
+      // the nearest anchored blocks. A block of an included file counts lines in
+      // its own file, so it anchors to its directive (data-parent-line).
+      // Going from a line to an offset, only the first block of each directive counts.
       let suppressScroll = false
       let suppressTimer
 
-      function anchors() {
+      function anchors(everyBlock) {
+        const directives = new Set()
         return [...document.querySelectorAll('[data-source-line]')]
+          .filter((el) => {
+            const directive = el.getAttribute('data-parent-line')
+            // A block in a closed tab has no box, so it is nowhere on the page.
+            if (everyBlock) return el.getClientRects().length > 0
+            if (directive === null) return true
+            return !directives.has(directive) && directives.add(directive)
+          })
           .map((el) => ({
             el,
-            line: Number(el.getAttribute('data-source-line')),
+            included: el.hasAttribute('data-parent-line'),
+            line: Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line')),
             top: el.getBoundingClientRect().top + window.scrollY,
           }))
           .filter((a) => Number.isFinite(a.line))
-          .sort((a, b) => a.line - b.line)
+          // Going from an offset to a line, the order on the page counts: footnotes stand at its end.
+          .sort((a, b) => (everyBlock ? a.top - b.top : a.line - b.line))
       }
 
       function segmentFor(list, predicate) {
@@ -1193,13 +1270,13 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
       window.addEventListener('scroll', () => {
         if (suppressScroll || !vscode) return
-        const a = anchors()
+        const a = anchors(true)
         if (!a.length) return
         const y = window.scrollY
         const i = segmentFor(a, (next) => next.top <= y)
         let line = a[i].line
         const next = a[i + 1]
-        if (next && next.top > a[i].top) {
+        if (!a[i].included && next && next.top > a[i].top && next.line > a[i].line) {
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
           line = Math.round(a[i].line + (next.line - a[i].line) * frac)
         }

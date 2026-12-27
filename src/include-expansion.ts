@@ -30,7 +30,6 @@
  * can be driven against the installed server and the installed engine in a test
  * rather than through the editor.
  */
-import { statSync } from 'node:fs'
 import type { IncludeError, IncludeResolver } from '@markup-carve/carve'
 import { rebaseChildDestinations } from './include-rebase.js'
 
@@ -126,8 +125,6 @@ export interface ExpandInput {
   sourcePath: string
   resolve: ServerResolver
   extensions?: unknown[]
-  /** Child sources already read, keyed by canonical path. */
-  cache?: IncludeCache
   /**
    * Rewrite a child's relative destinations against the parent (#192). On for a
    * RENDER, where the result is resolved from the parent's folder. Off for a
@@ -144,53 +141,6 @@ export function watchTargets(result: ExpansionResult): string[] {
   for (const dependency of result.dependencies) if (dependency.resolved) paths.add(dependency.id)
   for (const refusal of result.refusals) if (refusal.watch) paths.add(refusal.watch)
   return [...paths]
-}
-
-/**
- * A child parse cache keyed on identity plus modification time.
- *
- * Without it a preview re-reads every target on every keystroke. Keyed on mtime
- * rather than on content so a stale entry cannot outlive an edit made outside
- * the editor, and stat'ed rather than trusted: a file whose mtime cannot be read
- * is treated as changed, which costs a read and never serves the wrong bytes.
- */
-export class IncludeCache {
-  private entries = new Map<string, { mtimeMs: number; source: string }>()
-
-  get(id: string): string | undefined {
-    const entry = this.entries.get(id)
-    if (!entry) return undefined
-    const mtimeMs = modifiedAt(id)
-    if (mtimeMs === undefined || mtimeMs !== entry.mtimeMs) {
-      this.entries.delete(id)
-      return undefined
-    }
-    return entry.source
-  }
-
-  set(id: string, source: string): void {
-    const mtimeMs = modifiedAt(id)
-    if (mtimeMs === undefined) return
-    this.entries.set(id, { mtimeMs, source })
-  }
-
-  /** Drop one target, or everything when no target is named. */
-  invalidate(id?: string): void {
-    if (id === undefined) this.entries.clear()
-    else this.entries.delete(id)
-  }
-
-  get size(): number {
-    return this.entries.size
-  }
-}
-
-function modifiedAt(id: string): number | undefined {
-  try {
-    return statSync(id).mtimeMs
-  } catch {
-    return undefined
-  }
 }
 
 /**
@@ -292,7 +242,6 @@ function locate(source: string, byte: number): { offset: number; line: number; c
 
 export function expandForRender(engine: Engine, input: ExpandInput): ExpansionResult {
   const refusals: IncludeRefusal[] = []
-  const cache = input.cache
   let chargedBytes = 0
   const resolver: IncludeResolver = (request) => {
     const result = input.resolve(request.path, {
@@ -304,13 +253,9 @@ export function expandForRender(engine: Engine, input: ExpandInput): ExpansionRe
       refusals.push({ path: request.path, denial: result.denial, ...(result.watch ? { watch: result.watch } : {}) })
       return { error: engineCause(result.denial) }
     }
-    const openBuffer = result.version?.startsWith('open:') === true
-    const cached = openBuffer ? undefined : cache?.get(result.id)
-    const source = cached ?? result.source
-    if (cached === undefined && !openBuffer) cache?.set(result.id, result.source)
-    chargedBytes += Buffer.byteLength(source)
+    chargedBytes += Buffer.byteLength(result.source)
     // 0.2 reads LF and CRLF line ends; a lone CR is read as LF here as the server does.
-    return { text: source.replace(/\r(?!\n)/g, '\n'), id: result.id }
+    return { text: result.source.replace(/\r(?!\n)/g, '\n'), id: result.id }
   }
   // Positions on: the warnings carry offsets into the parent source, and a
   // diagnostic that cannot say WHERE is barely better than none.

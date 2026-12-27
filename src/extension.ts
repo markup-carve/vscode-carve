@@ -14,7 +14,6 @@ import {
 import { buildBundle, bundleDirectory, bundleIsIncomplete, bundleSummary, writeBundle, type IncludeWalk } from './bundle.js'
 import {
   expandForRender,
-  IncludeCache,
   includeSummary,
   utf16Offset,
   watchTargets,
@@ -73,7 +72,13 @@ let includeDiagnostics: vscode.DiagnosticCollection | undefined
 /** Watchers over the targets the last render touched, resolved or attempted. */
 let includeWatchers: vscode.FileSystemWatcher[] = []
 let includeWatchedPaths = new Set<string>()
-const includeCache = new IncludeCache()
+/** Child sources by path, modification time and size, kept while one document is previewed. */
+let includeCache: SourceCache | undefined
+
+/** The part of carve-lsp's `IncludeSourceCache` this module calls. */
+interface SourceCache {
+  invalidate(id: string): void
+}
 
 /** Per-column colors for csv and tsv fence bodies, as [light, dark]. It cycles past the last one. */
 const COLUMN_PALETTE: ReadonlyArray<readonly [string, string]> = [
@@ -276,6 +281,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('carve.indentListItem', () => queueListShift('indent')),
     vscode.commands.registerCommand('carve.outdentListItem', () => queueListShift('outdent')),
     vscode.commands.registerCommand('carve.restartLanguageServer', () => restartLanguageServer(context)),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (!event.affectsConfiguration('carve.preview') && !event.affectsConfiguration('carve.includes')) return
+      const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === previewUri?.toString())
+      if (previewPanel && document) renderPreview(context, document)
+    }),
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       if (
         event.affectsConfiguration('carve.lsp.enabled') ||
@@ -291,12 +301,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       ) {
         await restartLanguageServer(context)
       }
-      if (event.affectsConfiguration('carve.preview') && previewPanel && previewUri) {
-        const document = vscode.workspace.textDocuments.find(
-          (doc) => doc.uri.toString() === previewUri?.toString(),
-        )
-        if (document) renderPreview(context, document)
-      }
     }),
     vscode.workspace.onDidChangeTextDocument((event) => {
       if (previewPanel && previewUri && event.document.uri.toString() === previewUri.toString()) {
@@ -304,15 +308,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         scheduleRender(context, event.document)
       } else if (previewPanel && previewUri && watchedOpenPath(event.document)) {
         const parent = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === previewUri?.toString())
-        if (parent) {
-          includeCache.invalidate(canonicalPath(event.document.uri.fsPath))
-          scheduleRender(context, parent)
-        }
+        if (parent) scheduleRender(context, parent)
       }
     }),
     vscode.workspace.onDidCloseTextDocument((document) => {
       if (!previewPanel || !previewUri || !watchedOpenPath(document)) return
-      includeCache.invalidate(canonicalPath(document.uri.fsPath))
       const parent = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === previewUri?.toString())
       if (parent) scheduleRender(context, parent)
     }),
@@ -326,11 +326,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           }
           return
         }
-        if (renderTimer) {
-          clearTimeout(renderTimer)
-          renderTimer = undefined
-        }
-        previewUri = editor.document.uri
+        setPreviewDocument(editor.document.uri)
         renderPreview(context, editor.document)
       } else if (previewPanel && heldRenderLine !== undefined && !renderTimer) {
         // Focus left the Carve editor (another file, or the preview itself).
@@ -360,14 +356,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 }
 
 export async function deactivate(): Promise<void> {
-  if (renderTimer) {
-    clearTimeout(renderTimer)
-    renderTimer = undefined
-  }
-  for (const watcher of includeWatchers) watcher.dispose()
-  includeWatchers = []
-  includeCache.invalidate()
   previewPanel?.dispose()
+  setPreviewDocument(undefined)
   await inServerOrder(stopLanguageServer)
 }
 
@@ -392,12 +382,8 @@ function openPreview(context: vscode.ExtensionContext): void {
     previewRootsKey = previewResourceRoots(context, editor.document).map(String).join('\n')
     previewPanel.onDidDispose(() => {
       previewPanel = undefined
-      previewUri = undefined
       previewRootsKey = undefined
-      if (renderTimer) {
-        clearTimeout(renderTimer)
-        renderTimer = undefined
-      }
+      setPreviewDocument(undefined)
     }, undefined, context.subscriptions)
     previewPanel.webview.onDidReceiveMessage((message) => {
       if (message?.type === 'reveal') {
@@ -408,8 +394,26 @@ function openPreview(context: vscode.ExtensionContext): void {
     }, undefined, context.subscriptions)
   }
 
-  previewUri = editor.document.uri
+  setPreviewDocument(editor.document.uri)
   renderPreview(context, editor.document)
+}
+
+/** Point the preview at a document, or at none, and drop what the previous one left behind. */
+function setPreviewDocument(uri: vscode.Uri | undefined): void {
+  if (uri && uri.toString() === previewUri?.toString()) return
+  previewUri = uri
+  if (renderTimer) clearTimeout(renderTimer)
+  renderTimer = undefined
+  heldRenderLine = undefined
+  includeCache = undefined
+  disposeIncludeWatchers()
+  includeDiagnostics?.clear()
+}
+
+function disposeIncludeWatchers(): void {
+  for (const watcher of includeWatchers) watcher.dispose()
+  includeWatchers = []
+  includeWatchedPaths = new Set()
 }
 
 let previewRootsKey: string | undefined
@@ -501,9 +505,8 @@ function renderPreview(context: vscode.ExtensionContext, document: vscode.TextDo
  * resolved and merely attempted, so creating a previously-missing file
  * re-renders. DIAGNOSTICS publish the warnings the spec already requires, so an
  * unresolved target, a cycle, a containment denial, a depth or a size refusal
- * does not sit on the page looking like ordinary prose. CACHING keys child
- * sources on identity plus modification time so a keystroke does not re-read
- * every chapter.
+ * does not sit on the page looking like ordinary prose. CACHING goes through the
+ * server's own cache, so a keystroke does not re-read every chapter.
  */
 async function renderPreviewNow(
   context: vscode.ExtensionContext,
@@ -517,7 +520,15 @@ async function renderPreviewNow(
   // differently - and two fresh sets would split a stateful extension across
   // two instances (#209).
   const extensions = previewExtensions()
-  const expansion = await expandIncludesFor(context, document, extensions)
+  if (!includeCache) {
+    const created = await createSourceCache(context)
+    // A preview that was closed meanwhile must not keep a cache.
+    if (!previewPanel || document.uri.toString() !== previewUri?.toString()) return
+    includeCache ??= created
+  }
+  const expansion = await expandIncludesFor(context, document, extensions, includeCache)
+  // The preview may have been closed or switched while the includes were read.
+  if (!previewPanel || document.uri.toString() !== previewUri?.toString()) return
   previewPanel.title = `Preview ${document.fileName.split(/[\\/]/).pop() ?? 'Carve'}`
   const render = previewRenderOptions()
   render.extensions = extensions
@@ -562,6 +573,7 @@ async function engineForExpansion(): Promise<Engine> {
 async function includeGateFor(
   context: vscode.ExtensionContext,
   document: vscode.TextDocument,
+  cache?: SourceCache,
 ): Promise<{ resolver: ServerResolver; includeRoot: string } | undefined> {
   const settings = (await import(
     pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
@@ -572,6 +584,7 @@ async function includeGateFor(
     settings: settings.readIncludeSettings!(sent),
     workspaceTrusted: settings.readWorkspaceTrusted!(sent),
     workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
+    cache,
   }) as { includeRoot?: string; resolver?: ServerResolver } | undefined
   if (!options?.includeRoot || !options.resolver) return undefined
   const diskResolver = options.resolver
@@ -592,6 +605,18 @@ async function includeGateFor(
   return { ...options, resolver, includeRoot: options.includeRoot }
 }
 
+async function createSourceCache(context: vscode.ExtensionContext): Promise<SourceCache> {
+  const module = (await import(
+    pathToFileURL(serverInternalPath(context, 'include-cache.js')).href
+  )) as { IncludeSourceCache: new () => SourceCache }
+  return new module.IncludeSourceCache()
+}
+
+/** A file name as a glob that matches only itself. */
+function globLiteral(name: string): string {
+  return name.replace(/[[\]{}*?]/g, '[$&]')
+}
+
 function canonicalPath(target: string): string | undefined {
   try { return realpathSync(target) } catch { return undefined }
 }
@@ -606,11 +631,12 @@ async function expandIncludesFor(
   context: vscode.ExtensionContext,
   document: vscode.TextDocument,
   extensions: ReturnType<typeof previewExtensions>,
+  cache?: SourceCache,
 ): Promise<ExpansionResult | undefined> {
   // An unsaved buffer has no folder to resolve a relative target against, so
   // there is nothing to expand rather than something to guess.
   if (document.isUntitled) return undefined
-  const gate = await includeGateFor(context, document)
+  const gate = await includeGateFor(context, document, cache)
   if (!gate) return undefined
   try {
     return expandForRender(await engineForExpansion(), {
@@ -618,7 +644,6 @@ async function expandIncludesFor(
       sourcePath: document.uri.fsPath,
       resolve: gate.resolver,
       extensions: [...extensions.extensions],
-      cache: includeCache,
     })
   } catch (error) {
     // A render that cannot expand still shows the document. The failure is
@@ -686,15 +711,18 @@ function watchIncludeTargets(
   document: vscode.TextDocument,
   expansion: ExpansionResult | undefined,
 ): void {
-  for (const watcher of includeWatchers) watcher.dispose()
-  includeWatchers = []
-  includeWatchedPaths = new Set()
-  if (!expansion) return
-  for (const target of watchTargets(expansion)) {
+  const targets = new Set(expansion ? watchTargets(expansion) : [])
+  // Nothing reports a change to a file that is no longer watched.
+  for (const path of includeWatchedPaths) if (!targets.has(path)) includeCache?.invalidate(path)
+  disposeIncludeWatchers()
+  for (const target of targets) {
     includeWatchedPaths.add(target)
-    const watcher = vscode.workspace.createFileSystemWatcher(target)
+    // A path outside the workspace folders is only watched through a pattern relative to its own folder.
+    const watcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(vscode.Uri.file(dirname(target)), globLiteral(basename(target))),
+    )
     const invalidate = (): void => {
-      includeCache.invalidate(target)
+      includeCache?.invalidate(target)
       if (previewUri && document.uri.toString() === previewUri.toString()) {
         scheduleRender(context, document)
       }
@@ -952,7 +980,6 @@ async function flattenOpenDocument(
     sourcePath: document.uri.fsPath,
     resolve: gate.resolver,
     extensions: [],
-    cache: includeCache,
   })
 }
 

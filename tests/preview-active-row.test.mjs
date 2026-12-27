@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { previewDocument } from '../dist/preview.js'
+import { previewDocument, previewExtensions } from '../dist/preview.js'
 
 const onPath = (process.env.PATH ?? '').split(delimiter).flatMap((dir) =>
   ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'].map((name) => join(dir, name)))
@@ -89,6 +89,63 @@ test('active table markers leave every cell in its original column', async (t) =
       })), line)
       assert.equal(await page.locator(`${selector}.carve-active`).count(), 1)
       assert.equal(await page.locator(`${selector}.carve-active`).evaluate((element) => getComputedStyle(element, '::before').content), '""')
+    }
+  } finally {
+    await browser.close()
+  }
+})
+
+test('scroll sync places included blocks at their directive', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const { parseWithDiagnostics } = await import('@markup-carve/carve')
+  const files = {
+    'one.crv': '# One\n\nChild two.\n\n[^n]: Note.\n\n- a[^n]\n- b\n\n{{ deep.crv }}\n',
+    'deep.crv': 'Deep one.\n\nDeep two.\n',
+  }
+  const parent = 'Parent one.\n\n{{ one.crv }}\n\nParent five.\n\n> {{ deep.crv }}\n\nParent nine.\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\nHidden.\n:::\n::::\n'
+  const { tree } = parseWithDiagnostics(parent, {
+    positions: true,
+    extensions: previewExtensions().extensions,
+    includes: { file: 'book.crv', resolver: ({ path }) => ({ text: files[path], id: path }) },
+  })
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    const page = await browser.newPage({ viewport: { width: 900, height: 200 } })
+    await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
+    await page.goto('about:blank')
+    await page.setContent(previewDocument(parent, { nonce: 'n', cspSource: 'data:', assets, render: { document: tree } }))
+    await page.addStyleTag({ content: 'main > *, section > * { min-height: 150px } main { padding-bottom: 600px } .tab-panel + .tab-panel { display: none }' })
+    const send = (type, line) => page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type, line })
+    const active = async (line) => {
+      await send('highlightLine', line)
+      return page.locator('.carve-active').innerText()
+    }
+    assert.equal(await active(1), 'Parent one.')
+    assert.equal(await active(2), 'Parent one.')
+    assert.equal(await active(3), 'One')
+    assert.equal(await active(4), 'One')
+    assert.equal(await active(5), 'Parent five.')
+    assert.equal(await active(7), 'Deep one.')
+    assert.equal(await active(9), 'Parent nine.')
+    const child = page.getByText('Child two.')
+    assert.equal(await child.getAttribute('data-source-line'), '3', 'the child keeps its own line')
+    assert.equal(await child.getAttribute('data-parent-line'), '3')
+    assert.equal(await page.getByText('Deep two.').first().getAttribute('data-parent-line'), '3', 'a nested include belongs to the outer directive')
+
+    const top = (text) => page.getByText(text, { exact: true }).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
+    await send('scrollToLine', 5)
+    assert.equal(await top('Parent five.'), 0)
+    await send('scrollToLine', 3)
+    assert.equal(await top('One'), 0)
+
+    // The other direction: a view anywhere inside the included text reports its directive.
+    await page.waitForTimeout(200)
+    // Before the footnote of the include, which stands last, the line does not run back to the directive.
+    for (const [text, line, into = 1] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5], ['Shown.', 13, 60]]) {
+      await page.evaluate(() => { window.sent = [] })
+      await page.getByText(text, { exact: true }).first().evaluate((el, by) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + by), into)
+      await page.waitForFunction(() => window.sent.length > 0)
+      assert.equal((await page.evaluate(() => window.sent.at(-1))).line, line, text)
     }
   } finally {
     await browser.close()

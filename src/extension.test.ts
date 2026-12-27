@@ -10,7 +10,7 @@ import oniguruma from 'vscode-oniguruma'
 const { INITIAL, Registry, parseRawGrammar } = vsctm
 const { OnigScanner, OnigString, loadWASM } = oniguruma
 type IGrammar = vsctm.IGrammar
-import { parse } from '@markup-carve/carve'
+import { parse, parseWithDiagnostics } from '@markup-carve/carve'
 import { serverModulePath } from './paths.js'
 import { isLineOnScreen, isScrollNotTyping } from './scroll.js'
 import {
@@ -19,6 +19,7 @@ import {
   TIER1_CLAIMING_EXTENSIONS,
   TIER1_DECORATING_EXTENSIONS,
   previewDocument,
+  previewExtensions,
   renderConformanceBody,
   renderPreviewBody,
   markdownExportSummary,
@@ -924,6 +925,14 @@ test('a headingShift setting the engine would refuse renders unshifted', () => {
   assert.equal(headingShiftFromSetting(5), 5)
 })
 
+test('a bare URL keeps a closing parenthesis that belongs to it', () => {
+  const linked = (source: string): string | undefined => /href="([^"]*)"/.exec(renderPreviewBody(source))?.[1]
+  assert.equal(linked('See https://example.org/doc_(v2).\n'), 'https://example.org/doc_(v2)')
+  assert.equal(linked('(see https://example.org/doc_(v2))\n'), 'https://example.org/doc_(v2)')
+  assert.equal(linked('(see https://example.org/doc)!\n'), 'https://example.org/doc')
+  assert.equal(linked('See https://example.org/a_(b)_(c)?!\n'), 'https://example.org/a_(b)_(c)')
+})
+
 test('an emoji glyph from settings is text, not markup', () => {
   // The engine writes symbol values raw; the setting promises glyphs, and a
   // workspace settings file should not be able to put elements in the preview.
@@ -964,4 +973,22 @@ test('the preview document rewrites relative images through its resolver', () =>
     resolveImageSource: (relative) => 'https://file+.vscode-resource.vscode-cdn.net/doc/' + relative,
   })
   assert.match(html, /<img src="https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/doc\/a\.png"/)
+})
+
+test('a line stamp written in the text stays as written, with and without includes', () => {
+  const code = '```html\n<p data-source-line="123456789012345">\n```\n'
+  const expanded = parseWithDiagnostics(`${code}\n{{ one.crv }}\n`, { positions: true, includes: { file: 'a.crv', resolver: () => ({ text: 'One.\n', id: 'one.crv' }) } }).tree
+  const withInclude = renderPreviewBody('', { sourceLine: true, document: expanded })
+  for (const html of [renderPreviewBody(code, { sourceLine: true }), withInclude]) assert.match(html, /data-source-line="123456789012345"/)
+  assert.match(withInclude, /<p data-source-line="1" data-parent-line="5">One/)
+  assert.equal(renderPreviewBody('', { sourceLine: true, document: expanded }), withInclude, 'a second render of the same document')
+
+  const tabs = parseWithDiagnostics('{{ one.crv }}\n', {
+    positions: true,
+    extensions: previewExtensions().extensions,
+    includes: { file: 'a.crv', resolver: () => ({ text: ':::: tabs\n::: tab "One"\nA.\n:::\n::::\n', id: 'one.crv' }) },
+  }).tree
+  renderPreviewBody('', { sourceLine: true, document: tabs })
+  assert.match(JSON.stringify(tabs), /"startLine":/)
+  assert.doesNotMatch(JSON.stringify(tabs), /"startLine":\d{13,}/, 'positions shared by two nodes are restored too')
 })
