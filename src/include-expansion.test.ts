@@ -19,7 +19,8 @@ import { pathToFileURL } from 'node:url'
 import {
   expandForRender,
   IncludeCache,
-  refusalSummary,
+  includeFindings,
+  includeSummary,
   watchTargets,
   type Engine,
   type ServerResolver,
@@ -203,8 +204,8 @@ test('the bytes READ are charged, and a target is never refused before reading',
 test('a refusal summary names the class and the path', async () => {
   const scene = book('{{ ../outside.crv }}\n\n{{ chapters/missing.crv }}\n')
   try {
-    const summary = refusalSummary(await expand(scene))
-    assert.match(summary!, /2 includes refused/)
+    const summary = includeSummary(await expand(scene))
+    assert.match(summary!, /2 includes were not expanded\./)
     assert.match(summary!, /outside-root: \.\.\/outside\.crv/)
     assert.match(summary!, /not-found: chapters\/missing\.crv/)
   } finally {
@@ -212,10 +213,40 @@ test('a refusal summary names the class and the path', async () => {
   }
 })
 
+test('an include counts as expanded only when its content became part of the document', async () => {
+  const children = { 'chapters/one.crv': '# One\n\nBody.\n', 'chapters/loop.crv': '{{ ../book.crv }}\n' }
+  const cases: Array<[string, number, string[]]> = [
+    ['{{ chapters/one.crv #absent }}\n', 1, []],
+    ['{{ chapters/one.crv @lines:90-99 }}\n', 1, []],
+    ['{{ chapters/one.crv @bogus:1 }}\n', 1, []],
+    ['{{ chapters/loop.crv }}\n', 1, ['chapters/loop.crv']],
+    ['{{ chapters/one.crv @lines:2-2 }}\n', 0, ['chapters/one.crv']],
+    ['{{ chapters/one.crv }}\n\n{{ chapters/one.crv #absent }}\n', 1, ['chapters/one.crv']],
+  ]
+  for (const [source, unexpanded, files] of cases) {
+    const scene = book(source, children)
+    try {
+      const result = await expand(scene)
+      assert.equal(result.unexpanded, unexpanded, source)
+      assert.deepEqual(result.expandedFiles, files.map((name) => join(scene.root, name)), source)
+      const summary = includeSummary(result)
+      if (unexpanded === 0) assert.equal(summary, null)
+      else assert.match(summary!, /^Carve: 1 include was not expanded\. \S/)
+    } finally {
+      scene.cleanup()
+    }
+  }
+})
+
+test('a long list of include warnings is cut short and counted', () => {
+  const warnings = ['a', 'b', 'c', 'd', 'e', 'e'].map((message) => ({ rule: 'include-section', message }))
+  assert.deepEqual(includeFindings(warnings), ['a', 'b', 'c', '2 more include warnings.'])
+})
+
 test('no refusal produces no summary, so nothing is reported that did not happen', async () => {
   const scene = book('{{ chapters/one.crv }}\n', { 'chapters/one.crv': 'Body.\n' })
   try {
-    assert.equal(refusalSummary(await expand(scene)), null)
+    assert.equal(includeSummary(await expand(scene)), null)
   } finally {
     scene.cleanup()
   }

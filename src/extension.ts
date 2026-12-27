@@ -11,11 +11,11 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
 } from 'vscode-languageclient/node.js'
-import { buildBundle, bundleDirectory, bundleSummary, type IncludeWalk } from './bundle.js'
+import { buildBundle, bundleDirectory, bundleIsIncomplete, bundleSummary, type IncludeWalk } from './bundle.js'
 import {
   expandForRender,
   IncludeCache,
-  refusalSummary,
+  includeSummary,
   utf16Offset,
   watchTargets,
   type Engine,
@@ -555,12 +555,11 @@ async function engineForExpansion(): Promise<Engine> {
  * trust reader, the gate, the resolver - so the containment decision the
  * preview obeys is the one the server is already enforcing for diagnostics and
  * go-to-definition. Two answers to "what may this document read" is one too
- * many.
+ * many. A child that is open in an editor is read from its buffer, saved or not.
  */
 async function includeGateFor(
   context: vscode.ExtensionContext,
   document: vscode.TextDocument,
-  openBuffers = false,
 ): Promise<{ resolver: ServerResolver; includeRoot: string } | undefined> {
   const settings = (await import(
     pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
@@ -574,7 +573,6 @@ async function includeGateFor(
   }) as { includeRoot?: string; resolver?: ServerResolver } | undefined
   if (!options?.includeRoot || !options.resolver) return undefined
   const diskResolver = options.resolver
-  if (!openBuffers) return { resolver: diskResolver, includeRoot: options.includeRoot }
   const openByPath = new Map<string, vscode.TextDocument>()
   for (const candidate of vscode.workspace.textDocuments) {
     if (candidate.uri.scheme !== 'file') continue
@@ -589,7 +587,7 @@ async function includeGateFor(
     const source = open.getText()
     return { ...result, source, bytes: Buffer.byteLength(source), version: `open:${open.version}` }
   }
-  return { resolver, includeRoot: options.includeRoot }
+  return { ...options, resolver, includeRoot: options.includeRoot }
 }
 
 function canonicalPath(target: string): string | undefined {
@@ -610,7 +608,7 @@ async function expandIncludesFor(
   // An unsaved buffer has no folder to resolve a relative target against, so
   // there is nothing to expand rather than something to guess.
   if (document.isUntitled) return undefined
-  const gate = await includeGateFor(context, document, true)
+  const gate = await includeGateFor(context, document)
   if (!gate) return undefined
   try {
     return expandForRender(await engineForExpansion(), {
@@ -707,15 +705,15 @@ function watchIncludeTargets(
 }
 
 /**
- * Say out loud what a one-shot export refused to read.
+ * Say out loud which includes a one-shot export left out.
  *
- * A preview reports refusals as diagnostics, which sit beside the text. An
+ * A preview reports them as diagnostics, which sit beside the text. An
  * export writes a file and walks away, so a swallowed denial reaches whoever
  * the file is sent to - a missing chapter and a chapter that was never included
  * look identical on the page.
  */
-function reportRefusals(expansion: ExpansionResult | undefined): void {
-  const summary = expansion ? refusalSummary(expansion) : null
+function reportIncludes(expansion: ExpansionResult | undefined): void {
+  const summary = expansion ? includeSummary(expansion) : null
   if (summary) void vscode.window.showWarningMessage(summary)
 }
 
@@ -766,7 +764,7 @@ async function renderExportHtml(context: vscode.ExtensionContext, document: vsco
   const name = document.fileName.split(/[\\/]/).pop() ?? 'Carve document'
   const extensions = previewExtensions()
   const expansion = await expandIncludesFor(context, document, extensions)
-  reportRefusals(expansion)
+  reportIncludes(expansion)
   const render = previewRenderOptions()
   render.extensions = extensions
   if (expansion) render.document = expansion.doc
@@ -837,20 +835,11 @@ async function walkIncludes(
   context: vscode.ExtensionContext,
   document: vscode.TextDocument,
 ): Promise<{ walk: IncludeWalk; includeRoot: string } | undefined> {
-  const settings = (await import(
-    pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
-  )) as Record<string, Function>
+  const options = await includeGateFor(context, document)
+  if (!options) return undefined
   const includes = (await import(
     pathToFileURL(serverInternalPath(context, 'includes.js')).href
   )) as Record<string, Function>
-  const sent = includePayload()
-  const options = settings.includeOptionsFor!({
-    uri: document.uri.toString(),
-    settings: settings.readIncludeSettings!(sent),
-    workspaceTrusted: settings.readWorkspaceTrusted!(sent),
-    workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
-  }) as { includeRoot?: string } | undefined
-  if (!options?.includeRoot) return undefined
   return {
     walk: includes.resolveIncludes!(document.getText(), options) as IncludeWalk,
     includeRoot: options.includeRoot,
@@ -880,13 +869,19 @@ async function exportBundle(context: vscode.ExtensionContext): Promise<void> {
     void vscode.window.showWarningMessage('Carve: include resolution is off for this document, so there is nothing to bundle. Trust the workspace, or set carve.includes.enabled.')
     return
   }
-  const documentPath = editor.document.uri.fsPath
+  const openedPath = editor.document.uri.fsPath
+  // The include ids are canonical, so the document's folder has to be as well.
+  const documentPath = join(canonicalPath(dirname(openedPath)) ?? dirname(openedPath), basename(openedPath))
   const bundle = buildBundle({
     documentPath,
     source: editor.document.getText(),
     includeRoot: walked.includeRoot,
     walk: walked.walk,
   })
+  if (!bundle) {
+    void vscode.window.showErrorMessage('Carve: no folder holds both the document and carve.includes.includeRoot, so they cannot be laid out in one bundle. Nothing was written.')
+    return
+  }
   const directory = bundleDirectory(documentPath, (candidate) => existsSync(candidate))
   if (directory === null) {
     void vscode.window.showWarningMessage('Carve: no free name left for a bundle of this document.')
@@ -896,7 +891,8 @@ async function exportBundle(context: vscode.ExtensionContext): Promise<void> {
   for (const file of bundle.files) {
     await vscode.workspace.fs.writeFile(vscode.Uri.joinPath(root, ...file.path.split('/')), new TextEncoder().encode(file.source))
   }
-  const pick = await vscode.window.showInformationMessage(bundleSummary(bundle, basename(directory)), 'Reveal')
+  const show = bundleIsIncomplete(bundle) ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
+  const pick = await show(bundleSummary(bundle, basename(directory)), 'Reveal')
   if (pick === 'Reveal') await vscode.commands.executeCommand('revealFileInOS', root)
 }
 
@@ -917,7 +913,7 @@ async function flattenOpenDocument(
     )
     return undefined
   }
-  const gate = await includeGateFor(context, document, true)
+  const gate = await includeGateFor(context, document)
   if (!gate) {
     void vscode.window.showWarningMessage(
       'Carve: include resolution is off for this document, so there is nothing to flatten. Trust the workspace, or set carve.includes.enabled.',
@@ -952,10 +948,8 @@ async function exportFlattened(context: vscode.ExtensionContext): Promise<void> 
   }
   const target = vscode.Uri.file(destination)
   await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(flattened.text))
-  const pick = await vscode.window.showInformationMessage(
-    flattenSummary(flattened, basename(destination)),
-    'Open File',
-  )
+  const show = includeSummary(flattened.expansion) ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
+  const pick = await show(flattenSummary(flattened, basename(destination)), 'Open File')
   if (pick === 'Open File') {
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(target))
   }
@@ -971,7 +965,8 @@ async function copyFlattened(context: vscode.ExtensionContext): Promise<void> {
   const flattened = await flattenOpenDocument(context, editor.document)
   if (!flattened) return
   await vscode.env.clipboard.writeText(flattened.text)
-  void vscode.window.showInformationMessage(flattenSummary(flattened, 'the clipboard'))
+  const show = includeSummary(flattened.expansion) ? vscode.window.showWarningMessage : vscode.window.showInformationMessage
+  void show(flattenSummary(flattened, 'the clipboard'))
 }
 
 async function exportMarkdown(context: vscode.ExtensionContext): Promise<void> {
@@ -983,7 +978,7 @@ async function exportMarkdown(context: vscode.ExtensionContext): Promise<void> {
   // The Markdown target is the engine's own and enables no extension set, so
   // the expansion parses the same way: with none.
   const expansion = await expandIncludesFor(context, editor.document, { extensions: [], renderers: {} })
-  reportRefusals(expansion)
+  reportIncludes(expansion)
   const markdown = renderMarkdown(editor.document.getText(), expansion?.doc)
   const defaultPath = editor.document.uri.path.replace(/\.crv$/i, '') + '.md'
   const target = await vscode.window.showSaveDialog({

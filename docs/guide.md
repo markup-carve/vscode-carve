@@ -155,10 +155,14 @@ different existing file.
 **Bundling** hands the whole document over as a set of files. **Carve: Export
 Bundle** writes the open document and every file it includes, transitively, into
 `name.bundle` beside it, laid out relative to the containment root so the
-directives still resolve. The files are copied, not merged, which is what makes
-it the right shape for "send it to a colleague who will keep editing it". A
-target that could not be read is named in the result rather than quietly left
-out, and nothing outside the containment root is written into the bundle.
+directives still resolve. When the document itself lies outside that root, the
+layout starts at the nearest folder that holds both. The files are copied, not
+merged, which is what makes it the right shape for "send it to a colleague who
+will keep editing it". An included file that is open with unsaved changes is
+copied as you see it in the editor. A target that could not be read, and an
+include that failed for another reason, such as a section that does not exist,
+is named in the result rather than quietly left out, and no included file from
+outside the containment root is written into the bundle.
 
 The bundle runs the language server's own include walk, through the same gate
 and the same containment root the server enforces, so it cannot reach a file the
@@ -177,7 +181,8 @@ Carve, so formatting is normalized rather than preserved, and the copy can
 render differently when two files define the same footnote, reference or
 abbreviation key. Carve 0.2 scopes those keys per file (C2-N-054, C2-N-055) and
 one flattened file holds one scope; the command still writes the copy and says
-so. Explicit ids are not renamed.
+so. Explicit ids are not renamed. An include that could not be expanded keeps
+its directive in the output, and the result says why.
 
 A child's relative links are NOT rebased when flattening, unlike in the preview:
 `carve flatten` does not rewrite them, and matching the CLI byte for byte is

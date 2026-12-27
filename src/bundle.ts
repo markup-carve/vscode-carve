@@ -15,6 +15,7 @@
  * against the installed language server's own walk in a test.
  */
 import path from 'node:path'
+import { includeFindings } from './include-expansion.js'
 
 /** Names listed before a miss report stops enumerating. */
 export const MISSING_SHOWN = 3
@@ -35,6 +36,7 @@ export interface WalkedDependency {
 export interface IncludeWalk {
   documents: readonly WalkedDocument[]
   dependencies: readonly WalkedDependency[]
+  warnings?: ReadonlyArray<{ rule: string; message: string }>
 }
 
 export interface BundleInput {
@@ -60,6 +62,10 @@ export interface Bundle {
   files: BundleFile[]
   /** Targets the walk could not read; they have no bytes to copy. */
   missing: string[]
+  /** Files the walk read without using any of them, so they are not copied. */
+  unused: string[]
+  /** The engine's messages about includes that failed after their file was read. */
+  findings: string[]
 }
 
 /**
@@ -72,25 +78,47 @@ export interface Bundle {
  */
 export function bundlePath(root: string, target: string): string | null {
   const relative = path.relative(root, target)
-  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return null
+  if (relative === '' || relative.split(path.sep)[0] === '..' || path.isAbsolute(relative)) return null
   return relative.split(path.sep).join('/')
 }
 
-/** The document and every file it reached, ready to be written out. */
-export function buildBundle(input: BundleInput): Bundle {
+/**
+ * The folder a bundle is laid out from: the include root, or its nearest parent
+ * that also holds the document, so the relative directives still resolve. Null
+ * when no folder holds both, as on two Windows drives.
+ */
+export function layoutRoot(includeRoot: string, documentPath: string): string | null {
+  for (let root = includeRoot; ; root = path.dirname(root)) {
+    if (bundlePath(root, documentPath) !== null) return root
+    if (root === path.dirname(root)) return null
+  }
+}
+
+/** The document and every file it reached, ready to be written out; null when no layout holds them all. */
+export function buildBundle(input: BundleInput): Bundle | null {
+  const root = layoutRoot(input.includeRoot, input.documentPath)
+  if (root === null) return null
   const files: BundleFile[] = []
   const seen = new Set<string>()
   const add = (id: string, source: string): void => {
-    const where = bundlePath(input.includeRoot, id)
+    const where = bundlePath(root, id)
     if (where === null || seen.has(where)) return
     seen.add(where)
     files.push({ path: where, source })
   }
   add(input.documentPath, input.source)
-  for (const document of input.walk.documents) add(document.id, document.source)
+  for (const document of input.walk.documents) {
+    if (bundlePath(input.includeRoot, document.id) !== null) add(document.id, document.source)
+  }
+  const unused = input.walk.dependencies
+    .filter((dependency) => dependency.resolved)
+    .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
+    .filter((where) => !seen.has(where))
   return {
     files,
     missing: input.walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
+    unused: [...new Set(unused)],
+    findings: includeFindings(input.walk.warnings ?? []),
   }
 }
 
@@ -125,10 +153,23 @@ function count(n: number, noun: string): string { return `${n} ${noun}${n === 1 
  */
 export function bundleSummary(bundle: Bundle, destination: string): string {
   const parts = [`Bundled ${count(bundle.files.length, 'file')} into ${destination}.`, 'Directives are kept, so the bundle is still a set of documents.']
-  if (bundle.missing.length > 0) {
-    const shown = bundle.missing.slice(0, MISSING_SHOWN).join(', ')
-    const rest = bundle.missing.length - MISSING_SHOWN
-    parts.push(`${count(bundle.missing.length, 'include')} could not be read and ${bundle.missing.length === 1 ? 'is' : 'are'} not in it: ${shown}${rest > 0 ? `, and ${rest} more` : ''}.`)
+  const { missing, unused, findings } = bundle
+  if (missing.length > 0) {
+    parts.push(`${count(missing.length, 'include')} could not be read and ${missing.length === 1 ? 'is' : 'are'} not in it: ${listed(missing)}.`)
   }
+  if (unused.length > 0) {
+    parts.push(`${count(unused.length, 'file')} ${unused.length === 1 ? 'was read but adds nothing to the document and is' : 'were read but add nothing to the document and are'} not in it: ${listed(unused)}.`)
+  }
+  parts.push(...findings)
   return parts.join(' ')
+}
+
+/** Whether something the document asked for is not in the bundle. */
+export function bundleIsIncomplete(bundle: Bundle): boolean {
+  return bundle.missing.length + bundle.unused.length + bundle.findings.length > 0
+}
+
+function listed(names: readonly string[]): string {
+  const rest = names.length - MISSING_SHOWN
+  return `${names.slice(0, MISSING_SHOWN).join(', ')}${rest > 0 ? `, and ${rest} more` : ''}`
 }
