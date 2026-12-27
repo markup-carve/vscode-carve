@@ -27,11 +27,10 @@ export interface LspTextEdit {
 // A marker followed by a space or the end of the line, so `-a` and `1.5` stay
 // text. `+` is the continuation marker, not a bullet.
 const LIST_ITEM = new RegExp(String.raw`^[ \t]*(?:>[ \t]*)*${MARKER}(?: |$)`)
-const THEMATIC_BREAK = /^[ \t]*(?:>[ \t]*)*([-*_])(?:[ \t]*\1){2,}[ \t]*$/
 
 /** Whether a line starts a list item (bare marker or marker with content). */
 export function isListItemLine(line: string): boolean {
-  return LIST_ITEM.test(line) && !THEMATIC_BREAK.test(line)
+  return LIST_ITEM.test(line)
 }
 
 /**

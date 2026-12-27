@@ -1,4 +1,4 @@
-import { parse, stringOffsetOfByte } from '@markup-carve/carve'
+import { parse } from '@markup-carve/carve'
 
 export interface CarveColor {
   start: number
@@ -38,16 +38,30 @@ function inlineExtensions(node: TreeNode, found: TreeNode[]): void {
   }
 }
 
+/** Tree offsets are UTF-8 bytes, the picker works in UTF-16 code units: maps `bytes` in one pass over the source. */
+function stringOffsets(source: string, bytes: ReadonlySet<number>): Map<number, number> {
+  const offsets = new Map<number, number>([[0, 0]])
+  let byte = 0
+  let offset = 0
+  for (const character of source) {
+    byte += Buffer.byteLength(character)
+    offset += character.length
+    if (bytes.has(byte)) offsets.set(byte, offset)
+  }
+  return offsets
+}
+
 export function carveColors(source: string): CarveColor[] {
   if (!source.includes(':color[')) return []
   const colors: CarveColor[] = []
   const nodes: TreeNode[] = []
   inlineExtensions(parse(source) as unknown as TreeNode, nodes)
-  for (const node of nodes) {
-    if (node.name !== 'color' || !node.pos) continue
-    // Tree offsets are UTF-8 bytes; the picker works in UTF-16 code units.
-    const start = stringOffsetOfByte(source, node.pos.startOffset)
-    const raw = source.slice(start, stringOffsetOfByte(source, node.pos.endOffset))
+  const positions = nodes.flatMap((node) => (node.name === 'color' && node.pos ? [node.pos] : []))
+  const offsets = stringOffsets(source, new Set(positions.flatMap((pos) => [pos.startOffset, pos.endOffset])))
+  for (const pos of positions) {
+    const start = offsets.get(pos.startOffset)
+    if (start === undefined) continue
+    const raw = source.slice(start, offsets.get(pos.endOffset))
     if (!raw.startsWith(':color[')) continue
     const close = raw.indexOf(']', 7)
     if (close < 0) continue
