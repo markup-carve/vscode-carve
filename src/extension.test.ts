@@ -19,6 +19,7 @@ import {
   TIER1_CLAIMING_EXTENSIONS,
   TIER1_DECORATING_EXTENSIONS,
   previewDocument,
+  previewExtensions,
   renderConformanceBody,
   renderPreviewBody,
   markdownExportSummary,
@@ -981,4 +982,13 @@ test('a line stamp written in the text stays as written, with and without includ
   for (const html of [renderPreviewBody(code, { sourceLine: true }), withInclude]) assert.match(html, /data-source-line="123456789012345"/)
   assert.match(withInclude, /<p data-source-line="1" data-parent-line="5">One/)
   assert.equal(renderPreviewBody('', { sourceLine: true, document: expanded }), withInclude, 'a second render of the same document')
+
+  const tabs = parseWithDiagnostics('{{ one.crv }}\n', {
+    positions: true,
+    extensions: previewExtensions().extensions,
+    includes: { file: 'a.crv', resolver: () => ({ text: ':::: tabs\n::: tab "One"\nA.\n:::\n::::\n', id: 'one.crv' }) },
+  }).tree
+  renderPreviewBody('', { sourceLine: true, document: tabs })
+  assert.match(JSON.stringify(tabs), /"startLine":/)
+  assert.doesNotMatch(JSON.stringify(tabs), /"startLine":\d{13,}/, 'positions shared by two nodes are restored too')
 })

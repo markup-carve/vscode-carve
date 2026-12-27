@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { previewDocument } from '../dist/preview.js'
+import { previewDocument, previewExtensions } from '../dist/preview.js'
 
 const onPath = (process.env.PATH ?? '').split(delimiter).flatMap((dir) =>
   ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'].map((name) => join(dir, name)))
@@ -102,9 +102,10 @@ test('scroll sync places included blocks at their directive', async (t) => {
     'one.crv': '# One\n\nChild two.\n\n[^n]: Note.\n\n- a[^n]\n- b\n\n{{ deep.crv }}\n',
     'deep.crv': 'Deep one.\n\nDeep two.\n',
   }
-  const parent = 'Parent one.\n\n{{ one.crv }}\n\nParent five.\n\n> {{ deep.crv }}\n\nParent nine.\n'
+  const parent = 'Parent one.\n\n{{ one.crv }}\n\nParent five.\n\n> {{ deep.crv }}\n\nParent nine.\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\nHidden.\n:::\n::::\n'
   const { tree } = parseWithDiagnostics(parent, {
     positions: true,
+    extensions: previewExtensions().extensions,
     includes: { file: 'book.crv', resolver: ({ path }) => ({ text: files[path], id: path }) },
   })
   const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
@@ -113,7 +114,7 @@ test('scroll sync places included blocks at their directive', async (t) => {
     await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
     await page.goto('about:blank')
     await page.setContent(previewDocument(parent, { nonce: 'n', cspSource: 'data:', assets, render: { document: tree } }))
-    await page.addStyleTag({ content: 'main > *, section > * { min-height: 150px } main { padding-bottom: 600px }' })
+    await page.addStyleTag({ content: 'main > *, section > * { min-height: 150px } main { padding-bottom: 600px } .tab-panel + .tab-panel { display: none }' })
     const send = (type, line) => page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type, line })
     const active = async (line) => {
       await send('highlightLine', line)
@@ -139,9 +140,10 @@ test('scroll sync places included blocks at their directive', async (t) => {
 
     // The other direction: a view anywhere inside the included text reports its directive.
     await page.waitForTimeout(200)
-    for (const [text, line] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5]]) {
+    // Before the footnote of the include, which stands last, the line does not run back to the directive.
+    for (const [text, line, into = 1] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5], ['Shown.', 13, 60]]) {
       await page.evaluate(() => { window.sent = [] })
-      await page.getByText(text, { exact: true }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 1))
+      await page.getByText(text, { exact: true }).first().evaluate((el, by) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + by), into)
       await page.waitForFunction(() => window.sent.length > 0)
       assert.equal((await page.evaluate(() => window.sent.at(-1))).line, line, text)
     }

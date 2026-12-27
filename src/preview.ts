@@ -324,6 +324,8 @@ interface IncludedLine {
  */
 function markIncludedLines(tree: unknown): Map<number, IncludedLine> {
   const included = new Map<number, IncludedLine>()
+  // Several nodes can share one position.
+  const marked = new Set<unknown>()
   const first = randomInt(1e12, 1e14)
   const walk = (value: unknown, directive: number | undefined): void => {
     if (Array.isArray(value)) {
@@ -333,7 +335,8 @@ function markIncludedLines(tree: unknown): Map<number, IncludedLine> {
     if (!value || typeof value !== 'object') return
     const node = value as { type?: string; pos?: { startLine: number } }
     const inside = directive ?? (node.type === 'include' ? node.pos?.startLine : undefined)
-    if (directive !== undefined && node.pos) {
+    if (directive !== undefined && node.pos && !marked.has(node.pos)) {
+      marked.add(node.pos)
       const mark = first + included.size
       included.set(mark, { pos: node.pos, line: node.pos.startLine, directive })
       node.pos.startLine = mark
@@ -1205,7 +1208,9 @@ export function previewDocument(source: string, options: PreviewOptions): string
         return [...document.querySelectorAll('[data-source-line]')]
           .filter((el) => {
             const directive = el.getAttribute('data-parent-line')
-            if (directive === null || everyBlock) return true
+            // A block in a closed tab has no box, so it is nowhere on the page.
+            if (everyBlock) return el.getClientRects().length > 0
+            if (directive === null) return true
             return !directives.has(directive) && directives.add(directive)
           })
           .map((el) => ({
@@ -1271,7 +1276,7 @@ export function previewDocument(source: string, options: PreviewOptions): string
         const i = segmentFor(a, (next) => next.top <= y)
         let line = a[i].line
         const next = a[i + 1]
-        if (!a[i].included && next && next.top > a[i].top) {
+        if (!a[i].included && next && next.top > a[i].top && next.line > a[i].line) {
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
           line = Math.round(a[i].line + (next.line - a[i].line) * frac)
         }
