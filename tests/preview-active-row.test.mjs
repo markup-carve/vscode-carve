@@ -99,7 +99,7 @@ test('scroll sync places included blocks at their directive', async (t) => {
   if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
   const { parseWithDiagnostics } = await import('@markup-carve/carve')
   const files = {
-    'one.crv': '# One\n\nChild two.\n\n- a\n- b\n\n{{ deep.crv }}\n',
+    'one.crv': '# One\n\nChild two.\n\n[^n]: Note.\n\n- a[^n]\n- b\n\n{{ deep.crv }}\n',
     'deep.crv': 'Deep one.\n\nDeep two.\n',
   }
   const parent = 'Parent one.\n\n{{ one.crv }}\n\nParent five.\n\n> {{ deep.crv }}\n\nParent nine.\n'

@@ -305,7 +305,14 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
   }
   const included = rest.sourceLine ? markIncludedLines(tree) : undefined
   const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
-  return included?.size ? stampIncludedLines(html, included) : html
+  return included ? stampIncludedLines(html, included) : html
+}
+
+/** The start line of an included node, which `pos` lends to a mark while the page is rendered. */
+interface IncludedLine {
+  pos: { startLine: number }
+  line: number
+  directive: number
 }
 
 /**
@@ -315,8 +322,8 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
  * number that stands for both, and `stampIncludedLines` puts them back. The
  * numbers start at a random one, so no number in the text can be taken for one.
  */
-function markIncludedLines(tree: unknown): Map<string, string> {
-  const included = new Map<string, string>()
+function markIncludedLines(tree: unknown): Map<number, IncludedLine> {
+  const included = new Map<number, IncludedLine>()
   const first = randomInt(1e12, 1e14)
   const walk = (value: unknown, directive: number | undefined): void => {
     if (Array.isArray(value)) {
@@ -328,7 +335,7 @@ function markIncludedLines(tree: unknown): Map<string, string> {
     const inside = directive ?? (node.type === 'include' ? node.pos?.startLine : undefined)
     if (directive !== undefined && node.pos) {
       const mark = first + included.size
-      included.set(String(mark), ` data-source-line="${node.pos.startLine}" data-parent-line="${directive}"`)
+      included.set(mark, { pos: node.pos, line: node.pos.startLine, directive })
       node.pos.startLine = mark
     }
     for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child, inside)
@@ -337,8 +344,12 @@ function markIncludedLines(tree: unknown): Map<string, string> {
   return included
 }
 
-function stampIncludedLines(html: string, included: ReadonlyMap<string, string>): string {
-  return html.replace(/ data-source-line="(\d{13,})"/g, (stamp, mark: string) => included.get(mark) ?? stamp)
+function stampIncludedLines(html: string, included: ReadonlyMap<number, IncludedLine>): string {
+  for (const { pos, line } of included.values()) pos.startLine = line
+  return html.replace(/ data-source-line="(\d{13,})"/g, (stamp, mark: string) => {
+    const at = included.get(Number(mark))
+    return at ? ` data-source-line="${at.line}" data-parent-line="${at.directive}"` : stamp
+  })
 }
 
 /** The wiki renderer makes its destination from the page name, so there is none in the tree to rebase. */
@@ -1204,7 +1215,8 @@ export function previewDocument(source: string, options: PreviewOptions): string
             top: el.getBoundingClientRect().top + window.scrollY,
           }))
           .filter((a) => Number.isFinite(a.line))
-          .sort((a, b) => a.line - b.line)
+          // Going from an offset to a line, the order on the page counts: footnotes stand at its end.
+          .sort((a, b) => (everyBlock ? a.top - b.top : a.line - b.line))
       }
 
       function segmentFor(list, predicate) {

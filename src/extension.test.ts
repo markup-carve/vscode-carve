@@ -980,4 +980,5 @@ test('a line stamp written in the text stays as written, with and without includ
   const withInclude = renderPreviewBody('', { sourceLine: true, document: expanded })
   for (const html of [renderPreviewBody(code, { sourceLine: true }), withInclude]) assert.match(html, /data-source-line="123456789012345"/)
   assert.match(withInclude, /<p data-source-line="1" data-parent-line="5">One/)
+  assert.equal(renderPreviewBody('', { sourceLine: true, document: expanded }), withInclude, 'a second render of the same document')
 })
