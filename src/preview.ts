@@ -16,7 +16,6 @@ import {
   withExtensions,
 } from '@markup-carve/carve/extensions'
 import { toMarkdown } from '@markup-carve/carve/export'
-import { withoutUnexpandedIncludes } from './include-expansion.js'
 import { rebaseDestination, rebaseExportDestinations } from './include-rebase.js'
 
 type RenderOptions = NonNullable<Parameters<typeof render>[1]>
@@ -318,17 +317,14 @@ function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): Preview
 export function renderMarkdown(source: string, document?: unknown, move?: ExportMove): MarkdownExport {
   const tree = document ?? parse(source)
   if (move) rebaseExportDestinations(tree, move.from, move.to)
-  const result = toMarkdown(tree as Parameters<typeof toMarkdown>[0])
-  // With includes expanded, the caller already reports the ones that failed. They
-  // also use up the engine's limit, so the losses come from a copy without them.
-  const reported = document === undefined || !result.diagnostics.some((entry) => entry.code === 'include-unresolved')
-    ? result
-    : toMarkdown(withoutUnexpandedIncludes(tree) as Parameters<typeof toMarkdown>[0])
-  const losses = reported.diagnostics.filter((entry) => entry.channel === 'render-loss')
+  // With includes expanded, the caller already reports the ones that failed, so
+  // they are taken out here and must not use up the engine's limit.
+  const result = toMarkdown(tree as Parameters<typeof toMarkdown>[0], { maxLosses: Number.MAX_SAFE_INTEGER })
+  const losses = result.diagnostics.filter((entry) =>
+    entry.channel === 'render-loss' && (document === undefined || entry.code !== 'include-unresolved'))
   return {
     output: result.output,
     losses: losses.map((entry) => entry.message),
-    suppressedLosses: reported.suppressedDiagnostics,
   }
 }
 
@@ -336,8 +332,6 @@ export interface MarkdownExport {
   output: string
   /** What Markdown could not hold, one engine message per place. */
   losses: string[]
-  /** Losses past the engine's limit, counted only. */
-  suppressedLosses: number
 }
 
 /** Kinds of loss named before the export message stops enumerating. */
@@ -345,10 +339,10 @@ export const LOSSES_SHOWN = 3
 
 /** The message of a finished Markdown export, with what the file lost. */
 export function markdownExportSummary(name: string, result: MarkdownExport): string {
-  const total = result.losses.length + result.suppressedLosses
+  const total = result.losses.length
   if (total === 0) return `Exported ${name}`
   const kinds = [...new Set(result.losses.map((message) => message.replace(/\.$/, '')))]
-  const more = kinds.length > LOSSES_SHOWN || result.suppressedLosses > 0 ? '; and more' : ''
+  const more = kinds.length > LOSSES_SHOWN ? '; and more' : ''
   return `Exported ${name}; ${total} part(s) of the document were dropped or simplified: ${kinds.slice(0, LOSSES_SHOWN).join('; ')}${more}.`
 }
 

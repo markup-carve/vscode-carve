@@ -854,14 +854,16 @@ test('the Markdown export says what Markdown could not hold', () => {
   const merged = renderMarkdown('|= a |= b |\n| c | < |\n')
   assert.match(markdownExportSummary('book.md', merged), /1 part\(s\).*Flattened a spanned table cell/)
   assert.equal(markdownExportSummary('book.md', renderMarkdown('Plain.\n')), 'Exported book.md')
-  const many = { output: '', losses: ['a.', 'a.', 'b', 'c', 'd'], suppressedLosses: 7 }
-  assert.equal(markdownExportSummary('x.md', many), 'Exported x.md; 12 part(s) of the document were dropped or simplified: a; b; c; and more.')
+  const many = { output: '', losses: ['a.', 'a.', 'b', 'c', 'd'] }
+  assert.equal(markdownExportSummary('x.md', many), 'Exported x.md; 5 part(s) of the document were dropped or simplified: a; b; c; and more.')
 })
 
-test('includes the caller reports are not counted as Markdown losses, past the engine limit either', () => {
+test('includes the caller reports are not counted as Markdown losses, in any number and order', () => {
   const failed = '{{ gone.crv }}\n\n'.repeat(130)
   const expanded = (source: string) => renderMarkdown(source, parse(source))
   assert.equal(markdownExportSummary('x.md', expanded(failed)), 'Exported x.md')
+  assert.match(markdownExportSummary('x.md', expanded('```=latex\nx\n```\n\n'.repeat(130) + failed)), /; 130 part/)
+  assert.match(markdownExportSummary('x.md', expanded('{{ gone.txt @code }}\n^ Example\n')), /; 1 part/)
   assert.equal(
     markdownExportSummary('x.md', expanded(failed + '```=latex\nx\n```\n')),
     'Exported x.md; 1 part(s) of the document were dropped or simplified: Dropped block raw format "latex" while rendering markdown.',

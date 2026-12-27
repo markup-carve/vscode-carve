@@ -275,15 +275,6 @@ function expansionOutcome(tree: unknown): { expandedFiles: string[]; unexpanded:
   return { expandedFiles: [...files], unexpanded }
 }
 
-/** A copy of `tree` in which every include that was not expanded is one that selected nothing. */
-export function withoutUnexpandedIncludes(tree: unknown): unknown {
-  if (Array.isArray(tree)) return tree.map(withoutUnexpandedIncludes)
-  if (!tree || typeof tree !== 'object') return tree
-  const node = tree as { type?: string; path?: string; children?: unknown }
-  if (node.type === 'include' && node.children === undefined) return { ...node, file: node.path, children: [] }
-  return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, withoutUnexpandedIncludes(value)]))
-}
-
 /** Byte offset to codepoint offset, and the 1-based line and column there. */
 function locate(source: string, byte: number): { offset: number; line: number; column: number } {
   let bytes = 0
