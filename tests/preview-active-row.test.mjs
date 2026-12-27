@@ -94,3 +94,56 @@ test('active table markers leave every cell in its original column', async (t) =
     await browser.close()
   }
 })
+
+test('scroll sync places included blocks at their directive', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const { parseWithDiagnostics } = await import('@markup-carve/carve')
+  const files = {
+    'one.crv': '# One\n\nChild two.\n\n- a\n- b\n\n{{ deep.crv }}\n',
+    'deep.crv': 'Deep one.\n\nDeep two.\n',
+  }
+  const parent = 'Parent one.\n\n{{ one.crv }}\n\nParent five.\n\n> {{ deep.crv }}\n\nParent nine.\n'
+  const { tree } = parseWithDiagnostics(parent, {
+    positions: true,
+    includes: { file: 'book.crv', resolver: ({ path }) => ({ text: files[path], id: path }) },
+  })
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    const page = await browser.newPage({ viewport: { width: 900, height: 200 } })
+    await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
+    await page.goto('about:blank')
+    await page.setContent(previewDocument(parent, { nonce: 'n', cspSource: 'data:', assets, render: { document: tree } }))
+    await page.addStyleTag({ content: 'main > *, section > * { min-height: 150px } main { padding-bottom: 600px }' })
+    const send = (type, line) => page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type, line })
+    const active = async (line) => {
+      await send('highlightLine', line)
+      return page.locator('.carve-active').innerText()
+    }
+    assert.equal(await active(1), 'Parent one.')
+    assert.equal(await active(2), 'Parent one.')
+    assert.equal(await active(3), 'One')
+    assert.equal(await active(4), 'One')
+    assert.equal(await active(5), 'Parent five.')
+    assert.equal(await active(7), 'Deep one.')
+    assert.equal(await active(9), 'Parent nine.')
+    const child = page.getByText('Child two.')
+    assert.equal(await child.getAttribute('data-source-line'), '3', 'the child keeps its own line')
+    assert.equal(await child.getAttribute('data-parent-line'), '3')
+    assert.equal(await page.getByText('Deep two.').first().getAttribute('data-parent-line'), '3', 'a nested include belongs to the outer directive')
+
+    const top = (text) => page.getByText(text, { exact: true }).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
+    await send('scrollToLine', 5)
+    assert.equal(await top('Parent five.'), 0)
+    await send('scrollToLine', 3)
+    assert.equal(await top('One'), 0)
+
+    // The other direction: a view inside the included text reports a line of the parent around its directive.
+    await page.waitForTimeout(200)
+    await page.getByText('Child two.').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY))
+    await page.waitForFunction(() => window.sent.length > 0)
+    const { line } = await page.evaluate(() => window.sent.at(-1))
+    assert.ok(line >= 3 && line <= 5, `reported line ${line}`)
+  } finally {
+    await browser.close()
+  }
+})

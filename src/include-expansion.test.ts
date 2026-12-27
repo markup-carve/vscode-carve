@@ -10,7 +10,7 @@
  * actually ships.
  */
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, utimesSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve as resolvePath, sep } from 'node:path'
 import { createRequire } from 'node:module'
@@ -18,7 +18,6 @@ import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import {
   expandForRender,
-  IncludeCache,
   includeFindings,
   includeSummary,
   watchTargets,
@@ -57,13 +56,12 @@ function book(parent: string, children: Record<string, string> = {}): { root: st
   return { root, path: join(root, 'book.crv'), cleanup: () => rmSync(dir, { recursive: true, force: true }) }
 }
 
-async function expand(scene: { root: string; path: string }, extra?: { cache?: IncludeCache }) {
+async function expand(scene: { root: string; path: string }) {
   const make = await serverResolverFactory()
   return expandForRender(await engine(), {
     source: readFileSync(scene.path, 'utf8'),
     sourcePath: scene.path,
     resolve: make(scene.root),
-    ...(extra?.cache ? { cache: extra.cache } : {}),
   })
 }
 
@@ -161,29 +159,6 @@ test('every target the render touched is watchable, refused ones included', asyn
     const targets = watchTargets(await expand(scene))
     assert.ok(targets.includes(join(scene.root, 'chapters/one.crv')), targets.join(', '))
     assert.ok(targets.some((t) => t.endsWith('missing.crv')), targets.join(', '))
-  } finally {
-    scene.cleanup()
-  }
-})
-
-test('an open child bypasses a cached disk version', async () => {
-  const scene = book('{{ chapters/one.crv }}\n', { 'chapters/one.crv': 'Disk body.\n' })
-  try {
-    const make = await serverResolverFactory()
-    const disk = make(scene.root)
-    const cache = new IncludeCache()
-    const input = { source: readFileSync(scene.path, 'utf8'), sourcePath: scene.path, cache }
-    const first = expandForRender(await engine(), { ...input, resolve: disk })
-    assert.match(await html(first.doc), /Disk body/)
-    const open: ServerResolver = (includePath, context) => {
-      const result = disk(includePath, context)
-      return result.ok
-        ? { ...result, source: 'Unsaved body.\n', bytes: 14, version: 'open:2' }
-        : result
-    }
-    const second = expandForRender(await engine(), { ...input, resolve: open })
-    assert.match(await html(second.doc), /Unsaved body/)
-    assert.doesNotMatch(await html(second.doc), /Disk body/)
   } finally {
     scene.cleanup()
   }
@@ -330,27 +305,4 @@ test('a node inherits its ancestor file, so a nested destination still moves', (
   }
   assert.equal(rebaseChildDestinations(doc, '/r/book.crv'), 1)
   assert.equal(link.href, 'chapters/figures/one.png')
-})
-
-test('the cache serves a child again and drops it when the file changes', async () => {
-  const scene = book('{{ chapters/one.crv }}\n', { 'chapters/one.crv': 'First.\n' })
-  try {
-    const cache = new IncludeCache()
-    await expand(scene, { cache })
-    assert.equal(cache.size, 1)
-    const child = join(scene.root, 'chapters/one.crv')
-    assert.equal(cache.get(child), 'First.\n')
-    // Keyed on mtime, so an edit made outside the editor cannot be served stale.
-    const later = new Date(Date.now() + 5000)
-    utimesSync(child, later, later)
-    assert.equal(cache.get(child), undefined)
-  } finally {
-    scene.cleanup()
-  }
-})
-
-test('a cache entry for a file that cannot be stat-ed is not kept', () => {
-  const cache = new IncludeCache()
-  cache.set(join(tmpdir(), 'carve-includes-nonexistent-file.crv'), 'x')
-  assert.equal(cache.size, 0)
 })

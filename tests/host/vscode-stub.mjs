@@ -178,6 +178,7 @@ export const languages = {
   createDiagnosticCollection: () => ({
     set: (uri, list) => host.diagnostics.set(uri.toString(), list),
     delete: (uri) => host.diagnostics.delete(uri.toString()),
+    clear: () => host.diagnostics.clear(),
     dispose() {},
   }),
 }

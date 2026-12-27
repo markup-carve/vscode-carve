@@ -924,6 +924,14 @@ test('a headingShift setting the engine would refuse renders unshifted', () => {
   assert.equal(headingShiftFromSetting(5), 5)
 })
 
+test('a bare URL keeps a closing parenthesis that belongs to it', () => {
+  const linked = (source: string): string | undefined => /href="([^"]*)"/.exec(renderPreviewBody(source))?.[1]
+  assert.equal(linked('See https://example.org/doc_(v2).\n'), 'https://example.org/doc_(v2)')
+  assert.equal(linked('(see https://example.org/doc_(v2))\n'), 'https://example.org/doc_(v2)')
+  assert.equal(linked('(see https://example.org/doc)!\n'), 'https://example.org/doc')
+  assert.equal(linked('See https://example.org/a_(b)_(c)?!\n'), 'https://example.org/a_(b)_(c)')
+})
+
 test('an emoji glyph from settings is text, not markup', () => {
   // The engine writes symbol values raw; the setting promises glyphs, and a
   // workspace settings file should not be able to put elements in the preview.

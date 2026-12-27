@@ -119,17 +119,18 @@ see them; that severity applies to both.
 
 ### Includes
 
-A `{{ chapters/intro.crv }}` directive is resolved against the workspace folder
-the document belongs to, falling back to the document's own folder - never the
-process working directory, so a document here and the same document rendered by
-the `carve` CLI agree on what is reachable. With the gate open you get
+The path in a `{{ chapters/intro.crv }}` directive starts at the folder of the
+file that holds the directive, also inside an included file (Carve 0.2,
+C2-N-010). What it may reach is limited to the containment root: the workspace
+folder the document belongs to, or the document's own folder when it belongs to
+none, unless `carve.includes.includeRoot` names another. With the gate open you get
 go-to-definition and path completion on the target, headings from an included
 file in the document's symbol list, and a diagnostic where a directive would
 otherwise sit in the page looking like ordinary prose. A target that does not
 exist yet is watched too, so creating it refreshes the document that wanted it.
 
 The include settings are read when the language server starts, so changing one
-restarts it. The same gate governs the **preview** and the HTML and Markdown
+restarts it and renders an open preview again. The same gate governs the **preview** and the HTML and Markdown
 exports, so one setting answers "may this document read that file" everywhere.
 
 **The preview expands includes.** The children are merged through the engine's
@@ -139,8 +140,10 @@ along, each invisible when it is missing: the preview re-renders when an
 it refreshes the page; every refusal the spec names - an unresolved target, a
 cycle, a containment denial, a depth or a size refusal - is published as a
 diagnostic rather than left looking like ordinary prose; and child sources are
-cached on identity plus modification time, so a keystroke does not re-read every
-chapter.
+cached while the preview is open and dropped when a file changes, so a keystroke
+does not re-read every chapter. Closing the preview or switching it to another
+document clears those diagnostics. In scroll sync, the content of an included
+file belongs to the line of its directive.
 
 One extension set does the parse and the render, so turning includes on cannot
 change how the document's own text is read. Each included file is parsed with
