@@ -840,8 +840,15 @@ async function walkIncludes(
   const includes = (await import(
     pathToFileURL(serverInternalPath(context, 'includes.js')).href
   )) as Record<string, Function>
+  const sources = new Map<string, string>()
+  const resolver: ServerResolver = (path, request) => {
+    const result = options.resolver(path, request)
+    if (result.ok) sources.set(result.id, result.source)
+    return result
+  }
+  const walk = includes.resolveIncludes!(document.getText(), { ...options, resolver }) as Omit<IncludeWalk, 'sources'>
   return {
-    walk: includes.resolveIncludes!(document.getText(), options) as IncludeWalk,
+    walk: { ...walk, sources },
     includeRoot: options.includeRoot,
   }
 }
@@ -869,11 +876,10 @@ async function exportBundle(context: vscode.ExtensionContext): Promise<void> {
     void vscode.window.showWarningMessage('Carve: include resolution is off for this document, so there is nothing to bundle. Trust the workspace, or set carve.includes.enabled.')
     return
   }
-  const openedPath = editor.document.uri.fsPath
-  // The include ids are canonical, so the document's folder has to be as well.
-  const documentPath = join(canonicalPath(dirname(openedPath)) ?? dirname(openedPath), basename(openedPath))
+  const documentPath = editor.document.uri.fsPath
   const bundle = buildBundle({
     documentPath,
+    documentId: join(canonicalPath(dirname(documentPath)) ?? dirname(documentPath), basename(documentPath)),
     source: editor.document.getText(),
     includeRoot: walked.includeRoot,
     walk: walked.walk,

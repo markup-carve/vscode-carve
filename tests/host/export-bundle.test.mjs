@@ -1,12 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, symlinkSync } from 'node:fs'
-import { join } from 'node:path'
-import { commands, host, openDocument, openWorkspace, showDocument } from './extension-host.mjs'
+import { join, relative, sep } from 'node:path'
+import { commands, host, openDocument, openWorkspace, showDocument, workspace } from './extension-host.mjs'
+import { Uri } from './vscode-stub.mjs'
 
 const filesIn = (folder) => readdirSync(folder, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
-  .map((entry) => join(entry.parentPath, entry.name).slice(folder.length + 1))
+  .map((entry) => relative(folder, join(entry.parentPath, entry.name)).split(sep).join('/'))
   .sort()
 
 test('a document outside a narrower include root is in the bundle', async (t) => {
@@ -19,12 +20,30 @@ test('a document outside a narrower include root is in the bundle', async (t) =>
   assert.deepEqual(filesIn(join(root, 'book.bundle')), ['book.crv', 'examples/demo.crv'])
 })
 
-test('a document opened through a symlinked folder is in the bundle', async (t) => {
-  const { root } = await openWorkspace(t, { 'real/book.crv': '{{ one.crv }}\n', 'real/one.crv': 'One.\n' }, 'real/book.crv')
-  symlinkSync(join(root, 'real'), join(root, 'link'))
-  await showDocument(openDocument(join(root, 'link', 'book.crv'), '{{ one.crv }}\n'))
+test('a document opened through a symlinked folder keeps directives that point inside and above it', async (t) => {
+  const source = '{{ one.crv }}\n\n{{ ../two.crv }}\n'
+  const { root } = await openWorkspace(t, { 'tree/real/book.crv': source, 'tree/real/one.crv': 'One.\n', 'two.crv': 'Two.\n' }, 'tree/real/book.crv')
+  symlinkSync(join(root, 'tree', 'real'), join(root, 'link'))
+  await showDocument(openDocument(join(root, 'link', 'book.crv'), source))
   await commands.executeCommand('carve.exportBundle')
-  assert.deepEqual(filesIn(join(root, 'real', 'book.bundle')), ['real/book.crv', 'real/one.crv'])
+  assert.deepEqual(filesIn(join(root, 'link', 'book.bundle')), ['link/book.crv', 'link/one.crv', 'two.crv'])
+})
+
+test('a workspace opened through a symlink keeps its layout', async (t) => {
+  const { root } = await openWorkspace(t, { 'real/ch/book.crv': '{{ ../one.crv }}\n', 'real/one.crv': 'One.\n' }, 'real/ch/book.crv')
+  symlinkSync(join(root, 'real'), join(root, 'link'))
+  workspace.workspaceFolders = [{ uri: Uri.file(join(root, 'link')) }]
+  await showDocument(openDocument(join(root, 'link', 'ch', 'book.crv'), '{{ ../one.crv }}\n'))
+  await commands.executeCommand('carve.exportBundle')
+  assert.deepEqual(filesIn(join(root, 'link', 'ch', 'book.bundle')), ['ch/book.crv', 'one.crv'])
+})
+
+test('an included file whose selection is empty is in the bundle, with its edits', async (t) => {
+  const { root } = await openWorkspace(t, { 'book.crv': '{{ one.crv @lines:2-2 }}\n', 'one.crv': 'One.\nTwo.\n' }, 'book.crv')
+  openDocument(join(root, 'one.crv'), 'Edited.\n\n')
+  await commands.executeCommand('carve.exportBundle')
+  assert.equal(readFileSync(join(root, 'book.bundle', 'one.crv'), 'utf8'), 'Edited.\n\n')
+  assert.deepEqual(host.messages.map((message) => message.severity), ['info'])
 })
 
 test('the bundle holds the edited text of open children, nested ones included', async (t) => {

@@ -20,13 +20,6 @@ import { includeFindings } from './include-expansion.js'
 /** Names listed before a miss report stops enumerating. */
 export const MISSING_SHOWN = 3
 
-/** A child the walk read, as `resolveIncludes` reports it. */
-export interface WalkedDocument {
-  /** Canonical absolute path the resolver returned. */
-  id: string
-  source: string
-}
-
 /** A target the walk touched, resolved or not. */
 export interface WalkedDependency {
   id: string
@@ -34,14 +27,19 @@ export interface WalkedDependency {
 }
 
 export interface IncludeWalk {
-  documents: readonly WalkedDocument[]
+  /** The expanded document. Each include node that was expanded has the `file` it read and `children`. */
+  expanded?: unknown
+  /** The text of every file the walk read, by canonical path. */
+  sources: ReadonlyMap<string, string>
   dependencies: readonly WalkedDependency[]
   warnings?: ReadonlyArray<{ rule: string; message: string }>
 }
 
 export interface BundleInput {
-  /** Absolute path of the document being bundled. */
+  /** Absolute path of the document being bundled, as it was opened. */
   documentPath: string
+  /** Its canonical path, which is how the walk names it; the opened path when they are the same. */
+  documentId?: string
   source: string
   /**
    * Containment root the walk ran under, as the SERVER'S gate decided it - not
@@ -84,41 +82,67 @@ export function bundlePath(root: string, target: string): string | null {
 
 /**
  * The folder a bundle is laid out from: the include root, or its nearest parent
- * that also holds the document, so the relative directives still resolve. Null
- * when no folder holds both, as on two Windows drives.
+ * that also holds every one of `places`. Null when no folder holds them all, as
+ * on two Windows drives.
  */
-export function layoutRoot(includeRoot: string, documentPath: string): string | null {
+export function layoutRoot(includeRoot: string, places: readonly string[]): string | null {
   for (let root = includeRoot; ; root = path.dirname(root)) {
-    if (bundlePath(root, documentPath) !== null) return root
+    if (places.every((place) => bundlePath(root, place) !== null)) return root
     if (root === path.dirname(root)) return null
   }
 }
 
-/** The document and every file it reached, ready to be written out; null when no layout holds them all. */
+/** Every expanded include in `value`, each with the folder its directive is resolved from. */
+function* expandedIncludes(value: unknown, folder: string): Generator<{ place: string; id: string }> {
+  if (Array.isArray(value)) {
+    for (const item of value) yield* expandedIncludes(item, folder)
+    return
+  }
+  if (!value || typeof value !== 'object') return
+  const node = value as { type?: string; path?: string; file?: string; children?: unknown }
+  let inner = folder
+  if (node.type === 'include' && node.children !== undefined && node.file !== undefined && node.path !== undefined) {
+    const place = path.isAbsolute(node.path) ? node.file : path.resolve(folder, node.path)
+    yield { place, id: node.file }
+    inner = path.dirname(place)
+  }
+  for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') yield* expandedIncludes(child, inner)
+}
+
+/**
+ * The document and every file it reached, ready to be written out; null when no
+ * layout holds them all.
+ *
+ * A file goes where its directive points, not to its canonical path: through a
+ * symlink the two differ, and the bundle holds no symlinks.
+ */
 export function buildBundle(input: BundleInput): Bundle | null {
-  const root = layoutRoot(input.includeRoot, input.documentPath)
+  const { documentPath, includeRoot, walk } = input
+  const documentId = input.documentId ?? documentPath
+  const entry = bundlePath(includeRoot, documentPath) === null ? documentId : documentPath
+  const placed = new Map([[entry, { id: documentId, source: input.source }]])
+  const clashes = new Set<string>()
+  for (const { place, id } of expandedIncludes(walk.expanded, path.dirname(entry))) {
+    const source = walk.sources.get(id)
+    if (source === undefined || bundlePath(includeRoot, id) === null) continue
+    const there = placed.get(place)
+    if (there === undefined) placed.set(place, { id, source })
+    else if (there.id !== id) clashes.add(place)
+  }
+  const root = layoutRoot(includeRoot, [...placed.keys()])
   if (root === null) return null
-  const files: BundleFile[] = []
-  const seen = new Set<string>()
-  const add = (id: string, source: string): void => {
-    const where = bundlePath(root, id)
-    if (where === null || seen.has(where)) return
-    seen.add(where)
-    files.push({ path: where, source })
-  }
-  add(input.documentPath, input.source)
-  for (const document of input.walk.documents) {
-    if (bundlePath(input.includeRoot, document.id) !== null) add(document.id, document.source)
-  }
-  const unused = input.walk.dependencies
-    .filter((dependency) => dependency.resolved)
+  const used = new Set([...placed.values()].map((file) => file.id))
+  const unused = walk.dependencies
+    .filter((dependency) => dependency.resolved && !used.has(dependency.id))
     .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
-    .filter((where) => !seen.has(where))
   return {
-    files,
-    missing: input.walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
+    files: [...placed].map(([place, file]) => ({ path: bundlePath(root, place)!, source: file.source })),
+    missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
-    findings: includeFindings(input.walk.warnings ?? []),
+    findings: [
+      ...[...clashes].map((place) => `Symlinks make two files share the path ${bundlePath(root, place)}, and only the first is in the bundle.`),
+      ...includeFindings(walk.warnings ?? []),
+    ],
   }
 }
 
