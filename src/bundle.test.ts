@@ -108,7 +108,33 @@ test('two files a symlink puts at one path are reported', () => {
     ),
   })!
   assert.deepEqual(bundle.files.map((file) => [file.path, file.source]), [['root.crv', 'Root\n'], ['x.crv', 'X\n'], ['link/one.crv', 'One\n']])
-  assert.deepEqual(bundle.findings, ['Symlinks make two files share the path x.crv, and only the first is in the bundle.'])
+  assert.deepEqual(bundle.findings, ['Symlinks make x.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a file a symlink puts below another file is reported instead of failing the export', () => {
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(
+      [include('notes', '/book/notes'), include('link/one.crv', '/book/tree/real/one.crv', [include('../notes/two.crv', '/book/tree/notes/two.crv')])],
+      { '/book/notes': 'N\n', '/book/tree/real/one.crv': 'One\n', '/book/tree/notes/two.crv': 'Two\n' },
+      { dependencies: [{ id: '/book/tree/notes/two.crv', resolved: true }] },
+    ),
+  })!
+  assert.deepEqual(bundle.files.map((file) => file.path), ['root.crv', 'notes', 'link/one.crv'])
+  assert.deepEqual(bundle.unused, [])
+  assert.deepEqual(bundle.findings, ['Symlinks make notes/two.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('a directive that climbs above the include root and back stays inside the bundle', () => {
+  const bundle = buildBundle({
+    documentPath: '/p/book/root.crv',
+    source: '{{ ../book/two.crv }}\n',
+    includeRoot: '/p/book',
+    walk: walked([include('../book/two.crv', '/p/book/two.crv')], { '/p/book/two.crv': 'Two\n' }),
+  })!
+  assert.deepEqual(bundle.files.map((file) => file.path), ['book/root.crv', 'book/two.crv'])
 })
 
 test('a file that was read for a failed include is reported, not counted', () => {

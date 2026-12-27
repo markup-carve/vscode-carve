@@ -92,8 +92,27 @@ export function layoutRoot(includeRoot: string, places: readonly string[]): stri
   }
 }
 
-/** Every expanded include in `value`, each with the folder its directive is resolved from. */
-function* expandedIncludes(value: unknown, folder: string): Generator<{ place: string; id: string }> {
+/** Names that differ only in case are one file on Windows and macOS. */
+function placeKey(place: string): string {
+  return process.platform === 'linux' ? place : place.toLowerCase()
+}
+
+/** The highest folder a directive written in `folder` passes through, as `../book` does from inside `book`. */
+function highestFolder(folder: string, target: string): string {
+  let at = folder
+  let top = folder
+  for (const step of target.split('/')) {
+    at = path.join(at, step)
+    if (at.length < top.length) top = at
+  }
+  return top
+}
+
+/**
+ * Every expanded include in `value`: the file it read, the place its directive
+ * points to and the highest folder on the way there.
+ */
+function* expandedIncludes(value: unknown, folder: string): Generator<{ place: string; id: string; top: string }> {
   if (Array.isArray(value)) {
     for (const item of value) yield* expandedIncludes(item, folder)
     return
@@ -102,8 +121,9 @@ function* expandedIncludes(value: unknown, folder: string): Generator<{ place: s
   const node = value as { type?: string; path?: string; file?: string; children?: unknown }
   let inner = folder
   if (node.type === 'include' && node.children !== undefined && node.file !== undefined && node.path !== undefined) {
-    const place = path.isAbsolute(node.path) ? node.file : path.resolve(folder, node.path)
-    yield { place, id: node.file }
+    const absolute = path.isAbsolute(node.path)
+    const place = absolute ? node.file : path.resolve(folder, node.path)
+    yield { place, id: node.file, top: absolute ? path.dirname(place) : highestFolder(folder, node.path) }
     inner = path.dirname(place)
   }
   for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') yield* expandedIncludes(child, inner)
@@ -120,27 +140,38 @@ export function buildBundle(input: BundleInput): Bundle | null {
   const { documentPath, includeRoot, walk } = input
   const documentId = input.documentId ?? documentPath
   const entry = bundlePath(includeRoot, documentPath) === null ? documentId : documentPath
-  const placed = new Map([[entry, { id: documentId, source: input.source }]])
-  const clashes = new Set<string>()
-  for (const { place, id } of expandedIncludes(walk.expanded, path.dirname(entry))) {
+  const placed = new Map([[placeKey(entry), { place: entry, id: documentId, source: input.source }]])
+  const clashes = new Map<string, string>()
+  const tops = [path.dirname(entry)]
+  for (const { place, id, top } of expandedIncludes(walk.expanded, path.dirname(entry))) {
     const source = walk.sources.get(id)
     if (source === undefined || bundlePath(includeRoot, id) === null) continue
-    const there = placed.get(place)
-    if (there === undefined) placed.set(place, { id, source })
-    else if (there.id !== id) clashes.add(place)
+    const key = placeKey(place)
+    const there = placed.get(key)
+    if (there?.id === id) continue
+    // A path is also taken when it is a folder of a placed file, or a placed file is one of its folders.
+    const taken = there !== undefined
+      || [...placed.keys()].some((other) => bundlePath(other, key) !== null || bundlePath(key, other) !== null)
+    if (taken) {
+      clashes.set(place, id)
+      continue
+    }
+    placed.set(key, { place, id, source })
+    tops.push(top)
   }
-  const root = layoutRoot(includeRoot, [...placed.keys()])
+  const files = [...placed.values()]
+  const root = layoutRoot(includeRoot, [...files.map((file) => file.place), ...tops.map((top) => path.join(top, 'file'))])
   if (root === null) return null
-  const used = new Set([...placed.values()].map((file) => file.id))
+  const used = new Set([...files.map((file) => file.id), ...clashes.values()])
   const unused = walk.dependencies
     .filter((dependency) => dependency.resolved && !used.has(dependency.id))
     .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
   return {
-    files: [...placed].map(([place, file]) => ({ path: bundlePath(root, place)!, source: file.source })),
+    files: files.map((file) => ({ path: bundlePath(root, file.place)!, source: file.source })),
     missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
     findings: [
-      ...[...clashes].map((place) => `Symlinks make two files share the path ${bundlePath(root, place)}, and only the first is in the bundle.`),
+      ...[...clashes.keys()].map((place) => `Symlinks make ${bundlePath(root, place) ?? place} clash with another file, so it is not in the bundle.`),
       ...includeFindings(walk.warnings ?? []),
     ],
   }
