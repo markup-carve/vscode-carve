@@ -1208,25 +1208,37 @@ export function previewDocument(source: string, options: PreviewOptions): string
       let suppressScroll = false
       let suppressTimer
 
-      function anchors(everyBlock) {
+      const lineOf = (el) => Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line'))
+
+      /** With closedAfter, every block on the page counts, and it receives the closed block that follows one in the source. */
+      function anchors(closedAfter) {
         const directives = new Set()
+        let previous
         return [...document.querySelectorAll('[data-source-line]')]
           .filter((el) => {
             const directive = el.getAttribute('data-parent-line')
             // A block in a closed tab has no box, so it is nowhere on the page.
-            if (everyBlock) return el.getClientRects().length > 0
+            if (closedAfter) {
+              const open = el.getClientRects().length > 0
+              if (open) previous = el
+              else if (previous) {
+                closedAfter.set(previous, el)
+                previous = undefined
+              }
+              return open
+            }
             if (directive === null) return true
             return !directives.has(directive) && directives.add(directive)
           })
           .map((el) => ({
             el,
             included: el.hasAttribute('data-parent-line'),
-            line: Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line')),
+            line: lineOf(el),
             top: el.getBoundingClientRect().top + window.scrollY,
           }))
           .filter((a) => Number.isFinite(a.line))
           // Going from an offset to a line, the order on the page counts: footnotes stand at its end.
-          .sort((a, b) => (everyBlock ? a.top - b.top : a.line - b.line))
+          .sort((a, b) => (closedAfter ? a.top - b.top : a.line - b.line))
       }
 
       function segmentFor(list, predicate) {
@@ -1275,7 +1287,8 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
       window.addEventListener('scroll', () => {
         if (suppressScroll || !vscode) return
-        const a = anchors(true)
+        const closedAfter = new Map()
+        const a = anchors(closedAfter)
         if (!a.length) return
         const y = window.scrollY
         const i = segmentFor(a, (next) => next.top <= y)
@@ -1283,7 +1296,10 @@ export function previewDocument(source: string, options: PreviewOptions): string
         const next = a[i + 1]
         if (!a[i].included && next && next.top > a[i].top && next.line > a[i].line) {
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
-          line = Math.round(a[i].line + (next.line - a[i].line) * frac)
+          // The lines of a closed tab in between are not on the page, so the current block ends before them.
+          const closed = closedAfter.get(a[i].el)
+          const end = closed ? Math.min(lineOf(closed), next.line) : next.line
+          line = Math.round(a[i].line + Math.max(0, end - a[i].line) * frac)
         }
         vscode.postMessage({ type: 'reveal', line })
       }, { passive: true })
