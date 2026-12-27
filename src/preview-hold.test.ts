@@ -6,11 +6,11 @@ const bare = [
   '-', '- ', '*', '* ', '-\t',
   '1.', '2. ', '10)', 'a.', 'B)', 'i.', 'iv) ', 'XII.', '.', '. ',
   '- [ ]', '- [ ] ', '* [x]', '- [X]',
-  '  - ', '    1. ', '> - ', '> > 1.',
+  '  - ', '    1. ', '> - ', '> > 1.', '-{.red}', '-{.red} ', '1.{#a} [ ]',
 ]
 const notBare = [
   '', ' ', '+', '+ ', '- a', '1. one', '- [ ] todo', '-a', '--', '---', '* * *', '- - -',
-  'ab.', '1', 'a', '-[ ]', 'text -', '> ', '- [y]',
+  'ab.', '1', 'a', '-[ ]', 'text -', '> ', '- [y]', '-{.red} a', '-{+a+}',
 ]
 
 for (const line of bare) {
@@ -44,6 +44,10 @@ test('a fence opened on a list-item line still counts', () => {
   assert.equal(isInsideCodeFence(['- ```', '  x', '  ```', '- '], 3), false)
   assert.equal(shouldHoldRender('- - ```\n    - \n    ```\n', 1), false)
   assert.equal(shouldHoldRender('> - ```\n> - \n', 1), false)
+})
+
+test('a fence opened on an item with attributes still counts', () => {
+  assert.equal(shouldHoldRender('-{.a} ```\n  - \n  ```\n', 1), false)
 })
 
 test('a fence opened on a description body line still counts', () => {

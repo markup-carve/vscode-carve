@@ -20,10 +20,13 @@ const items = [
   '-', '- ', '- a', '* a', '1. a', '10) a', 'a. a', 'B) a', 'iv. a', 'XII) a', '. a', '.',
   '- [ ] todo', '- [x] done', '- [>] moved', '- [?] q', '- [-] gone', '- [X]', '- [_] x',
   '  - nested', '> - quoted', '> > 1. deep', '- - a',
+  '-{.red} two', '1.{#id} a', '-{ .red key="} x" }{.b} a', "- -{a='}'} b", '.{:x} a',
+  '- - -', '* * *',
 ]
 const notItems = [
-  '', 'text', '+ a', '+', '-a', '1.5 apples', '(1) a', '---', '- - -', '* * *', '_ _ _',
+  '', 'text', '+ a', '+', '-a', '1.5 apples', '(1) a', '---', '***', '_ _ _',
   'ab. a', 'Iv. a', '> ', '> text', '-\ta', '1', 'text - a',
+  '-{.red}two', '-{} a', '-{+a+} b', '-{=a=} b', '-{.red', '-{a="} b', '+{.x} y',
 ]
 
 for (const line of items) {
@@ -173,4 +176,21 @@ test('the installed server advertises carve.listIndent and its edits pass throug
   assert.ok(edits.length > 0, JSON.stringify(answer))
   assert.deepEqual(edits, answer)
   assert.deepEqual(listIndentEdits(format.listIndentEdits('- a\n', 0, 'indent'), uri), [])
+  for (const item of ['-{.red} two', '- - -']) {
+    assert.ok(listIndentEdits(format.listIndentEdits(`- one\n${item}\n`, 1, 'indent'), uri).length > 0, item)
+  }
+})
+
+test('the engine reads every list item line of this file as a list', async () => {
+  const { parse } = await import('@markup-carve/carve')
+  const hasList = (line: string): boolean => JSON.stringify(parse(`${line}\n`).children).includes('"type":"list"')
+  for (const line of items.filter((item) => !/^-?\.?\s*$/.test(item))) assert.equal(hasList(line), true, line)
+  for (const line of notItems) assert.equal(hasList(line), false, line)
+})
+
+test('a long attribute block is matched without backtracking', () => {
+  const started = performance.now()
+  isListItemLine(`-${'{.a b=\'c\'}'.repeat(20_000)}{.a`)
+  isListItemLine(`-{${'a'.repeat(100_000)}`)
+  assert.ok(performance.now() - started < 500)
 })

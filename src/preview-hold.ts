@@ -8,11 +8,14 @@
  * be unit tested.
  */
 
+// Attributes that abut a marker (C2-B-101), as in `-{.red} two`. The first
+// character tells them from inline marks such as `{+` and `{=`.
+const ATTRIBUTES = String.raw`(?:\{[ \t]*(?=[.#:A-Za-z_])(?:[^{}"']|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*\})*`
 // Same marker set as the grammar's container rules; `+` is the continuation
-// marker, not a bullet. One marker only: `* * *` is a thematic break. The
-// alpha and roman branches stay disjoint so the fence prefix cannot backtrack
-// exponentially.
-export const MARKER = String.raw`(?:[-*]|[0-9]+[.)]|[A-Za-z][.)]|[ivxlcdm]{2,}[.)]|[IVXLCDM]{2,}[.)]|\.)`
+// marker, not a bullet. One marker only: `- - -` is a nested list whose last
+// `-` is text. The alpha and roman branches stay disjoint so the fence prefix
+// cannot backtrack exponentially.
+export const MARKER = String.raw`(?:[-*]|[0-9]+[.)]|[A-Za-z][.)]|[ivxlcdm]{2,}[.)]|[IVXLCDM]{2,}[.)]|\.)${ATTRIBUTES}`
 const TASK = String.raw`\[[ xX_/>!?-]\]`
 const BARE_MARKER = new RegExp(
   String.raw`^[ \t]*(?:>[ \t]*)*${MARKER}(?:[ \t]+${TASK})?[ \t]*$`,

@@ -27,6 +27,18 @@ test('ranges use UTF-16 positions after astral characters', () => {
   assert.equal(color.alpha, 1)
 })
 
+test('many colors in one document are found in one pass', () => {
+  const line = '日本 😀 :color[#3c8772]\r\n'
+  const source = `\uFEFF${line.repeat(10_000)}`
+  const started = performance.now()
+  const colors = carveColors(source)
+  const elapsed = performance.now() - started
+  assert.equal(colors.length, 10_000)
+  assert.ok(colors.every(({ start, end }) => source.slice(start, end) === '#3c8772'))
+  // The scan from the start for each offset took more than ten seconds here.
+  assert.ok(elapsed < 5000, `${elapsed} ms`)
+})
+
 test('hex presentations keep shorthand and alpha when representable', () => {
   assert.equal(colorHex({ red: 1, green: 0, blue: 0, alpha: 1 }, '#abc'), '#f00')
   assert.equal(colorHex({ red: 1, green: 0, blue: 0, alpha: 0.5 }, '#abc'), '#ff000080')
