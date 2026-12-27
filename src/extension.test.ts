@@ -864,7 +864,7 @@ test('includes the caller reports are not counted as Markdown losses, past the e
   assert.equal(markdownExportSummary('x.md', expanded(failed)), 'Exported x.md')
   assert.equal(
     markdownExportSummary('x.md', expanded(failed + '```=latex\nx\n```\n')),
-    'Exported x.md; 1 part(s) of the document were dropped or simplified.',
+    'Exported x.md; 1 part(s) of the document were dropped or simplified: Dropped block raw format "latex" while rendering markdown.',
   )
 })
 

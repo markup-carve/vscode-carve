@@ -16,7 +16,7 @@ import {
   withExtensions,
 } from '@markup-carve/carve/extensions'
 import { toMarkdown } from '@markup-carve/carve/export'
-import { unexpandedIncludes } from './include-expansion.js'
+import { withoutUnexpandedIncludes } from './include-expansion.js'
 import { rebaseDestination, rebaseExportDestinations } from './include-rebase.js'
 
 type RenderOptions = NonNullable<Parameters<typeof render>[1]>
@@ -319,15 +319,16 @@ export function renderMarkdown(source: string, document?: unknown, move?: Export
   const tree = document ?? parse(source)
   if (move) rebaseExportDestinations(tree, move.from, move.to)
   const result = toMarkdown(tree as Parameters<typeof toMarkdown>[0])
-  const all = result.diagnostics.filter((entry) => entry.channel === 'render-loss')
-  // With includes expanded, the caller already reports the ones that failed.
-  const losses = document === undefined ? all : all.filter((entry) => entry.code !== 'include-unresolved')
-  // The engine's limit counts them too, so they come off the rest as well.
-  const reported = document === undefined ? 0 : unexpandedIncludes(document) - (all.length - losses.length)
+  // With includes expanded, the caller already reports the ones that failed. They
+  // also use up the engine's limit, so the losses come from a copy without them.
+  const reported = document === undefined || !result.diagnostics.some((entry) => entry.code === 'include-unresolved')
+    ? result
+    : toMarkdown(withoutUnexpandedIncludes(tree) as Parameters<typeof toMarkdown>[0])
+  const losses = reported.diagnostics.filter((entry) => entry.channel === 'render-loss')
   return {
     output: result.output,
     losses: losses.map((entry) => entry.message),
-    suppressedLosses: Math.max(0, result.suppressedDiagnostics - reported),
+    suppressedLosses: reported.suppressedDiagnostics,
   }
 }
 
@@ -347,10 +348,8 @@ export function markdownExportSummary(name: string, result: MarkdownExport): str
   const total = result.losses.length + result.suppressedLosses
   if (total === 0) return `Exported ${name}`
   const kinds = [...new Set(result.losses.map((message) => message.replace(/\.$/, '')))]
-  const summary = `Exported ${name}; ${total} part(s) of the document were dropped or simplified`
-  if (kinds.length === 0) return `${summary}.`
   const more = kinds.length > LOSSES_SHOWN || result.suppressedLosses > 0 ? '; and more' : ''
-  return `${summary}: ${kinds.slice(0, LOSSES_SHOWN).join('; ')}${more}.`
+  return `Exported ${name}; ${total} part(s) of the document were dropped or simplified: ${kinds.slice(0, LOSSES_SHOWN).join('; ')}${more}.`
 }
 
 /**
