@@ -127,12 +127,25 @@ test('a file a symlink puts below another file is reported instead of failing th
   assert.deepEqual(bundle.findings, ['Symlinks make notes/two.crv clash with another file, so it is not in the bundle.'])
 })
 
+test('a bundle of many files is laid out in linear time', () => {
+  const names = Array.from({ length: 20_000 }, (_, i) => `f${i}.crv`)
+  const started = performance.now()
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(names.map((name) => include(name, `/book/${name}`)), Object.fromEntries(names.map((name) => [`/book/${name}`, 'x\n']))),
+  })!
+  assert.equal(bundle.files.length, 20_001)
+  assert.ok(performance.now() - started < 5000, `${performance.now() - started} ms`)
+})
+
 test('a directive that climbs above the include root and back stays inside the bundle', () => {
   const bundle = buildBundle({
     documentPath: '/p/book/root.crv',
-    source: '{{ ../book/two.crv }}\n',
+    source: '{{ two.crv }}\n\n{{ ../book/two.crv }}\n',
     includeRoot: '/p/book',
-    walk: walked([include('../book/two.crv', '/p/book/two.crv')], { '/p/book/two.crv': 'Two\n' }),
+    walk: walked([include('two.crv', '/p/book/two.crv'), include('../book/two.crv', '/p/book/two.crv')], { '/p/book/two.crv': 'Two\n' }),
   })!
   assert.deepEqual(bundle.files.map((file) => file.path), ['book/root.crv', 'book/two.crv'])
 })

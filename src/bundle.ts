@@ -92,16 +92,11 @@ export function layoutRoot(includeRoot: string, places: readonly string[]): stri
   }
 }
 
-/** Names that differ only in case are one file on Windows and macOS. */
-function placeKey(place: string): string {
-  return process.platform === 'linux' ? place : place.toLowerCase()
-}
-
 /** The highest folder a directive written in `folder` passes through, as `../book` does from inside `book`. */
 function highestFolder(folder: string, target: string): string {
   let at = folder
   let top = folder
-  for (const step of target.split('/')) {
+  for (const step of target.split(path.sep === '/' ? '/' : /[\\/]/)) {
     at = path.join(at, step)
     if (at.length < top.length) top = at
   }
@@ -140,38 +135,41 @@ export function buildBundle(input: BundleInput): Bundle | null {
   const { documentPath, includeRoot, walk } = input
   const documentId = input.documentId ?? documentPath
   const entry = bundlePath(includeRoot, documentPath) === null ? documentId : documentPath
-  const placed = new Map([[placeKey(entry), { place: entry, id: documentId, source: input.source }]])
-  const clashes = new Map<string, string>()
-  const tops = [path.dirname(entry)]
+  const placed = new Map<string, { id: string; source: string }>()
+  const folders = new Set<string>()
+  const clashes = new Set<string>()
+  const used = new Set<string>([documentId])
+  const tops = new Set([path.dirname(entry)])
+  /** Whether `id` stands at `place` afterwards. A path is also taken as a folder of a file, or below a file. */
+  const put = (place: string, id: string, source: string): boolean => {
+    const there = placed.get(place)
+    if (there) return there.id === id
+    const above: string[] = []
+    for (let at = path.dirname(place); at !== path.dirname(at) && !folders.has(at); at = path.dirname(at)) above.push(at)
+    if (folders.has(place) || above.some((folder) => placed.has(folder))) return false
+    for (const folder of above) folders.add(folder)
+    placed.set(place, { id, source })
+    return true
+  }
+  put(entry, documentId, input.source)
   for (const { place, id, top } of expandedIncludes(walk.expanded, path.dirname(entry))) {
     const source = walk.sources.get(id)
     if (source === undefined || bundlePath(includeRoot, id) === null) continue
-    const key = placeKey(place)
-    const there = placed.get(key)
-    if (there?.id === id) continue
-    // A path is also taken when it is a folder of a placed file, or a placed file is one of its folders.
-    const taken = there !== undefined
-      || [...placed.keys()].some((other) => bundlePath(other, key) !== null || bundlePath(key, other) !== null)
-    if (taken) {
-      clashes.set(place, id)
-      continue
-    }
-    placed.set(key, { place, id, source })
-    tops.push(top)
+    used.add(id)
+    if (put(place, id, source)) tops.add(top)
+    else clashes.add(place)
   }
-  const files = [...placed.values()]
-  const root = layoutRoot(includeRoot, [...files.map((file) => file.place), ...tops.map((top) => path.join(top, 'file'))])
+  const root = layoutRoot(includeRoot, [...placed.keys(), ...[...tops].map((top) => path.join(top, 'file'))])
   if (root === null) return null
-  const used = new Set([...files.map((file) => file.id), ...clashes.values()])
   const unused = walk.dependencies
     .filter((dependency) => dependency.resolved && !used.has(dependency.id))
     .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
   return {
-    files: files.map((file) => ({ path: bundlePath(root, file.place)!, source: file.source })),
+    files: [...placed].map(([place, file]) => ({ path: bundlePath(root, place)!, source: file.source })),
     missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
     findings: [
-      ...[...clashes.keys()].map((place) => `Symlinks make ${bundlePath(root, place) ?? place} clash with another file, so it is not in the bundle.`),
+      ...[...clashes].map((place) => `Symlinks make ${bundlePath(root, place) ?? place} clash with another file, so it is not in the bundle.`),
       ...includeFindings(walk.warnings ?? []),
     ],
   }
