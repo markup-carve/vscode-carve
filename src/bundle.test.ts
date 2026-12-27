@@ -129,7 +129,7 @@ test('a file a symlink puts below another file is reported instead of failing th
 
 test('a file is not overwritten by one whose name differs only in case', async () => {
   const disk = new Map<string, string>()
-  const planned = { files: [{ path: 'x.crv', source: 'First\n' }, { path: 'X.crv', source: 'Second\n' }], missing: [], unused: [], findings: [] }
+  const planned = { files: [{ path: 'x.crv', source: 'First\n' }, { path: 'X.crv', source: 'Second\n' }, { path: 'x.CRV', source: 'First\n' }], missing: [], unused: [], findings: [] }
   const written = await writeBundle(
     planned,
     (file) => disk.has(file.toLowerCase()),

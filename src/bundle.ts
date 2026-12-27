@@ -192,7 +192,9 @@ export async function writeBundle(
   const findings = [...bundle.findings]
   for (const file of bundle.files) {
     if (exists(file.path)) {
-      findings.unshift(clashFinding(file.path))
+      // The same text under another spelling of the name loses nothing.
+      const same = files.some((other) => other.source === file.source && other.path.toLowerCase() === file.path.toLowerCase())
+      if (!same) findings.unshift(clashFinding(file.path))
       continue
     }
     await write(file)
