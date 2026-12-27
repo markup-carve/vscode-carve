@@ -43,7 +43,13 @@ test('closing the preview drops its include diagnostics and watchers', async (t)
 })
 
 test('closing the preview during a render leaves nothing behind', async (t) => {
-  await openWorkspace(t, { 'book.crv': '{{ gone.crv }}\n' }, 'book.crv')
+  const { root } = await openWorkspace(t, { 'book.crv': '{{ gone.crv }}\n\n{{ one.crv }}\n', 'one.crv': 'One.\n' }, 'book.crv')
+  const child = fs.realpathSync(join(root, 'one.crv'))
+  let opened = 0
+  const { openSync } = fs
+  fs.openSync = (path, ...rest) => { if (path === child) opened++; return openSync(path, ...rest) }
+  syncBuiltinESMExports()
+  t.after(() => { fs.openSync = openSync; syncBuiltinESMExports() })
   const failures = []
   const record = (error) => failures.push(error)
   process.on('unhandledRejection', record)
@@ -52,6 +58,7 @@ test('closing the preview during a render leaves nothing behind', async (t) => {
   host.panel.dispose()
   await new Promise((done) => setTimeout(done, 200))
   assert.deepEqual(failures, [])
+  assert.equal(opened, 0, 'the closed preview still read its include')
   assert.equal(host.diagnostics.size, 0)
   assert.deepEqual(live(), [])
 })
@@ -77,12 +84,12 @@ test('an include outside the workspace folder is watched through its own folder'
 
 test('an unchanged include is read once across renders', async (t) => {
   const { document } = await openWorkspace(t, { 'book.crv': 'First.\n\n{{ one.crv }}\n', 'one.crv': 'Child body.\n' }, 'book.crv')
-  reads = 0
   await preview('First.')
+  reads = 0
   await editDocument(document, 'Second.\n\n{{ one.crv }}\n')
   await until(() => body().includes('Second.'), 'the edited text')
   assert.match(body(), /Child body\./)
-  assert.equal(reads, 1)
+  assert.equal(reads, 0)
 })
 
 test('a file replaced under the same modification time is shown', async (t) => {

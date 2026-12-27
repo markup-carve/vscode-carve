@@ -520,7 +520,12 @@ async function renderPreviewNow(
   // differently - and two fresh sets would split a stateful extension across
   // two instances (#209).
   const extensions = previewExtensions()
-  includeCache ??= await createSourceCache(context)
+  if (!includeCache) {
+    const created = await createSourceCache(context)
+    // A preview that was closed meanwhile must not keep a cache.
+    if (!previewPanel || document.uri.toString() !== previewUri?.toString()) return
+    includeCache ??= created
+  }
   const expansion = await expandIncludesFor(context, document, extensions, includeCache)
   // The preview may have been closed or switched while the includes were read.
   if (!previewPanel || document.uri.toString() !== previewUri?.toString()) return

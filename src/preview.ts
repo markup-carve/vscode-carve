@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { parse, render, renderWithDocumentTransforms, type NamedDocumentTransform } from '@markup-carve/carve'
 import {
   chart,
@@ -302,21 +303,21 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
     rebaseExportDestinations(tree, move.from, move.to)
     set = withMovedWikiLinks(set, move)
   }
-  if (rest.sourceLine) combineIncludedLines(tree)
+  const included = rest.sourceLine ? markIncludedLines(tree) : undefined
   const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
-  return rest.sourceLine ? splitIncludedLines(html) : html
+  return included?.size ? stampIncludedLines(html, included) : html
 }
-
-/** Above any line number, so a directive's line and a line of its file fit in one integer. */
-const LINE_SPAN = 1e8
 
 /**
  * The engine stamps an included element with the line of its own file. Scroll
  * sync needs the line of the directive in the previewed document as well, on
- * every element the engine stamps, so the start lines below a directive carry
- * both numbers through the render and `splitIncludedLines` takes them apart.
+ * every element the engine stamps, so a start line below a directive becomes a
+ * number that stands for both, and `stampIncludedLines` puts them back. The
+ * numbers start at a random one, so no number in the text can be taken for one.
  */
-function combineIncludedLines(tree: unknown): void {
+function markIncludedLines(tree: unknown): Map<string, string> {
+  const included = new Map<string, string>()
+  const first = randomInt(1e12, 1e14)
   const walk = (value: unknown, directive: number | undefined): void => {
     if (Array.isArray(value)) {
       for (const item of value) walk(item, directive)
@@ -325,15 +326,19 @@ function combineIncludedLines(tree: unknown): void {
     if (!value || typeof value !== 'object') return
     const node = value as { type?: string; pos?: { startLine: number } }
     const inside = directive ?? (node.type === 'include' ? node.pos?.startLine : undefined)
-    if (directive !== undefined && node.pos && node.pos.startLine < LINE_SPAN) node.pos.startLine += directive * LINE_SPAN
+    if (directive !== undefined && node.pos) {
+      const mark = first + included.size
+      included.set(String(mark), ` data-source-line="${node.pos.startLine}" data-parent-line="${directive}"`)
+      node.pos.startLine = mark
+    }
     for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child, inside)
   }
   walk(tree, undefined)
+  return included
 }
 
-function splitIncludedLines(html: string): string {
-  return html.replace(/ data-source-line="(\d{9,})"/g, (_, both: string) =>
-    ` data-source-line="${Number(both) % LINE_SPAN}" data-parent-line="${Math.floor(Number(both) / LINE_SPAN)}"`)
+function stampIncludedLines(html: string, included: ReadonlyMap<string, string>): string {
+  return html.replace(/ data-source-line="(\d{13,})"/g, (stamp, mark: string) => included.get(mark) ?? stamp)
 }
 
 /** The wiki renderer makes its destination from the page name, so there is none in the tree to rebase. */
@@ -1179,21 +1184,22 @@ export function previewDocument(source: string, options: PreviewOptions): string
       // Each top-level block carries data-source-line (1-based). We map
       // between editor lines and document offsets by interpolating between
       // the nearest anchored blocks. A block of an included file counts lines in
-      // its own file, so it anchors to its directive (data-parent-line), and
-      // only the first block of each directive does.
+      // its own file, so it anchors to its directive (data-parent-line).
+      // Going from a line to an offset, only the first block of each directive counts.
       let suppressScroll = false
       let suppressTimer
 
-      function anchors() {
+      function anchors(everyBlock) {
         const directives = new Set()
         return [...document.querySelectorAll('[data-source-line]')]
           .filter((el) => {
             const directive = el.getAttribute('data-parent-line')
-            if (directive === null) return true
+            if (directive === null || everyBlock) return true
             return !directives.has(directive) && directives.add(directive)
           })
           .map((el) => ({
             el,
+            included: el.hasAttribute('data-parent-line'),
             line: Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line')),
             top: el.getBoundingClientRect().top + window.scrollY,
           }))
@@ -1247,13 +1253,13 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
       window.addEventListener('scroll', () => {
         if (suppressScroll || !vscode) return
-        const a = anchors()
+        const a = anchors(true)
         if (!a.length) return
         const y = window.scrollY
         const i = segmentFor(a, (next) => next.top <= y)
         let line = a[i].line
         const next = a[i + 1]
-        if (next && next.top > a[i].top) {
+        if (!a[i].included && next && next.top > a[i].top) {
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
           line = Math.round(a[i].line + (next.line - a[i].line) * frac)
         }

@@ -137,12 +137,14 @@ test('scroll sync places included blocks at their directive', async (t) => {
     await send('scrollToLine', 3)
     assert.equal(await top('One'), 0)
 
-    // The other direction: a view inside the included text reports a line of the parent around its directive.
+    // The other direction: a view anywhere inside the included text reports its directive.
     await page.waitForTimeout(200)
-    await page.getByText('Child two.').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY))
-    await page.waitForFunction(() => window.sent.length > 0)
-    const { line } = await page.evaluate(() => window.sent.at(-1))
-    assert.ok(line >= 3 && line <= 5, `reported line ${line}`)
+    for (const [text, line] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5]]) {
+      await page.evaluate(() => { window.sent = [] })
+      await page.getByText(text, { exact: true }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + 1))
+      await page.waitForFunction(() => window.sent.length > 0)
+      assert.equal((await page.evaluate(() => window.sent.at(-1))).line, line, text)
+    }
   } finally {
     await browser.close()
   }
