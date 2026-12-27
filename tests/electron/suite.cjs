@@ -16,6 +16,15 @@ async function check() {
   assert.ok(commands.includes('carve.exportPdf'), 'carve.exportPdf is registered')
   assert.ok(commands.includes('carve.listIndent'), 'the language server commands are registered')
 
+  // A restart that arrives while the server still starts waits for it; the client refuses a stop at that point.
+  const restarts = []
+  for (let i = 0; i < 8; i++) {
+    restarts.push(vscode.commands.executeCommand('carve.restartLanguageServer'))
+    await new Promise((done) => setTimeout(done, 40))
+  }
+  await Promise.all(restarts)
+  assert.ok((await vscode.commands.getCommands(true)).includes('carve.listIndent'), 'the language server runs after quick restarts')
+
   // The shape of carve-lsp's "Export as PDF" code action command: the id plus
   // the document uri. An untitled document stops at the "open a local
   // document" warning, so the command runs to the end without a save dialog.

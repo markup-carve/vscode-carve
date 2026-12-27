@@ -273,10 +273,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand('carve.indentListItem', () => queueListShift('indent')),
     vscode.commands.registerCommand('carve.outdentListItem', () => queueListShift('outdent')),
-    vscode.commands.registerCommand('carve.restartLanguageServer', async () => {
-      await stopLanguageServer()
-      await startLanguageServer(context)
-    }),
+    vscode.commands.registerCommand('carve.restartLanguageServer', () => restartLanguageServer(context)),
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       if (
         event.affectsConfiguration('carve.lsp.enabled') ||
@@ -290,8 +287,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         // once at startup, so a change to them only takes effect on a restart.
         event.affectsConfiguration('carve.includes')
       ) {
-        await stopLanguageServer()
-        await startLanguageServer(context)
+        await restartLanguageServer(context)
       }
       if (event.affectsConfiguration('carve.preview') && previewPanel && previewUri) {
         const document = vscode.workspace.textDocuments.find(
@@ -358,7 +354,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   )
   updateListItemContext(vscode.window.activeTextEditor)
 
-  await startLanguageServer(context)
+  await inServerOrder(() => startLanguageServer(context))
 }
 
 export async function deactivate(): Promise<void> {
@@ -370,7 +366,7 @@ export async function deactivate(): Promise<void> {
   includeWatchers = []
   includeCache.invalidate()
   previewPanel?.dispose()
-  await stopLanguageServer()
+  await inServerOrder(stopLanguageServer)
 }
 
 function openPreview(context: vscode.ExtensionContext): void {
@@ -1308,6 +1304,26 @@ async function shiftListItems(
   })
 }
 
+let serverStep: Promise<unknown> = Promise.resolve()
+/** Restarts that have not stopped the old server yet. It gets no more messages; the new one reads the settings itself. */
+let pendingStops = 0
+
+/** Runs `step` after every earlier start and stop: the client refuses to stop while it is starting. */
+function inServerOrder(step: () => Promise<void>): Promise<void> {
+  const run = serverStep.then(step)
+  serverStep = run.catch(() => undefined)
+  return run
+}
+
+function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> {
+  pendingStops++
+  return inServerOrder(async () => {
+    pendingStops--
+    await stopLanguageServer()
+    await startLanguageServer(context)
+  })
+}
+
 async function startLanguageServer(context: vscode.ExtensionContext): Promise<void> {
   if (client || !vscode.workspace.getConfiguration('carve').get('lsp.enabled', true)) {
     return
@@ -1342,7 +1358,7 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
         // Without this the client sends `settings: null` on every VS Code
         // settings change, which carve-lsp 0.1.13 reads as "all defaults".
         didChangeConfiguration: async () => {
-          await client?.sendNotification(DidChangeConfigurationNotification.type, { settings: includePayload() })
+          if (pendingStops === 0) await client?.sendNotification(DidChangeConfigurationNotification.type, { settings: includePayload() })
         },
       },
       provideOnTypeFormattingEdits: async (document, position, ch, options, token, next) => {
