@@ -47,10 +47,12 @@ import { browserPdfArgs, crv2pdfArgs, executablePath, findBrowser, MISSING_PDF_T
 import {
   exportHtmlDocument,
   renderMarkdown,
+  markdownExportSummary,
   previewDocument,
   previewExtensions,
   symbolsFromEmojiSetting,
   headingShiftFromSetting,
+  type ExportMove,
   type PreviewAssets,
   type PreviewRenderOptions,
 } from './preview.js'
@@ -744,14 +746,15 @@ async function exportHtml(context: vscode.ExtensionContext): Promise<void> {
     void vscode.window.showWarningMessage('Open a Carve document to export it.')
     return
   }
-  const html = await renderExportHtml(context, editor.document)
-  const defaultPath = editor.document.uri.path.replace(/\.crv$/i, '') + '.html'
+  const { document } = editor
+  const defaultPath = document.uri.path.replace(/\.crv$/i, '') + '.html'
   const target = await vscode.window.showSaveDialog({
-    defaultUri: editor.document.uri.with({ path: defaultPath }),
+    defaultUri: document.uri.with({ path: defaultPath }),
     filters: { HTML: ['html'] },
     saveLabel: 'Export HTML',
   })
   if (!target) return
+  const html = await renderExportHtml(context, document, target)
   await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(html))
   const pick = await vscode.window.showInformationMessage(
     `Exported ${target.path.split('/').pop()}`,
@@ -760,7 +763,12 @@ async function exportHtml(context: vscode.ExtensionContext): Promise<void> {
   if (pick === 'Open in Browser') await vscode.env.openExternal(target)
 }
 
-async function renderExportHtml(context: vscode.ExtensionContext, document: vscode.TextDocument): Promise<string> {
+/** `target` is where the page will be read from, when that is not the document's own folder. */
+async function renderExportHtml(
+  context: vscode.ExtensionContext,
+  document: vscode.TextDocument,
+  target?: vscode.Uri,
+): Promise<string> {
   const name = document.fileName.split(/[\\/]/).pop() ?? 'Carve document'
   const extensions = previewExtensions()
   const expansion = await expandIncludesFor(context, document, extensions)
@@ -768,10 +776,17 @@ async function renderExportHtml(context: vscode.ExtensionContext, document: vsco
   const render = previewRenderOptions()
   render.extensions = extensions
   if (expansion) render.document = expansion.doc
+  if (target) render.move = exportMove(document, target)
   return exportHtmlDocument(document.getText(), {
     title: name,
     render,
   })
+}
+
+/** The two ends of an export, or undefined when no relative path connects them. */
+function exportMove(document: vscode.TextDocument, target: vscode.Uri): ExportMove | undefined {
+  if (document.uri.scheme !== target.scheme || document.uri.authority !== target.authority) return undefined
+  return { from: document.uri.fsPath, to: target.fsPath }
 }
 
 async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | string): Promise<void> {
@@ -984,23 +999,24 @@ async function exportMarkdown(context: vscode.ExtensionContext): Promise<void> {
     void vscode.window.showWarningMessage('Open a Carve document to export it.')
     return
   }
-  // The Markdown target is the engine's own and enables no extension set, so
-  // the expansion parses the same way: with none.
-  const expansion = await expandIncludesFor(context, editor.document, { extensions: [], renderers: {} })
-  reportIncludes(expansion)
-  const markdown = renderMarkdown(editor.document.getText(), expansion?.doc)
-  const defaultPath = editor.document.uri.path.replace(/\.crv$/i, '') + '.md'
+  const { document } = editor
+  const defaultPath = document.uri.path.replace(/\.crv$/i, '') + '.md'
   const target = await vscode.window.showSaveDialog({
-    defaultUri: editor.document.uri.with({ path: defaultPath }),
+    defaultUri: document.uri.with({ path: defaultPath }),
     filters: { Markdown: ['md'] },
     saveLabel: 'Export Markdown',
   })
   if (!target) {
     return
   }
-  await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(markdown))
+  // The Markdown target is the engine's own and enables no extension set, so
+  // the expansion parses the same way: with none.
+  const expansion = await expandIncludesFor(context, document, { extensions: [], renderers: {} })
+  reportIncludes(expansion)
+  const result = renderMarkdown(document.getText(), expansion?.doc, exportMove(document, target))
+  await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(result.output))
   const pick = await vscode.window.showInformationMessage(
-    `Exported ${target.path.split('/').pop()}`,
+    markdownExportSummary(target.path.split('/').pop() ?? '', result),
     'Open File',
   )
   if (pick === 'Open File') {

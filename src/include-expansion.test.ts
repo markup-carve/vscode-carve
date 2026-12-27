@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve as resolvePath } from 'node:path'
+import { dirname, join, resolve as resolvePath, sep } from 'node:path'
 import { createRequire } from 'node:module'
 import test from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -300,6 +300,26 @@ test('a dotdot in the child is resolved, not carried over verbatim', () => {
 
 test('a destination that really does escape the parent folder keeps a dotdot', () => {
   assert.equal(rebaseDestination('../../assets/x.png', '/r/chapters/one.crv', '/r/book.crv'), '../assets/x.png')
+})
+
+test('a directory link still names the same directory after the rebase', () => {
+  const rebase = (destination: string): string => rebaseDestination(destination, '/book/ch/one.crv', '/book/root.crv')
+  const cases: Record<string, string> = {
+    '../': './', '..': './', './': 'ch/', '.': 'ch/', 'sub/': 'ch/sub/', '../ch/': 'ch/', '../../': '../',
+    '../?a=1#b': './?a=1#b', './#top': 'ch/#top', 'sub/?a=1': 'ch/sub/?a=1', '../../book': '../book',
+    '../a:b.png': './a:b.png', '../a:b/': './a:b/',
+  }
+  for (const [written, expected] of Object.entries(cases)) {
+    assert.equal(rebase(written), expected, written)
+    // The oracle: both spellings are one URL.
+    assert.equal(new URL(expected, 'file:///book/root.crv').href, new URL(written, 'file:///book/ch/one.crv').href, written)
+  }
+})
+
+test('a folder name is escaped where it enters a destination', () => {
+  assert.equal(rebaseDestination('a%20b.png', '/r/part #1/one.crv', '/r/book.crv'), 'part%20%231/a%20b.png')
+  assert.equal(rebaseDestination('../part 1/a.png', '/r/part 1/one.crv', '/r/book.crv'), 'part 1/a.png')
+  if (sep === '/') assert.equal(rebaseDestination('a.png', '/r/a\\b\tc/one.crv', '/r/book.crv'), 'a%5Cb%09c/a.png')
 })
 
 test('a node inherits its ancestor file, so a nested destination still moves', () => {
