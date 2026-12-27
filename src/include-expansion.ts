@@ -275,6 +275,11 @@ function expansionOutcome(tree: unknown): { expandedFiles: string[]; unexpanded:
   return { expandedFiles: [...files], unexpanded }
 }
 
+/** How many include directives stand in `tree` as written. */
+export function unexpandedIncludes(tree: unknown): number {
+  return expansionOutcome(tree).unexpanded
+}
+
 /** Byte offset to codepoint offset, and the 1-based line and column there. */
 function locate(source: string, byte: number): { offset: number; line: number; column: number } {
   let bytes = 0

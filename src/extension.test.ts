@@ -10,6 +10,7 @@ import oniguruma from 'vscode-oniguruma'
 const { INITIAL, Registry, parseRawGrammar } = vsctm
 const { OnigScanner, OnigString, loadWASM } = oniguruma
 type IGrammar = vsctm.IGrammar
+import { parse } from '@markup-carve/carve'
 import { serverModulePath } from './paths.js'
 import { isLineOnScreen, isScrollNotTyping } from './scroll.js'
 import {
@@ -855,6 +856,16 @@ test('the Markdown export says what Markdown could not hold', () => {
   assert.equal(markdownExportSummary('book.md', renderMarkdown('Plain.\n')), 'Exported book.md')
   const many = { output: '', losses: ['a.', 'a.', 'b', 'c', 'd'], suppressedLosses: 7 }
   assert.equal(markdownExportSummary('x.md', many), 'Exported x.md; 12 part(s) of the document were dropped or simplified: a; b; c; and more.')
+})
+
+test('includes the caller reports are not counted as Markdown losses, past the engine limit either', () => {
+  const failed = '{{ gone.crv }}\n\n'.repeat(130)
+  const expanded = (source: string) => renderMarkdown(source, parse(source))
+  assert.equal(markdownExportSummary('x.md', expanded(failed)), 'Exported x.md')
+  assert.equal(
+    markdownExportSummary('x.md', expanded(failed + '```=latex\nx\n```\n')),
+    'Exported x.md; 1 part(s) of the document were dropped or simplified.',
+  )
 })
 
 // THE PREVIEW SCROLL LOOP, PINNED.

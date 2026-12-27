@@ -41,3 +41,12 @@ test('exports saved beside the document keep destinations as written', async (t)
   await commands.executeCommand('carve.exportMarkdown')
   assert.equal(readFileSync(host.saveTarget, 'utf8'), '[a](./a.html) ![b](sub/../b.png)\n')
 })
+
+test('a wiki link of an export saved elsewhere names the same page', async (t) => {
+  const { root } = await openWorkspace(t, { 'docs/book.crv': ':wiki[Some Page] :wiki[#Part]\n' }, 'docs/book.crv')
+  host.saveTarget = join(root, 'out', 'book.html')
+  await commands.executeCommand('carve.exportHtml')
+  const html = readFileSync(host.saveTarget, 'utf8')
+  assert.match(html, /href="\.\.\/docs\/some-page"/)
+  assert.match(html, /href="#Part"/)
+})

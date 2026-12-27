@@ -65,15 +65,18 @@ export function rebaseDestination(destination: string, childPath: string, parent
   // Two Windows drives have no relative path between them.
   if (path.isAbsolute(relative)) return destination
   const rebased = relative.split(path.sep).join('/')
-  if (/(?:^|\/)\.{0,2}$/.test(target)) return (rebased === '' ? './' : `${rebased}/`) + suffix
-  if (rebased === '') return `../${path.basename(absolute)}${suffix}`
   // `../a:b.png` can become `a:b.png`, whose colon would read as a scheme.
-  return (HAS_SCHEME.test(rebased) ? './' : '') + rebased + suffix
+  const guard = HAS_SCHEME.test(rebased) ? './' : ''
+  if (/(?:^|\/)\.{0,2}$/.test(target)) return (rebased === '' ? './' : `${guard}${rebased}/`) + suffix
+  if (rebased === '') return `../${path.basename(absolute)}${suffix}`
+  return guard + rebased + suffix
 }
 
 /** The folder of a file, with the characters escaped that would end or change a URL path. */
 function folderInUrl(file: string): string {
-  return path.dirname(file).replace(/[%#? ]/g, encodeURIComponent)
+  const escaped = path.dirname(file).replace(/[%#?\s\x00-\x1f]/g, encodeURIComponent)
+  // A backslash is part of a name on POSIX, and a separator on Windows and in a URL.
+  return path.sep === '/' ? escaped.replaceAll('\\', '%5C') : escaped
 }
 
 interface Node {
