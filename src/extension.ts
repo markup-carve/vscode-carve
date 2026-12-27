@@ -57,6 +57,8 @@ import {
 } from './preview.js'
 
 const RENDER_DEBOUNCE_MS = 250
+/** How long a restart waits for a further one before it starts the new server. */
+const RESTART_SETTLE_MS = 250
 
 let client: LanguageClient | undefined
 let previewPanel: vscode.WebviewPanel | undefined
@@ -1368,8 +1370,11 @@ function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> 
   pendingStops++
   return inServerOrder(async () => {
     pendingStops--
-    await stopLanguageServer()
-    await startLanguageServer(context)
+    // The client logs why a stop failed, for example when the server was too busy to answer.
+    await stopLanguageServer().catch(() => undefined)
+    // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
+    if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
+    if (pendingStops === 0) await startLanguageServer(context)
   })
 }
 
