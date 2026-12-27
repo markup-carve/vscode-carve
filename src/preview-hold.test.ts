@@ -50,6 +50,10 @@ test('a fence opened on an item with attributes still counts', () => {
   assert.equal(shouldHoldRender('-{.a} ```\n  - \n  ```\n', 1), false)
 })
 
+test('a fence after a marker with invalid attributes is text', () => {
+  assert.equal(shouldHoldRender('-{x+y} ~~~\n\n- \n', 2), true)
+})
+
 test('a fence opened on a description body line still counts', () => {
   assert.equal(shouldHoldRender(':: term\n: ```\n  - \n  ```\n', 2), false)
 })

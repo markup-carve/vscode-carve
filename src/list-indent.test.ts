@@ -21,12 +21,14 @@ const items = [
   '- [ ] todo', '- [x] done', '- [>] moved', '- [?] q', '- [-] gone', '- [X]', '- [_] x',
   '  - nested', '> - quoted', '> > 1. deep', '- - a',
   '-{.red} two', '1.{#id} a', '-{ .red key="} x" }{.b} a', "- -{a='}'} b", '.{:x} a',
+  '-{delimiter={} second', '-{: _k=1 b}{#x} a',
   '- - -', '* * *',
 ]
 const notItems = [
   '', 'text', '+ a', '+', '-a', '1.5 apples', '(1) a', '---', '***', '_ _ _',
   'ab. a', 'Iv. a', '> ', '> text', '-\ta', '1', 'text - a',
   '-{.red}two', '-{} a', '-{+a+} b', '-{=a=} b', '-{.red', '-{a="} b', '+{.x} y',
+  '-{x+y} a', '-{.a.b} c', '-{_k} a', '-{a=} b',
 ]
 
 for (const line of items) {
