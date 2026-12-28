@@ -172,7 +172,7 @@ test('the view stays on a paragraph until it ends when a closed tab follows', as
     }
     assert.equal(await lineAt('Shown.', 5), 5)
     const end = await lineAt('Shown.', 190)
-    assert.ok(end >= 5 && end <= 8, `line ${end} belongs to the closed tab`)
+    assert.ok(end >= 5 && end <= 7, `line ${end} belongs to the closed tab`)
     assert.equal(await lineAt('After.', 1), after)
     assert.equal(await lineAt('After.', 120), after + 1, 'between two visible blocks the line still moves on')
   } finally {

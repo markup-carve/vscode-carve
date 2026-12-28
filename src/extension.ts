@@ -5,8 +5,10 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as vscode from 'vscode'
 import {
+  CloseAction,
   DidChangeConfigurationNotification,
   LanguageClient,
+  State,
   TransportKind,
   type LanguageClientOptions,
   type ServerOptions,
@@ -59,6 +61,8 @@ import {
 const RENDER_DEBOUNCE_MS = 250
 /** How long a restart waits for a further one before it starts the new server. */
 const RESTART_SETTLE_MS = 250
+/** How long a stop waits for a server that is just starting. */
+const STARTING_LIMIT_MS = 5000
 
 let client: LanguageClient | undefined
 let previewPanel: vscode.WebviewPanel | undefined
@@ -1366,16 +1370,21 @@ function inServerOrder(step: () => Promise<void>): Promise<void> {
   return run
 }
 
+let lastRestart: Promise<void> = Promise.resolve()
+
+/** Resolves once the server that the last restart starts is running. */
 function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> {
   pendingStops++
-  return inServerOrder(async () => {
+  const restart: Promise<void> = inServerOrder(async () => {
     pendingStops--
     // The client logs why a stop failed, for example when the server was too busy to answer.
     await stopLanguageServer().catch(() => undefined)
     // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
     if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
     if (pendingStops === 0) await startLanguageServer(context)
-  })
+  }).then(() => lastRestart === restart ? undefined : lastRestart)
+  lastRestart = restart
+  return restart
 }
 
 async function startLanguageServer(context: vscode.ExtensionContext): Promise<void> {
@@ -1429,7 +1438,16 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
     },
   }
 
-  client = new LanguageClient('carve', 'Carve Language Server', serverOptions, clientOptions)
+  const started: LanguageClient = new LanguageClient('carve', 'Carve Language Server', serverOptions, {
+    ...clientOptions,
+    errorHandler: {
+      error: (error, message, count) => errorHandler.error(error, message, count),
+      // The client restarts a crashed server by itself, but not one that a new client replaces.
+      closed: () => client === started ? errorHandler.closed() : { action: CloseAction.DoNotRestart, handled: true },
+    },
+  })
+  const errorHandler = started.createDefaultErrorHandler()
+  client = started
   skipOwnedCommands(client.getFeature(EXECUTE_COMMAND_METHOD), contributedCommands(context.extension.packageJSON))
   context.subscriptions.push(client)
   await client.start()
@@ -1477,7 +1495,10 @@ function keepCaretAfterEnter(document: vscode.TextDocument, insert: vscode.TextE
 async function stopLanguageServer(): Promise<void> {
   const running = client
   client = undefined
-  await running?.stop()
+  if (running?.state !== State.Starting) return running?.stop()
+  // A client that is starting a crashed server again refuses to stop until that is done.
+  const stopped = running.start().then(() => running.stop(), () => undefined)
+  await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
 }
 
 export const extensionFile = fileURLToPath(import.meta.url)

@@ -1298,7 +1298,7 @@ export function previewDocument(source: string, options: PreviewOptions): string
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
           // The lines of a closed tab in between are not on the page, so the current block ends before them.
           const closed = closedAfter.get(a[i].el)
-          const end = closed ? Math.min(lineOf(closed), next.line) : next.line
+          const end = closed ? Math.min(lineOf(closed) - 1, next.line) : next.line
           line = Math.round(a[i].line + Math.max(0, end - a[i].line) * frac)
         }
         vscode.postMessage({ type: 'reveal', line })
