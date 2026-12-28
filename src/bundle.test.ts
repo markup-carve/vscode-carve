@@ -129,7 +129,7 @@ test('a file a symlink puts below another file is reported instead of failing th
 
 test('a file is not overwritten by one whose name differs only in case', async () => {
   const disk = new Map<string, string>()
-  const planned = { files: [{ path: 'x.crv', source: 'First\n' }, { path: 'X.crv', source: 'Second\n' }, { path: 'x.CRV', source: 'First\n' }], missing: [], unused: [], findings: [] }
+  const planned = { files: [{ path: 'x.crv', id: '/book/x.crv', source: 'First\n' }, { path: 'X.crv', id: '/book/real/X.crv', source: 'Second\n' }, { path: 'x.CRV', id: '/book/x.CRV', source: 'First\n' }], missing: [], unused: [], findings: [] }
   const written = await writeBundle(
     planned,
     (file) => disk.has(file.toLowerCase()),
@@ -137,6 +137,22 @@ test('a file is not overwritten by one whose name differs only in case', async (
   )
   assert.deepEqual([...disk.values()], ['First\n'])
   assert.deepEqual(written.files.map((file) => file.path), ['x.crv'])
+  assert.deepEqual(written.findings, ['Symlinks make X.crv clash with another file, so it is not in the bundle.'])
+})
+
+test('two files with the same text whose names differ only in case are reported', async () => {
+  const bundle = buildBundle({
+    documentPath: '/book/root.crv',
+    source: 'Root\n',
+    includeRoot: '/book',
+    walk: walked(
+      [include('x.crv', '/book/a/one.crv'), include('X.crv', '/book/b/two.crv')],
+      { '/book/a/one.crv': 'Same\n', '/book/b/two.crv': 'Same\n' },
+    ),
+  })!
+  const disk = new Set<string>()
+  const written = await writeBundle(bundle, (file) => disk.has(file.toLowerCase()), async (file) => { disk.add(file.path.toLowerCase()) })
+  assert.deepEqual(written.files.map((file) => file.path), ['root.crv', 'x.crv'])
   assert.deepEqual(written.findings, ['Symlinks make X.crv clash with another file, so it is not in the bundle.'])
 })
 
@@ -192,9 +208,9 @@ test('an exhausted name space refuses rather than looping', () => {
 })
 
 test('the summary says what is in the bundle and what is missing from it', () => {
-  const empty = { files: [{ path: 'root.crv', source: '' }], missing: [], unused: [], findings: [] }
+  const empty = { files: [{ path: 'root.crv', id: '/book/root.crv', source: '' }], missing: [], unused: [], findings: [] }
   assert.equal(bundleSummary(empty, 'root.bundle'), 'Bundled 1 file into root.bundle. Directives are kept, so the bundle is still a set of documents.')
-  const lossy = { files: [{ path: 'root.crv', source: '' }, { path: 'a.crv', source: '' }], missing: ['a.crv', 'b.crv', 'c.crv', 'd.crv'], unused: [], findings: [] }
+  const lossy = { files: [{ path: 'root.crv', id: '/book/root.crv', source: '' }, { path: 'a.crv', id: '/book/a.crv', source: '' }], missing: ['a.crv', 'b.crv', 'c.crv', 'd.crv'], unused: [], findings: [] }
   assert.equal(
     bundleSummary(lossy, 'root.bundle'),
     'Bundled 2 files into root.bundle. Directives are kept, so the bundle is still a set of documents. 4 includes could not be read and are not in it: a.crv, b.crv, c.crv, and 1 more.',

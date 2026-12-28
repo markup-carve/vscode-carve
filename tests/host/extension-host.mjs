@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(here, '..', '..')
 const stubbed = new Map([
   ['vscode', new URL('./vscode-stub.mjs', import.meta.url).href],
-  ['vscode-languageclient/node.js', 'data:text/javascript,export class LanguageClient {}; export const TransportKind = {}; export const DidChangeConfigurationNotification = {}'],
+  ['vscode-languageclient/node.js', new URL('./language-client-stub.mjs', import.meta.url).href],
 ])
 registerHooks({
   resolve: (specifier, context, next) =>
@@ -21,6 +21,7 @@ const { activate } = await import('../../dist/extension.js')
 stub.host.reset()
 await activate({
   subscriptions: [],
+  extension: { packageJSON: {} },
   extensionPath: projectRoot,
   extensionUri: stub.Uri.file(projectRoot),
   asAbsolutePath: (relative) => join(projectRoot, relative),

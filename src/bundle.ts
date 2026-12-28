@@ -53,6 +53,8 @@ export interface BundleInput {
 export interface BundleFile {
   /** Path inside the bundle, relative to its root, always `/`-separated. */
   path: string
+  /** Canonical path of the file it is a copy of. */
+  id: string
   source: string
 }
 
@@ -165,7 +167,7 @@ export function buildBundle(input: BundleInput): Bundle | null {
     .filter((dependency) => dependency.resolved && !used.has(dependency.id))
     .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
   return {
-    files: [...placed].map(([place, file]) => ({ path: bundlePath(root, place)!, source: file.source })),
+    files: [...placed].map(([place, file]) => ({ path: bundlePath(root, place)!, ...file })),
     missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
     findings: [
@@ -192,8 +194,9 @@ export async function writeBundle(
   const findings = [...bundle.findings]
   for (const file of bundle.files) {
     if (exists(file.path)) {
-      // The same text under another spelling of the name loses nothing.
-      const same = files.some((other) => other.source === file.source && other.path.toLowerCase() === file.path.toLowerCase())
+      // The same file under another spelling of its name loses nothing.
+      const same = files.some((other) => other.source === file.source
+        && other.path.toLowerCase() === file.path.toLowerCase() && other.id.toLowerCase() === file.id.toLowerCase())
       if (!same) findings.unshift(clashFinding(file.path))
       continue
     }

@@ -261,6 +261,8 @@ export interface PreviewRenderOptions {
    * the SAME set it parsed with; anyone else omits it and gets a fresh one.
    */
   extensions?: PreviewExtensionSet
+  /** Path of the document, which the wiki links of its included files are rewritten against. */
+  sourcePath?: string
   /** Rewrite relative destinations for an output saved in another folder. */
   move?: ExportMove
 }
@@ -271,7 +273,7 @@ export interface ExportMove {
   to: string
 }
 
-function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions' | 'move'>, set: PreviewExtensionSet): RenderOptions {
+function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensions' | 'sourcePath' | 'move'>, set: PreviewExtensionSet): RenderOptions {
   const social = render.mentionUrl || render.tagUrl
     ? { ...(render.mentionUrl ? { mentionUrl: render.mentionUrl } : {}), ...(render.tagUrl ? { tagUrl: render.tagUrl } : {}) }
     : undefined
@@ -296,13 +298,12 @@ function engineOptions(render: Omit<PreviewRenderOptions, 'document' | 'extensio
  * `decorateLinks` before the render.
  */
 export function renderPreviewBody(source: string, options: PreviewRenderOptions = {}): string {
-  const { document, extensions: supplied, move, ...rest } = options
+  const { document, extensions: supplied, sourcePath, move, ...rest } = options
   let set = supplied ?? previewExtensions()
   const tree = document ?? parse(source, { extensions: set.extensions })
-  if (move) {
-    rebaseExportDestinations(tree, move.from, move.to)
-    set = withMovedWikiLinks(set, move)
-  }
+  if (move) rebaseExportDestinations(tree, move.from, move.to)
+  const from = move?.from ?? sourcePath
+  if (from !== undefined) set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
   const included = rest.sourceLine ? markIncludedLines(tree) : undefined
   const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
   return included ? stampIncludedLines(html, included) : html
@@ -355,7 +356,11 @@ function stampIncludedLines(html: string, included: ReadonlyMap<number, Included
   })
 }
 
-/** The wiki renderer makes its destination from the page name, so there is none in the tree to rebase. */
+/**
+ * The wiki renderer makes its destination from the page name, so there is none
+ * in the tree to rebase. It moves in one step, from the file that holds the link
+ * to the output.
+ */
 function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): PreviewExtensionSet {
   const wiki = set.renderers['carve.wiki']
   if (!wiki?.render) return set
@@ -364,7 +369,7 @@ function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): Preview
     const link = draw(node, host)
     if (link.type !== 'element') return link
     const attributes = link.attributes?.map(([name, value]): [string, string | true] =>
-      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, move.from, move.to) : value])
+      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, node.pos?.file ?? move.from, move.to) : value])
     return attributes ? { ...link, attributes } : link
   }
   return { ...set, renderers: { ...set.renderers, 'carve.wiki': { ...wiki, render } } }
@@ -416,7 +421,7 @@ export function markdownExportSummary(name: string, result: MarkdownExport): str
 export function renderConformanceBody(source: string, options: PreviewRenderOptions = {}): string {
   const claiming = new Set<string>(TIER1_CLAIMING_EXTENSIONS as readonly string[])
   const set = extensionSet(PREVIEW_EXTENSIONS.filter((name) => !claiming.has(name)))
-  const { document: _document, extensions: _extensions, move: _move, ...rest } = options
+  const { document: _document, extensions: _extensions, sourcePath: _sourcePath, move: _move, ...rest } = options
   return renderWithDocumentTransforms(source, set.transforms ?? [], { ...engineOptions(rest, set), rawHtml: false }).html
 }
 
@@ -1203,25 +1208,37 @@ export function previewDocument(source: string, options: PreviewOptions): string
       let suppressScroll = false
       let suppressTimer
 
-      function anchors(everyBlock) {
+      const lineOf = (el) => Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line'))
+
+      /** With closedAfter, every block on the page counts, and it receives the closed block that follows one in the source. */
+      function anchors(closedAfter) {
         const directives = new Set()
+        let previous
         return [...document.querySelectorAll('[data-source-line]')]
           .filter((el) => {
             const directive = el.getAttribute('data-parent-line')
             // A block in a closed tab has no box, so it is nowhere on the page.
-            if (everyBlock) return el.getClientRects().length > 0
+            if (closedAfter) {
+              const open = el.getClientRects().length > 0
+              if (open) previous = el
+              else if (previous) {
+                closedAfter.set(previous, el)
+                previous = undefined
+              }
+              return open
+            }
             if (directive === null) return true
             return !directives.has(directive) && directives.add(directive)
           })
           .map((el) => ({
             el,
             included: el.hasAttribute('data-parent-line'),
-            line: Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line')),
+            line: lineOf(el),
             top: el.getBoundingClientRect().top + window.scrollY,
           }))
           .filter((a) => Number.isFinite(a.line))
           // Going from an offset to a line, the order on the page counts: footnotes stand at its end.
-          .sort((a, b) => (everyBlock ? a.top - b.top : a.line - b.line))
+          .sort((a, b) => (closedAfter ? a.top - b.top : a.line - b.line))
       }
 
       function segmentFor(list, predicate) {
@@ -1270,7 +1287,8 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
       window.addEventListener('scroll', () => {
         if (suppressScroll || !vscode) return
-        const a = anchors(true)
+        const closedAfter = new Map()
+        const a = anchors(closedAfter)
         if (!a.length) return
         const y = window.scrollY
         const i = segmentFor(a, (next) => next.top <= y)
@@ -1278,7 +1296,10 @@ export function previewDocument(source: string, options: PreviewOptions): string
         const next = a[i + 1]
         if (!a[i].included && next && next.top > a[i].top && next.line > a[i].line) {
           const frac = Math.min(1, Math.max(0, (y - a[i].top) / (next.top - a[i].top)))
-          line = Math.round(a[i].line + (next.line - a[i].line) * frac)
+          // The lines of a closed tab in between are not on the page, so the current block ends before them.
+          const closed = closedAfter.get(a[i].el)
+          const end = closed ? Math.min(lineOf(closed) - 1, next.line) : next.line
+          line = Math.round(a[i].line + Math.max(0, end - a[i].line) * frac)
         }
         vscode.postMessage({ type: 'reveal', line })
       }, { passive: true })

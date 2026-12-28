@@ -151,3 +151,31 @@ test('scroll sync places included blocks at their directive', async (t) => {
     await browser.close()
   }
 })
+
+test('the view stays on a paragraph until it ends when a closed tab follows', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const hidden = Array.from({ length: 40 }, (_, i) => `Hidden ${i}.\n`).join('\n')
+  const text = `First.\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\n${hidden}:::\n::::\n\nAfter.\n\nLast.\n`
+  const after = text.split('\n').indexOf('After.') + 1
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    const page = await browser.newPage({ viewport: { width: 900, height: 200 } })
+    await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
+    await page.goto('about:blank')
+    await page.setContent(previewDocument(text, { nonce: 'n', cspSource: 'data:', assets }))
+    await page.addStyleTag({ content: 'main p { min-height: 200px } main { padding-bottom: 600px } .tab-panel + .tab-panel { display: none }' })
+    const lineAt = async (name, into) => {
+      await page.evaluate(() => { window.sent = [] })
+      await page.getByText(name, { exact: true }).evaluate((el, by) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + by), into)
+      await page.waitForFunction(() => window.sent.length > 0)
+      return page.evaluate(() => window.sent.at(-1).line)
+    }
+    assert.equal(await lineAt('Shown.', 5), 5)
+    const end = await lineAt('Shown.', 190)
+    assert.ok(end >= 5 && end <= 7, `line ${end} belongs to the closed tab`)
+    assert.equal(await lineAt('After.', 1), after)
+    assert.equal(await lineAt('After.', 120), after + 1, 'between two visible blocks the line still moves on')
+  } finally {
+    await browser.close()
+  }
+})

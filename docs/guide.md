@@ -154,8 +154,10 @@ A child's relative links and images are rebased against the CHILD's folder. For 
 chapter at `chapters/intro.crv` writing `[see](figures/one.png)` means
 `chapters/figures/one.png`, and that is what the preview and the exports resolve
 - not `figures/one.png` beside the book, which is how a link silently reaches a
-different existing file. An HTML or Markdown export saved in another folder than
-the document has its relative links and images rewritten the same way, so they
+different existing file. A `:wiki[Other]` link in that chapter leads to
+`chapters/other` in the same way; a Markdown export keeps only its text. An HTML
+or Markdown export saved in another folder than the document has its relative
+links and images rewritten the same way, so they
 still reach the same files. Paths inside raw HTML are left as written.
 
 **Bundling** hands the whole document over as a set of files. **Carve: Export
