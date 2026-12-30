@@ -152,14 +152,15 @@ test('nested definition and list markers follow the parsed source layout', async
   const marked = (line: number, kind: string) => markers
     .filter((marker) => marker.line === line && marker.kind === kind)
     .map((marker) => lines[line].slice(marker.start, marker.end))
-  assert.deepEqual(marked(1, 'listMarker'), ['- '])
+  assert.deepEqual(marked(1, 'listPunctuation'), ['-'])
+  assert.deepEqual(marked(1, 'listMarker'), [])
   assert.deepEqual(marked(1, 'definitionMarker'), [])
   assert.deepEqual(marked(6, 'definitionMarker'), [])
   assert.deepEqual(scan('- [x] task').filter((marker) => marker.kind === 'listMarker'), [])
   assert.deepEqual(scan(':: t\n: d\n\n: orphan').filter((marker) => marker.line === 3 && marker.kind === 'definitionMarker'), [])
-  const unicode = scan('😀\n\n- :: t\n  : para')
+  const unicode = scan('😀\n\n- 1. :: t\n     : para')
   assert.deepEqual(unicode.filter((marker) => marker.kind === 'definitionMarker')
-    .map((marker) => [marker.line, marker.start]), [[2, 2], [3, 2]])
+    .map((marker) => [marker.line, marker.start]), [[2, 5], [3, 5]])
 })
 
 test('task marker characters receive their own editor colors', async () => {
@@ -211,7 +212,7 @@ test('the pinned corpus keeps the editor corrections and their negative boundari
 
 test('source positions agree for LF and CRLF documents', async () => {
   const scan = await createTableMarkerScanner(root)
-  for (const source of ['- :: t\n  : para\n', '{table}\n```csv\na,b\n```']) {
+  for (const source of ['- 1. :: t\n     : para\n', '{table}\n```csv\na,b\n```']) {
     const lf = scan(source)
     assert.ok(lf.some((marker) => marker.kind === 'definitionMarker' || marker.kind === 'tableBody'))
     assert.deepEqual(lf, scan(source.replaceAll('\n', '\r\n')))

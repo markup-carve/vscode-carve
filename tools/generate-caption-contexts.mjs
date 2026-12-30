@@ -20,18 +20,19 @@ if (!tableRow) throw new Error('Table row opener changed')
 
 // Separate host parsing from the optional gap so a new block after the gap
 // returns to its enclosing container instead of continuing the previous host.
-function frame(begin, children, prefix = '', quoted = false) {
+// `wholeLine` hosts read the indent of their first line themselves.
+function frame(begin, children, prefix = '', quoted = false, wholeLine = false) {
   const caption = '^' + prefix + marker
   const validBlank = quoted ? '^' + prefix.replace(/ $/, '') + String.raw` ?[ \t]*\n` : String.raw`^[ \t]*\n`
   // `$` before the lookbehind: a variable-length lookbehind tried at every position of a long line is quadratic (#513).
   const finished = String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
   const phase = {
-    begin: children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
+    begin: wholeLine || children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
     end: String.raw`(?=^(?:> ?)*[ \t]*(?:\^ +|$))|(?=^(?!\G))|` + finished,
     // The line below a closed fence ends the phase before a fence can open on it: in a Carve
     // code block that line may be the outer closer.
-    ...(children.some(rule => rule.include.startsWith('#code-blocks')) ? {} : { applyEndPatternLast: true }),
+    ...(children.some(rule => /^#code-block(?:s|-at-an-indent)/.test(rule.include)) ? {} : { applyEndPatternLast: true }),
     patterns: children,
   }
   const gap = {
@@ -61,7 +62,8 @@ const blockStart = '(?:%%|' + blockAttributes + '|' + String.raw`(?:\*{3,}[ \t]*
 // A quote line with no content ends a quoted paragraph at any depth; a deeper or shallower
 // quote line with text continues it (C2-B-154).
 const quoteBlank = String.raw`(?:> ?)*>[ \t]*$`
-const interrupt = String.raw`(?:%%[ \t]*#(?:region|endregion)\b|\*{3,}[ \t]*$|%{3,}(?: |$)|` + '`{3,}' + String.raw`|:{3,}(?: |$)|` + tableRow + ')'
+const regionMarker = String.raw`#(?:region[ \t]+[A-Za-z_][A-Za-z0-9_-]*|endregion(?:[ \t]+[A-Za-z_][A-Za-z0-9_-]*)?)[ \t]*$`
+const interrupt = String.raw`(?:%%[ \t]*` + regionMarker + String.raw`|\*{3,}[ \t]*$|%{3,}(?: |$)|` + '`{3,}' + String.raw`|:{3,}(?: |$)|` + tableRow + ')'
 const gluedAttributes = String.raw`(?:\{[ \t]*(?=[.#:A-Za-z_])(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^{}"'\n])*\})*`
 const listMarker = String.raw`(?:[-*]|[0-9]+[.)]|[A-Za-z]\.(?=[ {])|[A-Za-z]\)|[ivxlcdmIVXLCDM]+\.(?=[ {])|[ivxlcdmIVXLCDM]+\)|\.)` + gluedAttributes + ' +'
 const containerInterrupt = '(?:' + interrupt + '|' + listMarker + String.raw`|: +)`
@@ -166,7 +168,7 @@ for (const [key, host, rules] of [
 // pending host can reuse that blank as a caption gap.
 const captionStart = String.raw`\^ +(?![ \t]*$)[^ ].*$`
 updated = replaceEntry(updated, 'caption-prose-continuation', {
-  begin: String.raw`^(?![ \t]*(?:` + captionStart + String.raw`|$)|[ \t]*` + blockStart + String.raw`)(?=[ \t]*\S)[ \t]*`,
+  begin: String.raw`^(?![ \t]*(?:` + captionStart + String.raw`|$)|[ \t]*` + interrupt + String.raw`)(?=[ \t]*\S)[ \t]*`,
   end: String.raw`^[ \t]*\n|^(?=[ \t]*` + interrupt + ')',
   patterns: include('caption-paragraph-inline'),
 })
@@ -207,6 +209,16 @@ const containerHosts = [
     containerChildren(children), String.raw`\1`,
   )),
 ]
+// The same hosts at an indent of the document or a div. A caption at any indent below belongs to them.
+updated = replaceEntry(updated, 'captionable-blocks-at-an-indent', {
+  patterns: [
+    frame(String.raw`^(?=[ \t]+(?:> |>$))`, include('block-quotes'), String.raw`[ \t]*`, false, true),
+    ...hosts.map(([kind, host, children]) => frame(String.raw`^(?=[ \t]+(?:` + host + '))',
+      kind === 'fence' ? include('code-block-at-an-indent')
+        : kind === 'colon' ? include('caption-colon-host-in-container') : children,
+      String.raw`[ \t]*`, false, kind === 'fence')),
+  ],
+})
 updated = replaceEntry(updated, 'captionable-blocks-in-container', {
   patterns: [
     ...include('captionable-blocks'),
@@ -297,9 +309,9 @@ function listVariants(value) {
 }
 updated = replaceEntry(updated, 'captionable-blocks-in-list', { patterns: listVariants([...patterns, ...containerHosts]) })
 updated = replaceEntry(updated, 'caption-list-body', {
-  patterns: repository['container-body'].patterns.map(rule =>
+  patterns: [...include('term-behind-a-marker'), ...repository['container-body'].patterns.map(rule =>
     rule.include === '#captionable-blocks-in-container' ? { include: '#captionable-blocks-in-list' }
-      : rule.include === '#caption-paragraph-in-container' ? { include: '#caption-paragraph-in-list' } : rule),
+      : rule.include === '#caption-paragraph-in-container' ? { include: '#caption-paragraph-in-list' } : rule)],
 })
 updated = replaceEntry(updated, 'caption-prose-continuation-in-list', {
   begin: String.raw`^(?![ \t]*(?:` + captionStartForLazyQuote + String.raw`|$)|[ \t]*` + containerBlockStart + String.raw`)(?=[ \t]*\S)[ \t]*`,
@@ -310,15 +322,68 @@ const attributeGuard = String.raw`(?![ \t]*` + attribute + String.raw`(?:[ \t]*`
 const content = attributeGuard + String.raw`(?=[ \t]*\S)`
 // A lone `+` right after the opener, tried first inside the paragraph region the opener starts.
 const plusMarker = include('plus-marker-after-opener')
-// An include that a `+` attaches to the item or the quote, also behind comment lines (C2-B-243) but not a region marker; below prose it would be text.
-const attachedInclude = [{ begin: String.raw`^\+(?=[ \t]*$)`, end: String.raw`^(?!\{\{ |[ \t]*%%(?!%|[ \t]*#(?:region|endregion)\b))`, patterns: include('include-directive', 'caption-paragraph-inline') }]
+// An include or a heading that a `+` attaches to the item or the quote, also behind comment lines
+// (C2-B-243) but not a region marker; below prose both would be text.
+const wholeInclude = withoutCaptures(repository['include-directive'].patterns[0].match.replace(String.raw`^[ \t]*`, ''))
+const attachedBlock = [{
+  begin: String.raw`^\+(?=[ \t]*$)`,
+  end: '^(?!' + wholeInclude + String.raw`|(?:#{1,6}|={1,6}) +(?![ \t]*$)|[ \t]*%%(?!%|[ \t]*` + regionMarker + '))',
+  patterns: include('include-directive', 'headings', 'caption-paragraph-inline'),
+}]
+// List markers behind a list, note or description marker: `- 1.{.c} [x] text`.
+const attributeRun = repository.lists.patterns.map(rule => rule.begin?.match(/^\^\(\[ \\t\]\*\)\(\[-\*\]\)(\(.*\))\(\?: \(\\\[/)?.[1]).find(Boolean)
+if (!attributeRun) throw new Error('Bullet attribute run changed')
+const nestedMarker = marker => '(' + marker + ')' + attributeRun + String.raw`?(?: (\[[ xX_/>!?-]\] +)| +)`
+const ordered = String.raw`[0-9]+[.)]|[A-Za-z][.)]|[ivxlcdm]+[.)]|[IVXLCDM]+[.)]|\.`
+const nestedMarkers = include('markers-behind-a-marker')
+updated = replaceEntry(updated, 'markers-behind-a-marker', {
+  patterns: [{
+    match: String.raw`\G(?<=[ \t])(?:` + withoutCaptures(nestedMarker('[-*]|' + ordered)) + String.raw`)+(?=[^ \t\n])`,
+    captures: { '0': { patterns: [['unnumbered', '[-*]'], ['numbered', ordered]].map(([kind, marker]) => ({
+      name: 'markup.list.' + kind + '.carve',
+      match: nestedMarker(marker),
+      captures: {
+        '1': { name: 'punctuation.definition.list.begin.carve' },
+        '2': { name: 'meta.attributes.carve', patterns: include('attribute-items') },
+        '3': { name: 'constant.language.task-list.carve', patterns: include('task-state') },
+      },
+    })) } },
+  }],
+})
+// A term behind a list marker. A line left of its text starts the next block of the item.
+updated = replaceEntry(updated, 'term-behind-a-marker', {
+  patterns: [{
+    begin: String.raw`\G(?<=[ \t])(::)( +)(?![ \t]*$)`,
+    beginCaptures: {
+      '0': { name: 'markup.list.definition.term.carve' },
+      '1': { name: 'keyword.control.definition.carve punctuation.definition.list.begin.carve' },
+    },
+    end: String.raw`^(?![ \t]*$)(?![ \t]+::?[ \t])`,
+    patterns: [
+      {
+        begin: String.raw`\G`,
+        end: String.raw`^(?![ \t]{5})|^(?=[ \t]*(?:$|::?[ \t]|` + interrupt + '|' + listMarker + '))',
+        contentName: 'entity.name.tag.definition.term.carve',
+        patterns: include('caption-paragraph-inline'),
+      },
+      ...include('description-lists', 'description-body-fence-at-a-body-column', 'description-body', 'caption-paragraph-inline'),
+    ],
+  }],
+})
+// In a heading a brace block is text unless it is glued to the closer of inline markup.
+updated = replaceEntry(updated, 'glued-attributes', {
+  patterns: [{
+    match: String.raw`(?<=[^\s][*/_~=+^,` + '`' + String.raw`)\]}>])` + attributeMatch,
+    captures: repository.attributes.patterns[1].captures,
+  }],
+})
 
 updated = replaceEntry(updated, 'caption-paragraph-in-quote', {
   patterns: [{
     begin: String.raw`(?<=((?:> )+))\G` + content,
     end: String.raw`^(?=[ \t]*\1[ \t]*(?:[ \t]*$|` + interrupt + String.raw`))|^(?![ \t]*\1)(?=[ \t]*(?:[ \t]*$|` + quoteBlank + '|' + interrupt + '|' + captionStart + '))',
     patterns: [
-      ...plusMarker, ...attachedInclude,
+      ...plusMarker, ...attachedBlock,
       { match: String.raw`^[ \t]*(?:> )+`, captures: { '0': { patterns: include('caption-quote-prefix') } } },
       ...include('caption-quote-paragraph-inline'),
     ],
@@ -330,7 +395,7 @@ updated = replaceEntry(updated, 'caption-paragraph', {
       begin: String.raw`(?<=^((?:> )+))\G` + content,
       end: String.raw`^(?!\1)(?=[ \t]*(?:$|` + quoteBlank + '|' + interrupt + '|' + captionStart + String.raw`))|^(?=\1[ \t]*(?:[ \t]*$|` + interrupt + '))',
       patterns: [
-        ...plusMarker, ...attachedInclude,
+        ...plusMarker, ...attachedBlock,
         { match: '^(?:> )+', captures: { '0': { patterns: include('caption-quote-prefix') } } },
         ...include('caption-quote-paragraph-inline'),
       ],
@@ -343,7 +408,7 @@ updated = replaceEntry(updated, 'caption-paragraph', {
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$|\S)|^(?=[ \t]+(?:[ \t]*$|` + interrupt + '))',
-      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...attachedBlock, ...include('caption-paragraph-inline')],
     },
   ],
 })
@@ -358,7 +423,7 @@ updated = replaceEntry(updated, 'caption-paragraph-in-container', {
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$|\S)|^(?=[ \t]+` + containerInterrupt + ')',
-      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...attachedBlock, ...include('caption-paragraph-inline')],
     },
   ],
 })
@@ -367,12 +432,12 @@ updated = replaceEntry(updated, 'caption-paragraph-in-list', {
     {
       begin: String.raw`^([ \t]+)` + content,
       end: String.raw`^(?=[ \t]*$)|^(?=[ \t]*` + containerInterrupt + ')',
-      patterns: [...attachedInclude, ...include('caption-paragraph-inline')],
+      patterns: [...attachedBlock, ...include('caption-paragraph-inline')],
     },
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$)|^(?=[ \t]*` + containerInterrupt + ')',
-      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...nestedMarkers, ...attachedBlock, ...include('caption-paragraph-inline')],
     },
   ],
 })
@@ -387,7 +452,7 @@ const noteEnd = closer => String.raw`^(?=[ \t]*(?:$|` + interrupt + String.raw`)
 const containerMarks = '(?:> +|' + listMarker + ')*'
 const closedOnMarkerLine = '(?=' + containerMarks + String.raw`(?:(?:#{1,6}|={1,6}) +\S|\*{3,}[ \t]*$|%%|:{3,}(?: |$)|::[A-Za-z_][\w-]*\[))`
 const listOnMarkerLine = '(?=(?:> +)*' + listMarker + ')'
-const noteParagraph = (begin, end) => ({ begin: begin + content, end, patterns: [...(begin.includes('G') ? plusMarker : []), ...include('caption-paragraph-inline')] })
+const noteParagraph = (begin, end) => ({ begin: begin + content, end, patterns: [...(begin.includes('G') ? [...plusMarker, ...nestedMarkers] : []), ...include('caption-paragraph-inline')] })
 for (const [key, paragraph, closer] of [
   ['note-body', 'caption-paragraph-in-note', String.raw`\*?\[[^\]\n]+\]: `],
   ['description-text', 'caption-paragraph-in-description', String.raw`::? +(?![ \t]*$)`],

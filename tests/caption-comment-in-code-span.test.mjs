@@ -206,8 +206,8 @@ for (const host of ['![a](i.png)', '| a |', '```js\n  code\n  ```']) {
 test('an image in a footnote body can take a caption', () => {
   assert.ok(covered('[^n]: intro\n\n    ![a](i.png)\n    ^ cap', 'markup.table.caption').includes('^ cap'))
 })
-test('an indented image at document level stays prose', () => {
-  assert.ok(!covered('  ![a](i.png)\n  ^ cap', 'markup.table.caption').includes('^ cap'))
+test('an indented image at document level takes its caption', () => {
+  assert.ok(covered('  ![a](i.png)\n  ^ cap', 'markup.table.caption').includes('^ cap'))
 })
 test('a list paragraph keeps a following image inside prose', () => {
   assert.ok(!covered('- prose\n  ![a](i.png)\n  ^ cap', 'markup.table.caption').includes('^ cap'))
