@@ -55,14 +55,32 @@ test('editor marker roles match the shared Carve palette', async () => {
     ['listPunctuation', 'taskOpen', 'continuationMarker', 'tableHeader', 'tableSpan'].includes(marker.kind)), [])
 })
 
-test('a standalone plus gets no continuation color', async () => {
-  // Carve 0.2 has no continuation marker (U-014 to U-017): every `+` line is text.
+test('a plus gets the continuation color exactly where it attaches a block', async () => {
+  // C2-B-240 to C2-B-246: the parser decides, since the next line and the open host matter.
   const scan = await createTableMarkerScanner(root)
-  const markers = (source: string) => scan(source).filter((marker) => marker.kind === 'continuationMarker')
-  for (const source of ['- item\n+\n> attached', '> - item\n> +\n> > attached', '- item\n+', '+\nplain', '> +\n> plain']) {
-    assert.deepEqual(markers(source), [], source)
-  }
+  const plus = (source: string) => scan(source).filter((marker) => marker.kind === 'continuationMarker')
+    .map(({ line, start, end }) => [line, start, end])
+  for (const [source, expected] of [
+    ['- a\n+\nb', [[1, 0, 1]]],
+    ['- a\n+ \n```\n+\n```\n+\nb', [[1, 0, 1], [5, 0, 1]]],
+    ['- a\n+\nb\n+\nc', [[1, 0, 1]]],
+    ['- a\n  - b\n+\nc', [[2, 0, 1]]],
+    ['- a\n+\n- b', [[1, 0, 1]]],
+    ['- a\n+\n%% note\n{.k}\nb', [[1, 0, 1]]],
+    ['1. [x] a\n+\nb', [[1, 0, 1]]],
+    ['> q\n+\nb', [[1, 0, 1]]],
+    ['- +\nb', [[0, 2, 3]]],
+    ['- ü\r\n+\r\nb', [[1, 0, 1]]],
+    ['a\n+\nb', []],
+    ['- a\n+', []],
+    ['- a\n+\n\nb', []],
+    ['- a\n  +\n  ```\n  x\n  ```', []],
+    ['> - a\n> +\n> b', []],
+    ['> +\nb', []],
+    ['```\n- a\n+\nb\n```', []],
+  ] as [string, number[][]][]) assert.deepEqual(plus(source), expected, JSON.stringify(source))
 })
+
 test('description markers keep their own color role', async () => {
   const scan = await createTableMarkerScanner(root)
   const source = ':: Term\n: body text\n\n- item'
