@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-git submodule update --init   # check out the shared Carve corpus (spec/)
+git submodule update --init   # check out the Carve spec and its examples (spec/)
 npm install
 npm run build
 npm test
@@ -16,19 +16,18 @@ Development Host.
 ## Grammar token-snapshot tests
 
 The TextMate grammar (`syntaxes/carve.tmLanguage.json`) is verified against the
-shared [Carve corpus](https://github.com/markup-carve/carve/tree/main/tests/corpus),
-vendored through the `spec/` submodule. Each category classified as covered has
-a representative `.crv` document and a committed golden scope snapshot under
-`tests/snapshots/`.
+option-free render examples of the Carve 0.2 conformance corpus. They come from
+the commit the `spec/` submodule pins and are vendored in
+`tools/conformance-0.2.json`. Each example has a `.crv` input and a committed
+golden scope snapshot under `tests/snapshots-0.2/`.
 
 ```bash
 npm run test:grammar          # verify committed scopes
 npm run test:grammar:update   # regenerate snapshots after a deliberate change
 ```
 
-`tests/categories.json` is the coverage matrix. Every corpus category must be
-either `covered` by a snapshot or `skip`ped with a reason why it has no distinct
-TextMate scope. The coverage test rejects new unclassified categories.
+`tests/coverage.test.mjs` fails when the vendored examples differ from the
+submodule or when an example has no snapshot.
 
 A construct the shared corpus does not carry yet gets a hand-authored pair in
 `tests/fixtures/` instead - a `.crv` source and its committed `.snap` golden,
@@ -117,20 +116,19 @@ and review the baseline diff by document before committing it.
 
 ## Updating the corpus
 
-The `spec` submodule still holds the Carve 0.1 corpus: its documents are the
-inputs of the grammar snapshots in `tests/snapshots/` and of a few table-color
-tests, which measure TextMate scopes only. The engine is measured against the
-0.2 examples above. Update the submodule and regenerate the snapshots:
+The `spec` submodule pins the spec commit the examples come from. Move it to the
+commit the pinned engine reads, vendor the examples again and regenerate the
+snapshots:
 
 ```bash
 git -C spec fetch origin main
-git -C spec checkout origin/main
+git -C spec checkout <commit>
+node tools/vendor-conformance.mjs spec
 npm run test:grammar:update
 ```
 
-Review both the submodule change and generated snapshot diff. New categories
-must be deliberately added to `covered` or `skip` in `tests/categories.json`.
-New and changed corpus documents also need a row in the corpus baseline: run
+Review the submodule change, the vendored examples and the snapshot diff. New
+and changed examples also need a row in the corpus baseline: run
 `npm run test:corpus -- --record` and review its diff.
 
 ### When the engine is behind the spec
@@ -185,7 +183,7 @@ here, which goes stale at every release.
 `CHANGELOG.md` section:
 
 ```bash
-node scripts/release-notes.mjs 0.2.0
+node scripts/release-notes.mjs 0.2.4
 ```
 
 `Fixed` and `Fixes` become Fixes; `Added`, `Changed` and `Improvements` become
