@@ -144,7 +144,7 @@ const GROUPS = {
   ],
   'a term behind a list marker': [
     ['- :: T\n  :  D', 'T', TERM], ['- :: T\n  :  D', ':', DEFINITION], ['1. :: T\n   :  D', 'T', TERM], ['- - :: T\n    :  D', ':', DEFINITION],
-    ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION],
+    ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION], ['> 1. :: T\n>    : D', ':', DEFINITION],
     ['- :: T\n  more\n  :  D', 'more', null], ['- :: T\n- c', 'c', null], ['- :: T\n- c', '-', MARK], ['- :: T\n\n# H', 'H', HEAD],
     ['- :: T\n   more\n  : D', '   more', TERM], ['- :: T\n   more\n  : D', ':', DEFINITION], ['- :: T\n   : D', '   : D', TERM], ['- :: T\n   :: U', '   :: U', TERM],
     ['1. :: T\n   : D', ':', DEFINITION], ['1. :: T\n    : D', '    : D', TERM], ['1. :: T\n  : D', ': D', null], ['- :: T\n   - x', '-', MARK], ['- :: T\n   - x', 'x', null],
@@ -170,7 +170,7 @@ const GROUPS = {
     ['- a\n+\n# H', 'H', HEAD], ['- a\n+\n= H', 'H', HEAD], ['- a\n+\n%% c\n# H', 'H', HEAD], ['> a\n+\n# H', 'H', HEAD], ['1. a\n+\n## H', 'H', HEAD],
     ...['- x', '1. x', 'iv. x', '-{.c} x'].map((item) => [`- a\n+\n# H\n  ${item}\n  ${item}`, item.match(/^[^ {]+/)[0], MARK]),
     ...['more', 'A. x', ': D'].map((text) => [`- a\n+\n# H\n  ${text}`, `  ${text}`, HEAD]), ['> a\n+\n# H\n  - x', '  - x', HEAD],
-    ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
+    ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n+\n# H', '# H', null], ['- a\n+\n+\n# H\n\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
     ['- a\n+\ntext\n# H', '# H', null], ['- a\n+\n  # H', '# H', null], ['- a\n  - b\n  +\n  # H', '# H', null],
   ],
   'a caption below an indented host': [
@@ -181,6 +181,11 @@ const GROUPS = {
     ...['  ::: figure\n  x\n:::', '  ::: figure\n  x\n::::', '  ::: figure\n  x\n    :::', '  :::: figure\n  x\n  :::\n  :::\n::::', '  ::: >\n  x\n:::']
       .flatMap((host) => [[`${host}\n^ Cap`, 'Cap', CAPTION], [`${host}\n^ Cap\n\n[r]: /u`, '[r]:', 'constant.other.reference.link.carve']]),
     ['  :::: figure\n  x\n  :::\n  ::::\n^ Cap', '^ Cap', null],
+    // A fence inside the group runs to its own closer, also over a line left of it.
+    ...['figure', '>'].flatMap((kind) => [':::', '::::', 'foo'].map((line) => [`  ::: ${kind}\n  \`\`\`\n${line}\n  \`\`\`\n:::\n\n# H`, 'H', HEAD])),
+    ['::: figure\n  ```\n:::\n  ```\n:::\n\n# H', 'H', HEAD],
+    ...['![a](u)', '| a |', '> q', '```\nx\n```', '::: figure\nx\n:::'].flatMap((host) => [[`${host}\n\n^ Cap`, '^ Cap', null], [`${host}\n\n^ Cap\n\n# H`, 'H', HEAD]]),
+    ['![a](u)\nmore\n\n^ Cap', '^ Cap', null], ['![a](u)\nmore\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'], ['- ![a](u)\n\n  ^ Cap', '^ Cap', null],
     ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'H', HEAD], ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'],
     ...['```=html\nx\n```', '  ```=html\n  x\n  ```', '- ```=html\n  x\n  ```\n '].map((host) => [`${host}\n^ Cap`, '^ Cap', null]),
     ['p\n  ![a](u)\n^ Cap', '^ Cap', null], ['  ![a](u)\n# H', '# H', null], ['![a](u)\n# H', '# H', null], ['  $$`x`\n# H', '# H', null], ['- a\n\n  ```\n  y\n  ```\n^ Cap', '^ Cap', null],
@@ -195,7 +200,8 @@ for (const [name, cases] of Object.entries(GROUPS)) {
 }
 
 test('a brace block in a heading is text', () => {
-  const texts = ['See (draft)', 'path/', 'a/b/', 'a*b*', 'a*', '*a', 'a`', 'a]', '10:30:', 'a:heart:', '(:a:)', '{x}', '<x>', '[a](u v)', '{=a+}', '^a^', '_a_', '~a~']
+  const texts = ['See (draft)', 'path/', 'a/b/', 'a*b*', 'a*', '*a', 'a`', 'a]', '10:30:', 'a:heart:', '(:a:)', '{x}', '<x>', '[a](u v)', '{=a+}', '^a^', '_a_', '~a~',
+    '\\[x]', '\\[a](u)', '!\\[x](u)', '\\<http://a.b>', '\\:heart:', '\\{+a+}', 'x](u)', '<12:30>', '<a@b>', '{++}', '{*a*']
   for (const source of ['# Head {#id}', ...texts.map((text) => `# ${text}{.c}`)]) {
     const list = tokens(source)
     assert.ok(!list.some((token) => token.scopes.some((scope) => /\.tag\.|attribute/.test(scope))), JSON.stringify(list))
@@ -217,6 +223,8 @@ test('long lines of the new patterns tokenize in linear time', () => {
     'open brace blocks': (n) => 'a ' + '{a=" '.repeat(n),
     'reference title': (n) => '[r]: /u "' + 'a'.repeat(n),
     'markers behind a marker': (n) => '- ' + '1. '.repeat(n),
+    'task boxes behind a marker': (n) => '- ' + '1. [x] '.repeat(n / 2),
+    'open braces in a heading': (n) => '# ' + '{'.repeat(n * 2),
     'marker attributes behind a marker': (n) => '- 1.{' + ' .a'.repeat(n),
     'a long language tag': (n) => '| a | {:' + 'a-'.repeat(n) + '!}',
     'glued attributes in a heading': (n) => '# ' + '*x*{.c}'.repeat(n / 4),
@@ -234,5 +242,12 @@ test('long lines of the new patterns tokenize in linear time', () => {
       large = Math.min(large, time(line(8000)))
     }
     assert.ok(large < 10 * small + 20, `${name}: ${small.toFixed(1)} ms, then ${large.toFixed(1)} ms`)
+  }
+})
+
+test('a definition left or right of a quoted term column is quoted text', () => {
+  for (const source of ['> - :: T\n>    : D', '> - :: T\n>  : D']) {
+    const hits = tokens(source).filter((token) => token.text.includes(': D'))
+    assert.ok(hits.length && hits.every((token) => !token.scopes.includes(DEFINITION)), source)
   }
 })

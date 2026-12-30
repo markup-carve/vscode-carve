@@ -82,16 +82,16 @@ const hosts = [
   '::: >\nquote\n:::',
 ]
 for (const host of hosts) {
-  for (const gap of ['', '\n']) {
-    test(`a caption attaches to ${JSON.stringify(host)} with gap ${JSON.stringify(gap)}`, () => {
-      const source = host + '\n' + gap + '^ cap `x %% b` c'
-      assert.ok(covered(source, 'markup.table.caption').endsWith('^ cap `x %% b` c'))
-      assert.ok(covered(source, 'markup.raw.inline.content').endsWith('x %% b'))
+  test(`a caption attaches to ${JSON.stringify(host)}`, () => {
+    const source = host + '\n^ cap `x %% b` c'
+    assert.ok(covered(source, 'markup.table.caption').endsWith('^ cap `x %% b` c'))
+    assert.ok(covered(source, 'markup.raw.inline.content').endsWith('x %% b'))
+  })
+  for (const gap of ['\n', '\n\n']) {
+    test(`a blank line ends the caption slot after ${JSON.stringify(host)}: ${JSON.stringify(gap)}`, () => {
+      assert.ok(!covered(host + '\n' + gap + '^ cap', 'markup.table.caption').includes('^ cap'))
     })
   }
-  test(`two blank lines end the caption slot after ${JSON.stringify(host)}`, () => {
-    assert.ok(!covered(host + '\n\n\n^ cap', 'markup.table.caption').includes('^ cap'))
-  })
 }
 for (const source of [
   'prose\n^ cap',
@@ -105,14 +105,14 @@ for (const source of [
   test(`unpaired marker stays prose in ${JSON.stringify(source)}`, () => {
     assert.ok(!covered(source, 'markup.table.caption').includes('^ cap'))
     assert.ok(!covered(source, 'markup.table.caption').includes('^ second'))
-    if (source.includes('^ first')) assert.ok(covered(source, 'markup.table.caption').includes('^ first'))
+    if (source.includes('^ first')) assert.equal(covered(source, 'markup.table.caption').includes('^ first'), !source.includes('\n\n'))
   })
 }
 for (const prefix of ['> ', '> > ']) {
   for (const gap of ['', prefix + '\n']) {
-    test(`quoted image keeps the caption in ${JSON.stringify(prefix)} with gap ${JSON.stringify(gap)}`, () => {
+    test(`a quoted image takes only a caption directly below in ${JSON.stringify(prefix)} with gap ${JSON.stringify(gap)}`, () => {
       const source = prefix + '![a](i.png)\n' + gap + prefix + '^ cap'
-      assert.ok(covered(source, 'markup.table.caption').includes('^ cap'))
+      assert.equal(covered(source, 'markup.table.caption').includes('^ cap'), gap === '')
     })
   }
 }
@@ -152,10 +152,10 @@ test('a prose colon run leaves the figure closer reachable', () => {
   assert.ok(covered(source, 'markup.table.caption').includes('^ cap'))
 })
 
-test('quote markers retain punctuation scopes through the caption gap', () => {
+test('quote markers retain punctuation scopes below a captionable image', () => {
   const source = '> ![a](i.png)\n>\n> ^ cap'
   assert.equal(covered(source, 'punctuation.definition.quote'), '>\n>\n>')
-  assert.ok(covered(source, 'markup.table.caption').endsWith('^ cap'))
+  assert.ok(!covered(source, 'markup.table.caption').includes('^ cap'))
 })
 
 for (const opening of ['[x](u) text', '`code` text', '_em_ text', '\\* text']) {
@@ -194,8 +194,8 @@ test('indented prose keeps its inline footnote scope', () => {
 })
 
 for (const gap of ['', '\n', '  \n']) {
-  test(`a list image permits one blank caption gap: ${JSON.stringify(gap)}`, () => {
-    assert.ok(covered('- ![a](i.png)\n' + gap + '  ^ cap', 'markup.table.caption').includes('^ cap'))
+  test(`a list image takes only a caption directly below: ${JSON.stringify(gap)}`, () => {
+    assert.equal(covered('- ![a](i.png)\n' + gap + '  ^ cap', 'markup.table.caption').includes('^ cap'), gap === '')
   })
 }
 for (const host of ['![a](i.png)', '| a |', '```js\n  code\n  ```']) {
