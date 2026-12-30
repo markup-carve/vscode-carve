@@ -122,8 +122,7 @@ for (const { name, theme, grammar } of themes) {
     // from a div opener is on the div alone: only the marks are colored.
     const prose = /^(?:source|meta)\.|^markup\.(?:table|list|quote|citation|other\.div)/
     const plain = new Set()
-    // A fence that closes right above the closer of a Carve fence keeps the rest of the file raw.
-    const demo = readFileSync(join(root, 'examples/demo.crv'), 'utf8').replace(/^````carve\n[^]*?^````\n/m, '')
+    const demo = readFileSync(join(root, 'examples/demo.crv'), 'utf8')
     const sources = [demo,
       ...json('tools/conformance-0.2.json').examples.map((example) => example.input), ...CONSTRUCTS.map(([source]) => source)]
     for (const source of sources) {
