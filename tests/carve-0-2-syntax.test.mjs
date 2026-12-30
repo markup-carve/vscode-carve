@@ -272,8 +272,9 @@ for (const above of ['- a\n', '1. a\n', '- a\n  - b\n', '- a\n\n  b\n', '- ```\n
   })
 }
 
-test('a caption keeps its slot below one blank line and loses it below two', () => {
-  assert.ok(hasScope('> q\n\n^ cap\n', 'markup.table.caption'))
+test('a caption stands directly below its block', () => {
+  assert.ok(hasScope('> q\n^ cap\n', 'markup.table.caption'))
+  assert.ok(!hasScope('> q\n\n^ cap\n', 'markup.table.caption'))
   assert.ok(!hasScope('> q\n\n\n^ cap\n', 'markup.table.caption'))
 })
 

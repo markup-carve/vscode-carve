@@ -59,6 +59,10 @@ A TextMate rule sees one line at a time, so a few shapes color differently from 
 |---------|---------|-------------|
 | `carve.lsp.enabled` | `true` | Enable the Carve language server. |
 | `carve.trace.server` | `"off"` | Trace VS Code ↔ language-server communication (`off`/`messages`/`verbose`) in the output channel, for debugging. |
+| `carve.pdf.crv2pdfPath` | `""` | Path to the crv2pdf executable for **Carve: Export to PDF**. Empty looks it up on `PATH`. |
+| `carve.pdf.browserPath` | `""` | Chrome, Chromium or Edge executable that prints the PDF when crv2pdf is not available. Empty searches the common locations and `PATH`. |
+| `carve.pdf.paperSize` | `"A4"` | Paper size when a browser prints the PDF: `A4`, `Letter` or `Legal`. |
+| `carve.pdf.margins` | `"default"` | Page margins when a browser prints the PDF: `default`, `none`, `narrow` or `wide`. |
 | `carve.preview.mentionUrl` | `""` | URL template for `@mention` links in the preview; `{name}` is replaced (e.g. `https://example.com/u/{name}`). Empty renders mentions as plain text. |
 | `carve.preview.tagUrl` | `""` | URL template for `#tag` links in the preview; `{name}` is replaced. Empty renders tags as plain text. |
 | `carve.preview.headingShift` | `0` | Move every heading down this many levels (0 to 5) in the preview and the HTML export, for a page that writes its own title as the `<h1>`: with `1`, `=` renders as `<h2>`. Ids and links do not change. This is the Carve render option `headingShift`. |

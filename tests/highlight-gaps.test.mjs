@@ -54,6 +54,11 @@ const BOX = 'punctuation.definition.checkbox.carve'
 const state = (name) => `constant.language.checkbox.${name}.carve`
 const TERM = 'entity.name.tag.definition.term.carve'
 const TITLE = 'string.quoted.double.link-title.carve'
+const INCLUDE = 'meta.directive.include.carve'
+const HEAD = 'entity.name.section.carve'
+const CAPTION = 'string.unquoted.caption.carve'
+const MARK = 'punctuation.definition.list.begin.carve'
+const DEFINITION = 'markup.list.definition.carve'
 const LINK = (side) => `punctuation.definition.link.${side}.carve`
 
 const GROUPS = {
@@ -112,6 +117,81 @@ const GROUPS = {
     ['a {#b .c}', '#b', null], ['a {#b}', '#b', null], ['[a]{.c}', '.c', CLASS],
     ['a #b', 'b', 'constant.other.symbol.tag.carve'],
   ],
+  'attribute values and language tags': [
+    ['| a | {:longlanguage}\n^ Cap', 'Cap', CAPTION], ['| a | {:longlanguage}', '|', PIPE],
+    ['| a | {title=a\u00a0b}\n^ Cap', 'Cap', CAPTION], ['| a | {title=a\u00a0b}', 'title', 'entity.other.attribute-name.carve'],
+    ['[x]{:longlanguage-abcdefghij}', ':longlanguage-abcdefghij', 'entity.other.attribute-name.language.carve'],
+    ['-{:longlanguage} b', '-', MARK],
+    ['| a | {:a-}', '{:a-}', null], ['| a | {title=a\tb}', '{title', null],
+  ],
+  'an include below a plus': [
+    ['- x\n+\n{{ a.crv }} y\n{{ b.crv }}', 'b.crv', null], ['- x\n+\n{{ a.crv }} y\n%% c\n{{ b.crv }}', 'b.crv', null],
+    ['> x\n+\n{{ a.crv }}', 'a.crv', INCLUDE],
+    ['- x\n+\n{{ a.crv }}\n{{ b.crv }}', 'b.crv', INCLUDE], ['- x\n+\n%% c\n{{ a.crv }}', 'a.crv', INCLUDE],
+    ['- x\n+\n%% #region-x\n{{ a.crv }}', 'a.crv', INCLUDE], ['- x\n+\n%% #region-x\n  {{ a.crv }}', 'a.crv', null],
+  ],
+  'a comment that is no region marker': [
+    ...['#region-x', '#regionx', '#region', '#region a b', '#region é', '#region -a', '#region 1', '#region.x', '#endregion a b', '#Region a']
+      .map((marker) => [`p\n%% ${marker}\n# H`, '# H', null]),
+    ...['#region x', '#region\tx ', '#endregion', '#endregion ', '#endregion x', ' #region a-b'].map((marker) => [`p\n%% ${marker}\n# H`, 'H', HEAD]),
+  ],
+  'one title and one attribute block per definition': [
+    ['[r]: /u\n  "A"\n  "B" {.n}', '.n', null], ['[r]: /u\n  "A" {.n}\n  {.m}', '.m', null],
+    ['[r]: /u {.c}\n  "B"', 'B', null], ['[r]: /u "A"\n  {.c}\n  {.d}', '.d', null], ['[r]: /u\n  {.c}\n  {.d}', '.d', null],
+    ['[r]: /{id}\n  "T"', '"T"', TITLE], ['[r]: /{id}\n  "T"\n  {.c}', '.c', CLASS], ['[r]: /{id}\n  {.c}', '.c', CLASS],
+    ['[r]: {id}\n  "T"', '"T"', TITLE], ['[r]: /u\n  "A" {.n}', '.n', CLASS], ['[r]: /u  \n  "T"  ', '"T"', TITLE],
+    ['[r]: /{id}\n# H', 'H', HEAD], ['[r]: /u\n[s]: /v\n  "T"', '"T"', TITLE],
+  ],
+  'a term behind a list marker': [
+    ['- :: T\n  :  D', 'T', TERM], ['- :: T\n  :  D', ':', DEFINITION], ['1. :: T\n   :  D', 'T', TERM], ['- - :: T\n    :  D', ':', DEFINITION],
+    ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION], ['> 1. :: T\n>    : D', ':', DEFINITION], ['> > - :: T\n> >   :  D', ':', DEFINITION], ['> > - :: T\n> >   :  D\n> >\n> > # H', 'H', HEAD], ['> 10000. :: T\n>        :  D', ':', DEFINITION],
+    ['- :: T\n  more\n  :  D', 'more', null], ['- :: T\n- c', 'c', null], ['- :: T\n- c', '-', MARK], ['- :: T\n\n# H', 'H', HEAD],
+    ['- :: T\n   more\n  : D', '   more', TERM], ['- :: T\n   more\n  : D', ':', DEFINITION], ['- :: T\n   : D', '   : D', TERM], ['- :: T\n   :: U', '   :: U', TERM],
+    ['1. :: T\n   : D', ':', DEFINITION], ['1. :: T\n    : D', '    : D', TERM], ['1. :: T\n  : D', ': D', null], ['- :: T\n   - x', '-', MARK], ['- :: T\n   - x', 'x', null],
+    ['- :: T\n\n  : D', ':', DEFINITION], ['- ::T', '::T', null], ['- :  D', ':  D', null], ['- :: T\n  :  D\n\n  p', 'p', null],
+  ],
+  'a list marker behind a marker': [
+    ['- -{.c} b', '-', MARK], ['- -{.c} b', '.c', CLASS], ['- - -{.c} b', '-', MARK], ['- -{.c} [x] b', 'x', state('done')],
+    ...['1.', '1)', 'a.', 'a)', 'iv.', '.'].flatMap((marker) => [[`- ${marker} b`, marker, MARK], [`- ${marker}{.c} b`, marker, MARK]]),
+    ['1. - b', '-', MARK], ['1. -{.c} b', '.c', CLASS], ['-{.c} - b', '-', MARK], ['- 1. - b', '-', MARK], ['- [x] - b', '-', MARK],
+    ['> - 1.{.c} b', '1.', MARK], ['[^a]: - b', '-', MARK], [':: T\n:  1. b', '1.', MARK], ['::: note\n- -{.c} b\n:::', '-', MARK],
+    // C2-B-036, C2-B-040 and C2-B-043 decide what is a marker.
+    ...['A. Smith', 'IV. x', 'civil. law', 'civil) law', 'iiii. x', 'MIX. x', '1234567890. x', '. . . and then silence', '. . x'].map((text) => [`- ${text}`, text, null]),
+    ...['A.  x', 'A) x', 'IV.  x', 'mix. x', 'iv) x', 'm. x', '12. x', '. 1. . x', 'A.{.c}  x'].map((text) => [`- ${text}`, text.match(/^[^ {]+/)[0], MARK]),
+    ['- 1. A. x', 'A. x', null], ['- -{} b', '-{} b', null], ['- a -{.c} b', 'a -', null], ['- 1.b', '1.b', null], ['- -{.c} b\n- d', 'd', null],
+  ],
+  'attributes glued to inline markup in a heading': [
+    ...['*x*', '/x/', '`x`', '[x]', '[x](u)', '{*x*}', '![a](u)', '$`x`', '<http://x.y>', ':term[a]'].map((host) => [`# ${host}{.c}`, '.c', CLASS]),
+    ...['{^x^}', '{,x,}', '{+x+}', '{-x-}', '{=x=}', '{_x_}', '{~x~}', ':heart:', '<a@b.c>', '[x][r]', '^[x]', '[x](u "t t")', '*a /b/*', '/a (b)/', 'x *y z*', '`` a ``', 'x{^2^}'].map((host) => [`# ${host}{.c}`, '.c', CLASS]),
+    ['# *x*{.c}{.d}', '.d', CLASS], ['# *x*{t="}"} y', '"}"', 'string.quoted.double.attribute.carve'], ['# *x*{.c} y', ' y', 'entity.name.section.carve'],
+    ['# *x*{.c}', '{', BEGIN], ['- # *x*{.c}', '.c', CLASS],
+  ],
+  'a heading that a plus attaches': [
+    ['- a\n+\n# H', 'H', HEAD], ['- a\n+\n= H', 'H', HEAD], ['- a\n+\n%% c\n# H', 'H', HEAD], ['> a\n+\n# H', 'H', HEAD], ['1. a\n+\n## H', 'H', HEAD],
+    ...['- x', '1. x', 'iv. x', '-{.c} x'].map((item) => [`- a\n+\n# H\n  ${item}\n  ${item}`, item.match(/^[^ {]+/)[0], MARK]),
+    ...['more', 'A. x', ': D'].map((text) => [`- a\n+\n# H\n  ${text}`, `  ${text}`, HEAD]), ['> a\n+\n# H\n  - x', '  - x', HEAD],
+    ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n+\n# H', '# H', null], ['- a\n+\n+\n- b\n- c', '-', 'markup.list.unnumbered.carve'], ['1. a\n+\n+\ntext\n2. b', '2.', 'markup.list.numbered.carve'], ['- a\n+\n+\n# H\n\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
+    ['- a\n+\ntext\n# H', '# H', null], ['- a\n+\n  # H', '# H', null], ['- a\n  - b\n  +\n  # H', '# H', null],
+  ],
+  'a caption below an indented host': [
+    ...['```\n  y\n  ```', '```js\n  y\n  ```', '![a](u)', '| a |', '$$`x`', '> q', '::: figure\n  x\n  :::'].flatMap((host) => [
+      [`  ${host}\n^ Cap`, 'Cap', CAPTION], [`  ${host}\n  ^ Cap`, 'Cap', CAPTION], ['```\nx\n```\n  ' + host + '\n^ Cap', 'Cap', CAPTION],
+      ['::: note\n  ' + host + '\n^ Cap\n:::', 'Cap', CAPTION], ...(/^[>!$]/.test(host) ? [] : [[`  ${host}\n# H`, 'H', HEAD]]), [`  ${host}\n\n- b`, '-', MARK],
+    ]),
+    ...['  ::: figure\n  x\n:::', '  ::: figure\n  x\n::::', '  ::: figure\n  x\n    :::', '  :::: figure\n  x\n  :::\n  :::\n::::', '  ::: >\n  x\n:::']
+      .flatMap((host) => [[`${host}\n^ Cap`, 'Cap', CAPTION], [`${host}\n^ Cap\n\n[r]: /u`, '[r]:', 'constant.other.reference.link.carve']]),
+    ['  :::: figure\n  x\n  :::\n  ::::\n^ Cap', '^ Cap', null],
+    // A fence inside the group runs to its own closer, also over a line left of it.
+    ...['figure', '>'].flatMap((kind) => [':::', '::::', 'foo'].map((line) => [`  ::: ${kind}\n  \`\`\`\n${line}\n  \`\`\`\n:::\n\n# H`, 'H', HEAD])),
+    ...['figure', '>'].map((kind) => [`::: ${kind}\n1. a\n  \`\`\`\n  x\n:::\n\n# H`, 'H', HEAD]),
+    // A line of quote marks alone still belongs to the quote above the caption.
+    ...['> q', '> | a |', '> ![a](u)', '> ```\n> x\n> ```'].flatMap((quote) => [[`${quote}\n>\n^ Cap`, 'Cap', CAPTION], [`${quote}\n>\n\n^ Cap`, '^ Cap', null]]),
+    ...['![a](u)', '| a |', '> q', '```\nx\n```', '::: figure\nx\n:::'].flatMap((host) => [[`${host}\n\n^ Cap`, '^ Cap', null], [`${host}\n\n^ Cap\n\n# H`, 'H', HEAD]]),
+    ['![a](u)\nmore\n\n^ Cap', '^ Cap', null], ['![a](u)\nmore\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'], ['- ![a](u)\n\n  ^ Cap', '^ Cap', null],
+    ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'H', HEAD], ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'],
+    ...['```=html\nx\n```', '  ```=html\n  x\n  ```', '- ```=html\n  x\n  ```\n '].map((host) => [`${host}\n^ Cap`, '^ Cap', null]),
+    ['p\n  ![a](u)\n^ Cap', '^ Cap', null], ['  ![a](u)\n# H', '# H', null], ['![a](u)\n# H', '# H', null], ['  $$`x`\n# H', '# H', null], ['- a\n\n  ```\n  y\n  ```\n^ Cap', '^ Cap', null],
+  ],
   'an escaped space': [['a\\ b', '\\ ', 'constant.character.escape.carve']],
 }
 
@@ -121,9 +201,17 @@ for (const [name, cases] of Object.entries(GROUPS)) {
   })
 }
 
+test('attributes behind a link with brackets in its text are attributes', () => {
+  for (const host of ['[![x](y)](z)', 'a [x [y] z](u)']) check(`# ${host}{.c}`, '.c', 'entity.other.attribute-name.class.carve')
+})
+
 test('a brace block in a heading is text', () => {
-  const list = tokens('# Head {#id}')
-  assert.ok(!list.some((token) => token.scopes.some((scope) => /\.tag\.|attribute/.test(scope))), JSON.stringify(list))
+  const texts = ['See (draft)', 'path/', 'a/b/', 'a*b*', 'a*', '*a', 'a`', 'a]', '10:30:', 'a:heart:', '(:a:)', '{x}', '<x>', '[a](u v)', '{=a+}', '^a^', '_a_', '~a~',
+    '\\[x]', '\\[a](u)', '!\\[x](u)', '\\<http://a.b>', '\\:heart:', '\\{+a+}', 'x](u)', '<12:30>', '<a@b>', '{++}', '{*a*']
+  for (const source of ['# Head {#id}', ...texts.map((text) => `# ${text}{.c}`)]) {
+    const list = tokens(source)
+    assert.ok(!list.some((token) => token.scopes.some((scope) => /\.tag\.|attribute/.test(scope))), JSON.stringify(list))
+  }
 })
 
 test('long lines of the new patterns tokenize in linear time', () => {
@@ -140,6 +228,14 @@ test('long lines of the new patterns tokenize in linear time', () => {
     'include openers': (n) => '{{ a '.repeat(n),
     'open brace blocks': (n) => 'a ' + '{a=" '.repeat(n),
     'reference title': (n) => '[r]: /u "' + 'a'.repeat(n),
+    'markers behind a marker': (n) => '- ' + '1. '.repeat(n),
+    'task boxes behind a marker': (n) => '- ' + '1. [x] '.repeat(n / 2),
+    'open braces in a heading': (n) => '# ' + '{'.repeat(n * 2),
+    'marker attributes behind a marker': (n) => '- 1.{' + ' .a'.repeat(n),
+    'a long language tag': (n) => '| a | {:' + 'a-'.repeat(n) + '!}',
+    'glued attributes in a heading': (n) => '# ' + '*x*{.c}'.repeat(n / 4),
+    'open glued attributes in a heading': (n) => '# ' + '*{.c '.repeat(n),
+    'a long region name': (n) => '%% #region ' + 'a'.repeat(n) + ' !',
     'marker attributes': (n) => '-{' + ' .a'.repeat(n),
   }
   for (const [name, line] of Object.entries(shapes)) {
@@ -152,5 +248,12 @@ test('long lines of the new patterns tokenize in linear time', () => {
       large = Math.min(large, time(line(8000)))
     }
     assert.ok(large < 10 * small + 20, `${name}: ${small.toFixed(1)} ms, then ${large.toFixed(1)} ms`)
+  }
+})
+
+test('a definition left or right of a quoted term column is quoted text', () => {
+  for (const source of ['> - :: T\n>    : D', '> - :: T\n>  : D']) {
+    const hits = tokens(source).filter((token) => token.text.includes(': D'))
+    assert.ok(hits.length && hits.every((token) => !token.scopes.includes(DEFINITION)), source)
   }
 })

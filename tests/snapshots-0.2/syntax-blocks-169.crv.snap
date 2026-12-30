@@ -6,6 +6,4 @@
 #          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >
 >^ cap
-#^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
-# ^ source.carve markup.table.caption.carve
-#  ^^^ source.carve markup.table.caption.carve string.unquoted.caption.carve
+#^^^^^^ source.carve
