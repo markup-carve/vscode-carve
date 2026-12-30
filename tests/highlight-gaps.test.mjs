@@ -215,9 +215,10 @@ test('a brace block in a heading is text', () => {
 })
 
 test('long lines of the new patterns tokenize in linear time', () => {
-  const time = (line) => {
+  const time = (source) => {
     const start = performance.now()
-    grammar.tokenizeLine(line, tm.INITIAL)
+    let stack = tm.INITIAL
+    for (const line of source.split('\n')) stack = grammar.tokenizeLine(line, stack).ruleStack
     return performance.now() - start
   }
   const shapes = {
@@ -235,6 +236,10 @@ test('long lines of the new patterns tokenize in linear time', () => {
     'a long language tag': (n) => '| a | {:' + 'a-'.repeat(n) + '!}',
     'glued attributes in a heading': (n) => '# ' + '*x*{.c}'.repeat(n / 4),
     'open glued attributes in a heading': (n) => '# ' + '*{.c '.repeat(n),
+    'a long colon run': (n) => ':'.repeat(n) + ' x',
+    'a long colon run in a figure': (n) => '::: figure\n' + ':'.repeat(n) + ' x',
+    'a long colon run in an indented figure': (n) => '  ::: figure\n  ' + ':'.repeat(n) + ' x',
+    'a long colon run in a note': (n) => '::: note\n' + ':'.repeat(n) + ' x',
     'a long region name': (n) => '%% #region ' + 'a'.repeat(n) + ' !',
     'marker attributes': (n) => '-{' + ' .a'.repeat(n),
   }
