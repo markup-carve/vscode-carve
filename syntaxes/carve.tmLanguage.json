@@ -1273,7 +1273,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -1649,7 +1648,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -1704,7 +1702,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -2136,7 +2133,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -2512,7 +2508,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -2567,7 +2562,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -3032,7 +3026,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -3403,7 +3396,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -8327,7 +8319,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -8683,7 +8674,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -8733,7 +8723,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -9916,7 +9905,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -10653,7 +10641,6 @@
                 {
                   "begin": "\\G[ \\t]*(?=\\S)",
                   "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-                  "applyEndPatternLast": true,
                   "patterns": [
                     {
                       "include": "#code-blocks-in-colon-container-3"
@@ -10736,7 +10723,6 @@
                 {
                   "begin": "\\G[ \\t]*(?=\\S)",
                   "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-                  "applyEndPatternLast": true,
                   "patterns": [
                     {
                       "include": "#code-blocks-in-colon-container-4"
@@ -10819,7 +10805,6 @@
                 {
                   "begin": "\\G[ \\t]*(?=\\S)",
                   "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-                  "applyEndPatternLast": true,
                   "patterns": [
                     {
                       "include": "#code-blocks-in-colon-container-5"
@@ -10902,7 +10887,6 @@
                 {
                   "begin": "\\G[ \\t]*(?=\\S)",
                   "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-                  "applyEndPatternLast": true,
                   "patterns": [
                     {
                       "include": "#code-blocks-in-long-colon-container"
@@ -11269,7 +11253,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -11625,7 +11608,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -11675,7 +11657,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
@@ -12095,7 +12076,6 @@
             {
               "begin": "\\G(?=[ \\t]*\\S)",
               "end": "(?=^(?:> ?)*[ \\t]*(?:\\^ +|$))|(?=^(?!\\G))|$(?<=^(?:> ?)*[ \\t]*\\n)",
-              "applyEndPatternLast": true,
               "patterns": [
                 {
                   "include": "#code-fence-on-quote-marker-line"
