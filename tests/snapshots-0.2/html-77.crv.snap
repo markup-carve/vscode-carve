@@ -2,13 +2,15 @@
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^^^^^^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+#    ^^^^ source.carve meta.attributes.carve
+#        ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 #         ^^^^^ source.carve
 #              ^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 #               ^ source.carve meta.span.inline.carve string.other.span.carve
 #                ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#                 ^ source.carve meta.attributes.carve
+#                 ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                  ^^^^ source.carve meta.attributes.carve support.constant.attribute.carve
 #                      ^ source.carve meta.attributes.carve
 #                       ^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#                         ^ source.carve meta.attributes.carve
+#                         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve

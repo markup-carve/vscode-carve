@@ -4,4 +4,6 @@
 #            ^^ source.carve constant.character.escape.carve
 #              ^^^^^ source.carve
 #                   ^^ source.carve constant.character.escape.carve
-#                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#                     ^^^^^^ source.carve
+#                           ^^ source.carve constant.character.escape.carve
+#                             ^^^^^^^^^^^^^^^^^^^^ source.carve

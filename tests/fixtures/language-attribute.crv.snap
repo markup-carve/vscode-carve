@@ -2,37 +2,38 @@
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^ source.carve meta.attributes.carve entity.other.attribute-name.language.carve
-#       ^ source.carve meta.attributes.carve
+#       ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >{:fr}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^ source.carve meta.attributes.carve entity.other.attribute-name.language.carve
-#    ^ source.carve meta.attributes.carve
+#    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >Para
 #^^^^^ source.carve
 >
 >- {:fr} item
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^^^^^^^^ source.carve
+#  ^^^^^ source.carve
+#       ^^^^^^ source.carve
 >
 >[y]{:zh-Hant .hl}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.language.carve
 #            ^ source.carve meta.attributes.carve
 #             ^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                ^ source.carve meta.attributes.carve
+#                ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[z]{:}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^ source.carve meta.attributes.carve entity.other.attribute-name.language.carve
-#     ^ source.carve meta.attributes.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >

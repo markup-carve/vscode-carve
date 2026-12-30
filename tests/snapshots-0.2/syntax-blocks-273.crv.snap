@@ -1,5 +1,5 @@
 >{valigns="top,bottom" aligns="left,right"}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #        ^ source.carve meta.attributes.carve
 #         ^^^^^^^^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
@@ -7,7 +7,7 @@
 #                      ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #                            ^ source.carve meta.attributes.carve
 #                             ^^^^^^^^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#                                         ^ source.carve meta.attributes.carve
+#                                         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >|= A |={?^} B |
 #^^ source.carve markup.table.row.carve keyword.operator.table.header.carve
 #  ^^^ source.carve markup.table.row.carve

@@ -1,11 +1,14 @@
 >> Roses are red,\ 
 #^ source.carve markup.quote.carve punctuation.definition.quote.carve
 # ^ source.carve markup.quote.carve
-#  ^^^^^^^^^^^^^^^^^ source.carve markup.quote.carve
+#  ^^^^^^^^^^^^^^ source.carve markup.quote.carve
+#                ^^ source.carve markup.quote.carve constant.character.escape.carve
 >> violets are blue,\  	
 #^ source.carve markup.quote.carve punctuation.definition.quote.carve
 # ^ source.carve markup.quote.carve
-#  ^^^^^^^^^^^^^^^^^^^^^^ source.carve markup.quote.carve
+#  ^^^^^^^^^^^^^^^^^ source.carve markup.quote.carve
+#                   ^^ source.carve markup.quote.carve constant.character.escape.carve
+#                     ^^^ source.carve markup.quote.carve
 >> sugar is sweet.
 #^ source.carve markup.quote.carve punctuation.definition.quote.carve
 # ^ source.carve markup.quote.carve

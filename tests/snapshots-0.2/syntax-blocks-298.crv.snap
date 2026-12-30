@@ -1,5 +1,5 @@
 >{#a .intro data-v=1}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
 #   ^ source.carve meta.attributes.carve
 #    ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
@@ -7,7 +7,7 @@
 #           ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #                 ^ source.carve meta.attributes.carve
 #                  ^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#                   ^ source.carve meta.attributes.carve
+#                   ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >::: warning "Read first" [upgrade] {#up .wide data-v=2}
 #^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
 #   ^ source.carve markup.other.div.carve
@@ -17,7 +17,7 @@
 #                        ^ source.carve markup.other.div.carve
 #                         ^^^^^^^^^ source.carve markup.other.div.carve entity.name.label.carve
 #                                  ^ source.carve markup.other.div.carve
-#                                   ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                   ^ source.carve markup.other.div.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                                    ^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.id.carve
 #                                       ^ source.carve markup.other.div.carve meta.attributes.carve
 #                                        ^^^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.class.carve
@@ -25,7 +25,7 @@
 #                                              ^^^^^^ source.carve markup.other.div.carve meta.attributes.carve entity.other.attribute-name.carve
 #                                                    ^ source.carve markup.other.div.carve meta.attributes.carve
 #                                                     ^ source.carve markup.other.div.carve meta.attributes.carve string.unquoted.attribute.carve
-#                                                      ^ source.carve markup.other.div.carve meta.attributes.carve
+#                                                      ^ source.carve markup.other.div.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >Body
 #^^^^^ source.carve
 >:::
@@ -37,9 +37,9 @@
 #         ^ source.carve markup.raw.block.fenced.code.carve
 #          ^^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve string.quoted.double.carve
 #                    ^ source.carve markup.raw.block.fenced.code.carve
-#                     ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve
+#                     ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                      ^^^^^^^^^^^^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                                  ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve
+#                                  ^ source.carve markup.raw.block.fenced.code.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >x = 1
 #^^^^^^ source.carve markup.raw.block.fenced.code.carve
 >```

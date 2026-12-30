@@ -30,13 +30,13 @@
 # ^ source.carve markup.quote.carve
 #  ^^ source.carve markup.quote.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #    ^ source.carve markup.quote.carve markup.list.definition.term.carve
-#     ^^^^^ source.carve markup.quote.carve
+#     ^^^^ source.carve markup.quote.carve entity.name.tag.definition.term.carve
 >> : body
 #^ source.carve markup.quote.carve punctuation.definition.quote.carve
 # ^ source.carve markup.quote.carve
 #  ^ source.carve markup.quote.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #   ^ source.carve markup.quote.carve markup.list.definition.carve
-#    ^^^^^ source.carve markup.quote.carve
+#    ^^^^ source.carve markup.quote.carve
 >
 >> ::: note
 #^ source.carve markup.quote.carve punctuation.definition.quote.carve

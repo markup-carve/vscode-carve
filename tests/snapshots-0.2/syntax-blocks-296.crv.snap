@@ -3,15 +3,10 @@
 #    ^ source.carve meta.link.reference.definition.carve
 #     ^^^^ source.carve meta.link.reference.definition.carve markup.underline.link.carve
 >  "Title"
-#^^ source.carve
-#  ^ source.carve punctuation.definition.smartquote.carve
-#   ^^^^^ source.carve
-#        ^ source.carve punctuation.definition.smartquote.carve
+#^^ source.carve meta.link.reference.definition.carve
+#  ^^^^^^^ source.carve meta.link.reference.definition.carve string.quoted.double.link-title.carve
 >  {.c}
-#^^ source.carve
-#  ^ source.carve meta.attributes.carve
-#   ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#     ^ source.carve meta.attributes.carve
+#^^^^^^^ source.carve
 >
 >See [a].
 #^^^^^^^^^ source.carve

@@ -1,56 +1,60 @@
 >a {.c} b
-#^^^^^^^^^ source.carve
+#^^ source.carve
+#  ^^^^ source.carve
+#      ^^^ source.carve
 >
 >a{.c}
-#^^^^^^ source.carve
+#^ source.carve
+# ^^^^ source.carve
 >
 >"q"{.c}
 #^ source.carve punctuation.definition.smartquote.carve
 # ^ source.carve
 #  ^ source.carve punctuation.definition.smartquote.carve
-#   ^^^^^ source.carve
+#   ^^^^ source.carve
 >
 >@u{k=v.w}
 #^ source.carve constant.other.symbol.mention.carve punctuation.definition.mention.carve
 # ^ source.carve constant.other.symbol.mention.carve variable.other.mention.carve
-#  ^^^^^^^^ source.carve
+#  ^^^^^^^ source.carve
 >
 >Para {.c}
-#^^^^^^^^^^ source.carve
+#^^^^^ source.carve
+#     ^^^^ source.carve
 >
 >*b*{.c}
 #^ source.carve punctuation.definition.bold.carve
 # ^ source.carve markup.bold.carve
 #  ^ source.carve punctuation.definition.bold.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#      ^ source.carve meta.attributes.carve
+#      ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[a]{.c}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#      ^ source.carve meta.attributes.carve
+#      ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >*b* {.c}
 #^ source.carve punctuation.definition.bold.carve
 # ^ source.carve markup.bold.carve
 #  ^ source.carve punctuation.definition.bold.carve
 #   ^ source.carve
-#    ^ source.carve meta.attributes.carve
+#    ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #     ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#       ^ source.carve meta.attributes.carve
+#       ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >![alt](img.png) {.x}
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^^^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#     ^^ source.carve meta.image.inline.carve
+#     ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #       ^^^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#              ^ source.carve meta.image.inline.carve
+#              ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 #               ^ source.carve
-#                ^ source.carve meta.attributes.carve
+#                ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                 ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                   ^ source.carve meta.attributes.carve
+#                   ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >

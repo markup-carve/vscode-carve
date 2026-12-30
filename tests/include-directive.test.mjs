@@ -7,13 +7,16 @@
  * that does not know the shape does not leave it alone, because the selector is
  * spelled with constructs the grammar already claims:
  *
- *     See {{ chapters/intro.crv #intro }} here.
+ *     {{ chapters/intro.crv #intro }}
  *
  * scoped `#intro` as a hashtag (`constant.other.symbol.tag.carve`) and an
  * `@key` option as a mention, so the editor said the line held a tag where it
  * holds a reference into another file. The rule ported from
  * markup-carve/carve-grammars#403 scopes the directive BY PART, and the
  * enclosing match is what keeps the tag and mention rules off the payload.
+ *
+ * In 0.2 a directive is a block line (C2-B-156): inside a sentence, a heading or
+ * a cell the braces are text and the selector is an ordinary tag (C2-N-002).
  *
  * WHY ASSERTIONS AND NOT ONLY A SNAPSHOT, as the sibling grammar tests argue: a
  * snapshot is self-consistency with a golden this repository generated from
@@ -30,6 +33,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vsctm from 'vscode-textmate'
 import oniguruma from 'vscode-oniguruma'
+import { parse } from '@markup-carve/carve'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -96,7 +100,7 @@ function anyScope(src, needle) {
   return tokensOf(src).some((token) => token.scopes.some((scope) => scope.includes(needle)))
 }
 
-const LINE = 'See {{ chapters/intro.crv #intro }} here.'
+const LINE = '{{ chapters/intro.crv #intro }}'
 
 test('the directive is a directive', () => {
   assert.ok(
@@ -132,7 +136,7 @@ test('the section selector is a section, not a hashtag', () => {
 })
 
 test('an option slot is an option, not a mention', () => {
-  const src = 'See {{ chapters/intro.crv @lang:de }} here.'
+  const src = '{{ chapters/intro.crv @lang:de }}'
   assert.ok(
     scopesOn(src, '@lang').has('variable.parameter.include.carve'),
     'the option key is not scoped as an include parameter',
@@ -159,31 +163,48 @@ test('a directive inside a code span stays code', () => {
   assert.ok(anyScope(src, 'markup.raw.inline'), 'the code span stopped being a code span')
 })
 
-test('a directive in a table cell scopes too', () => {
-  const src = '| {{ chapters/intro.crv #intro }} | b |\n'
-  assert.ok(
-    scopesOn(src, '#intro').has('entity.name.section.include.carve'),
-    'the selector in a table cell is not a section',
-  )
-  assert.ok(!anyScope(src, '.tag.carve'), 'a tag scope survives in a table cell')
+test('an option without a value and options without spaces are options', () => {
+  assert.ok(scopesOn('{{ a.php @code }}', '@code').has('variable.parameter.include.carve'))
+  const src = '{{ a.crv#s@shift:1@lines:1-8 }}'
+  assert.ok(scopesOn(src, '#s').has('entity.name.section.include.carve'))
+  assert.ok(scopesOn(src, '@lines').has('variable.parameter.include.carve'))
+  assert.ok(scopesOn(src, '1').has('constant.other.include.carve'))
 })
 
-test('a directive in a container body scopes too', () => {
-  const src = '::: note\nSee {{ chapters/intro.crv #intro }} here.\n:::\n'
-  assert.ok(
-    scopesOn(src, '#intro').has('entity.name.section.include.carve'),
-    'the selector inside a container is not a section',
-  )
-  assert.ok(!anyScope(src, '.tag.carve'), 'a tag scope survives inside a container')
-})
+for (const [where, src] of [
+  ['an indented line', '  {{ a.crv #s }}'],
+  ['a div', '::: note\n{{ a.crv #s }}\n:::'],
+  ['a list item, on its marker line', '- {{ a.crv #s }}'],
+  ['a list item, on its body column', '- x\n\n  {{ a.crv #s }}'],
+  ['a quote', '> {{ a.crv #s }}'],
+  ['a list item in a quote', '> - {{ a.crv #s }}'],
+  ['a description', ':: t\n:  {{ a.crv #s }}'],
+  ['a description in a quote', '> :: t\n> :  {{ a.crv #s }}'],
+  ['a footnote', '[^a]: {{ a.crv #s }}'],
+]) {
+  test(`a directive is one in ${where}`, () => {
+    const scopes = scopesOn(src, '#s')
+    assert.ok(scopes.has('entity.name.section.include.carve'), [...scopes].join(' '))
+  })
+}
 
-test('a directive in a footnote body scopes too', () => {
-  const src = '[^a]: see {{ chapters/intro.crv #intro }}\n'
-  assert.ok(
-    scopesOn(src, '#intro').has('entity.name.section.include.carve'),
-    'the selector inside a footnote body is not a section',
-  )
-  assert.ok(!anyScope(src, '.tag.carve'), 'a tag scope survives inside a footnote body')
+for (const [where, src] of [
+  ['a sentence', 'x {{ f.crv }} y'],
+  ['front of a sentence', '{{ f.crv }} y'],
+  ['a lazy line', 'x\n{{ f.crv }}'],
+  ['a heading', '# {{ f.crv }}'],
+  ['a table cell', '| {{ f.crv }} |'],
+  ['an inline footnote', 'a^[{{ f.crv }}]'],
+  ['a line with a trailing comment', '{{ f.crv }} %% c'],
+]) {
+  test(`the braces are text in ${where}`, () => {
+    assert.ok(!anyScope(src, 'include'), src)
+    assert.ok(!JSON.stringify(parse(src)).includes('"type":"include"'), 'the engine reads a directive')
+  })
+}
+
+test('a block below a directive is a block', () => {
+  assert.ok(anyScope('{{ a.crv }}\n# h', 'markup.heading'))
 })
 
 // The EBNF requires a `space` on each side of the payload, so the glued form is
@@ -262,7 +283,7 @@ function directiveText(src) {
 }
 
 test('a quoted option value may hold the closer pair', () => {
-  const src = '{{ ch.crv @label:"a }} more" }} end'
+  const src = '{{ ch.crv @label:"a }} more" }}'
   assert.equal(optionValue(src), '"a }} more"')
   assert.equal(directiveText(src), '{{ ch.crv @label:"a }} more" }}')
 })
@@ -271,7 +292,7 @@ test('a quoted path may hold the closer pair', () => {
   // The path half costs more when it closes early: the directive ends
   // mid-string and the option that follows goes back to the mention rule,
   // which is the shredding this whole rule exists to prevent.
-  const src = '{{ "a }} more.crv" @depth:2 }} end'
+  const src = '{{ "a }} more.crv" @depth:2 }}'
   assert.ok(
     scopesOn(src, '"a }} more.crv"').has('string.other.link.include.carve'),
     'the quoted path is not one include-path token',
@@ -280,20 +301,17 @@ test('a quoted path may hold the closer pair', () => {
   assert.ok(!anyScope(src, '.mention.carve'), 'a mention scope survives after a quoted path')
 })
 
-test('an unterminated quote still closes on the first pair', () => {
-  // Preserved deliberately: an unterminated quote opens no run, so it cannot
-  // pair with a quote further along, and a malformed directive stays text.
-  // This is the row that rules out simply letting a quoted run reach as far as
-  // it likes, so it is green on the unwidened rule too.
-  const src = '{{ ch.crv @label:"a }} more }} end'
-  assert.equal(optionValue(src), '"a')
-  assert.equal(directiveText(src), '{{ ch.crv @label:"a }}')
+test('an unterminated quote opens no run', () => {
+  // So it cannot pair with a quote further along: the closer is the first pair, and
+  // the text behind it makes the line no directive.
+  assert.equal(directiveText('{{ ch.crv @label:"a }} more }}'), '')
+  assert.equal(directiveText('{{ ch.crv @label:"a }}'), '{{ ch.crv @label:"a }}')
 })
 
 test('a lone brace inside a quoted value scopes', () => {
   // The old bound read the payload as brace-free runs, so this failed the whole
   // match and the directive fell back to text - the KNOWN LIMIT itself.
-  const src = '{{ ch.crv @label:"a } b" }} end'
+  const src = '{{ ch.crv @label:"a } b" }}'
   assert.equal(optionValue(src), '"a } b"')
   assert.equal(directiveText(src), '{{ ch.crv @label:"a } b" }}')
 })
@@ -301,10 +319,10 @@ test('a lone brace inside a quoted value scopes', () => {
 test('this fixture is snapshotted too', () => {
   const fixture = readFileSync(resolve(root, 'tests/fixtures/include-directive-quoted-option.crv'), 'utf8')
   for (const line of [
-    '{{ chapters/intro.crv @label:"a }} more" }} end',
-    '{{ "a }} more.crv" @depth:2 }} end',
-    '{{ chapters/intro.crv @label:"a }} more }} end',
-    '{{ chapters/intro.crv @label:"a } b" }} end',
+    '{{ chapters/intro.crv @label:"a }} more" }}',
+    '{{ "a }} more.crv" @depth:2 }}',
+    '{{ chapters/intro.crv @label:"a }} more }}',
+    '{{ chapters/intro.crv @label:"a } b" }}',
   ]) {
     assert.ok(fixture.includes(line), `the fixture does not carry ${line}`)
   }
@@ -312,7 +330,7 @@ test('this fixture is snapshotted too', () => {
 
 // CONTROL: the unquoted form is untouched by the widening.
 test('an unquoted option value scopes exactly as before', () => {
-  const src = 'See {{ chapters/intro.crv #intro @lang:de @depth:2 }} here.'
+  const src = '{{ chapters/intro.crv #intro @lang:de @depth:2 }}'
   const values = tokensOf(src)
     .filter((t) => t.scopes.includes('constant.other.include.carve'))
     .map((t) => t.text)

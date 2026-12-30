@@ -5,22 +5,25 @@
 >
 >See [Intro][] and [x][nope] and ![i][nope] and [^zz].
 #^^^^ source.carve
-#    ^ source.carve meta.link.reference.carve
+#    ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #     ^^^^^ source.carve meta.link.reference.carve string.other.link.title.carve
-#          ^^^ source.carve meta.link.reference.carve
+#          ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#           ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#            ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
 #             ^^^^^ source.carve
-#                  ^ source.carve meta.link.reference.carve
+#                  ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                   ^ source.carve meta.link.reference.carve string.other.link.title.carve
-#                    ^^ source.carve meta.link.reference.carve
+#                    ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#                     ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                      ^^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
-#                          ^ source.carve meta.link.reference.carve
+#                          ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
 #                           ^^^^^ source.carve
 #                                ^^ source.carve meta.image.reference.carve punctuation.definition.image.begin.carve
 #                                  ^ source.carve meta.image.reference.carve string.other.image.alt.carve
 #                                   ^ source.carve meta.image.reference.carve punctuation.definition.image.end.carve
-#                                    ^ source.carve meta.image.reference.carve
+#                                    ^ source.carve meta.image.reference.carve punctuation.definition.link.begin.carve
 #                                     ^^^^ source.carve meta.image.reference.carve constant.other.reference.link.carve
-#                                         ^ source.carve meta.image.reference.carve
+#                                         ^ source.carve meta.image.reference.carve punctuation.definition.link.end.carve
 #                                          ^^^^^ source.carve
 #                                               ^ source.carve constant.other.reference.footnote.carve punctuation.definition.footnote.carve
 #                                                ^ source.carve constant.other.reference.footnote.carve punctuation.definition.footnote.carve

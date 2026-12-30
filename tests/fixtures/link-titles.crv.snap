@@ -4,17 +4,16 @@
 #  ^ source.carve meta.link.inline.carve punctuation.definition.link.end.carve
 #   ^ source.carve meta.link.inline.carve punctuation.definition.metadata.begin.carve
 #    ^^^^ source.carve meta.link.inline.carve markup.underline.link.carve
-#        ^^ source.carve meta.link.inline.carve
-#          ^^^^^^^ source.carve meta.link.inline.carve string.quoted.double.link-title.carve
-#                 ^ source.carve meta.link.inline.carve
+#        ^ source.carve meta.link.inline.carve
+#         ^^^^^^^^^ source.carve meta.link.inline.carve string.quoted.double.link-title.carve
 #                  ^ source.carve meta.link.inline.carve punctuation.definition.metadata.end.carve
 >
 >![alt](/img.png "cap\"tion")
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^^^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#     ^^ source.carve meta.image.inline.carve
+#     ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #       ^^^^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#               ^^ source.carve meta.image.inline.carve
-#                 ^^^^^^^^^ source.carve meta.image.inline.carve string.quoted.double.image-title.carve
-#                          ^^ source.carve meta.image.inline.carve
+#               ^ source.carve meta.image.inline.carve
+#                ^^^^^^^^^^^ source.carve meta.image.inline.carve string.quoted.double.image-title.carve
+#                           ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >

@@ -2,7 +2,9 @@
 #^ source.carve markup.table.row.carve punctuation.separator.table.carve
 # ^^ source.carve markup.table.row.carve markup.superscript.carve punctuation.definition.superscript.carve
 #   ^^^^^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve
-#        ^^^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve meta.attributes.carve
+#        ^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+#         ^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve meta.attributes.carve
+#          ^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 #           ^^^^^^^ source.carve markup.table.row.carve markup.superscript.carve markup.superscript.carve
 #                  ^^ source.carve markup.table.row.carve markup.superscript.carve punctuation.definition.superscript.carve
 #                    ^^^ source.carve markup.table.row.carve

@@ -14,7 +14,7 @@
 >:: term
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^ source.carve
+#   ^^^^^ source.carve entity.name.tag.definition.term.carve
 >:  A first paragraph,
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^^ source.carve markup.list.definition.carve
@@ -32,7 +32,8 @@
 #          ^ source.carve markup.table.row.carve punctuation.separator.table.carve
 >+ cont |
 #^ source.carve markup.table.continuation.carve keyword.operator.table.continuation.carve
-# ^^^^^^^^ source.carve markup.table.continuation.carve
+# ^^^^^^ source.carve markup.table.continuation.carve
+#       ^ source.carve markup.table.continuation.carve punctuation.separator.table.carve
 >
 >| [@key] | @user |
 #^ source.carve markup.table.row.carve punctuation.separator.table.carve

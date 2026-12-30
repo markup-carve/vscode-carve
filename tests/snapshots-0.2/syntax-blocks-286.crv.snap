@@ -5,9 +5,9 @@
 >![b](b.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ (b) B
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
@@ -20,9 +20,9 @@
 >![a](a.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ (a) A
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve

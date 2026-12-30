@@ -1,36 +1,36 @@
 >{#fig-x}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#       ^ source.carve meta.attributes.carve
+#       ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >::: figure
 #^^^ source.carve markup.other.figure-group.carve punctuation.definition.figure-group.carve
 #   ^ source.carve markup.other.figure-group.carve
 #    ^^^^^^ source.carve markup.other.figure-group.carve entity.name.type.figure-group.carve
 >{#fig-x-a}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#         ^ source.carve meta.attributes.carve
+#         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >![a](a.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ Before
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
 #  ^^^^^^ source.carve markup.table.caption.carve string.unquoted.caption.carve
 >
 >{#fig-x-b}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#         ^ source.carve meta.attributes.carve
+#         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >![b](b.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ After
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve

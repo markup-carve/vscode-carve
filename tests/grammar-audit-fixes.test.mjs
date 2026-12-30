@@ -76,7 +76,7 @@ test('a list opened on a quote line scopes its marker and its text', () => {
   assert.ok(scoped(tokens, 0, '1.', 'punctuation.definition.list.begin'), report(tokens))
   assert.ok(scoped(tokens, 0, 'b', 'markup.bold'), report(tokens))
   assert.ok(scoped(tokens, 2, '-', 'punctuation.definition.list.begin'), report(tokens))
-  assert.ok(scoped(tokens, 2, '[x] ', 'constant.language.task-list'), report(tokens))
+  assert.ok(scoped(tokens, 2, 'x', 'constant.language.task-list'), report(tokens))
 })
 
 test('a marker line under a quoted paragraph stays paragraph text', () => {

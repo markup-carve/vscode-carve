@@ -12,6 +12,6 @@
 #                          ^^ source.carve markup.inserted.critic.carve punctuation.definition.critic.carve
 #                            ^^^ source.carve markup.inserted.critic.carve markup.inserted.carve
 #                               ^^ source.carve markup.inserted.critic.carve punctuation.definition.critic.carve
-#                                 ^ source.carve meta.attributes.carve
+#                                 ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                                  ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                                    ^ source.carve meta.attributes.carve
+#                                    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve

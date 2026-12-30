@@ -67,7 +67,7 @@
 >:: term
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^ source.carve
+#   ^^^^^ source.carve entity.name.tag.definition.term.carve
 >
 >^ cap
 #^^^^^^ source.carve
@@ -75,78 +75,87 @@
 >- [x] done
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.done.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve
 >
 >1.{#x}
 #^^ source.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#     ^ source.carve meta.attributes.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >.{#x}
 #^ source.carve
-# ^ source.carve meta.attributes.carve
+# ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #  ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#    ^ source.carve meta.attributes.carve
+#    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >1.{#x}{.y} item
-#^^ source.carve
-#  ^ source.carve meta.attributes.carve
+#^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#     ^ source.carve meta.attributes.carve
-#      ^ source.carve meta.attributes.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#      ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #       ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#         ^ source.carve meta.attributes.carve
-#          ^^^^^^ source.carve
+#         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#          ^ source.carve markup.list.numbered.carve
+#           ^^^^^ source.carve
 >
 >1.{#x} item
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#     ^ source.carve meta.attributes.carve
-#      ^^^^^^ source.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#      ^ source.carve markup.list.numbered.carve
+#       ^^^^^ source.carve
 >
 >.{#x} attributed
 #^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-# ^ source.carve meta.attributes.carve
+# ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #  ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#    ^ source.carve meta.attributes.carve
-#     ^^^^^^^^^^^^ source.carve
+#    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#     ^ source.carve markup.list.numbered.carve
+#      ^^^^^^^^^^^ source.carve
 >
 >1.{title="a}b"} item
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #        ^ source.carve meta.attributes.carve
 #         ^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#              ^ source.carve meta.attributes.carve
-#               ^^^^^^ source.carve
+#              ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#               ^ source.carve markup.list.numbered.carve
+#                ^^^^^ source.carve
 >
 >1.{title='a}b'} item
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #        ^ source.carve meta.attributes.carve
 #         ^^^^^ source.carve meta.attributes.carve string.quoted.single.attribute.carve
-#              ^ source.carve meta.attributes.carve
-#               ^^^^^^ source.carve
+#              ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#               ^ source.carve markup.list.numbered.carve
+#                ^^^^^ source.carve
 >
 >1.{title="a\"b"} item
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #        ^ source.carve meta.attributes.carve
 #         ^^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#               ^ source.carve meta.attributes.carve
-#                ^^^^^^ source.carve
+#               ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#                ^ source.carve markup.list.numbered.carve
+#                 ^^^^^ source.carve
 >
 >1.{#x} {*bold*}
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#     ^ source.carve meta.attributes.carve
-#      ^ source.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#      ^ source.carve markup.list.numbered.carve
 #       ^^ source.carve markup.bold.carve punctuation.definition.bold.carve
 #         ^^^^ source.carve markup.bold.carve markup.bold.carve
 #             ^^ source.carve markup.bold.carve punctuation.definition.bold.carve

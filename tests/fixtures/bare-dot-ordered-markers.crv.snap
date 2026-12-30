@@ -18,17 +18,20 @@
 >
 >.{#x} attributed
 #^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-# ^ source.carve meta.attributes.carve
+# ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #  ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#    ^ source.carve meta.attributes.carve
-#     ^^^^^^^^^^^^ source.carve
+#    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#     ^ source.carve markup.list.numbered.carve
+#      ^^^^^^^^^^^ source.carve
 >
 >3.{#k v} valued with attrs
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve
-#  ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #   ^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
-#     ^^^ source.carve meta.attributes.carve
-#        ^^^^^^^^^^^^^^^^^^^ source.carve
+#     ^^ source.carve meta.attributes.carve
+#       ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
+#        ^ source.carve markup.list.numbered.carve
+#         ^^^^^^^^^^^^^^^^^^ source.carve
 >
 >a.  alpha
 #^^ source.carve markup.list.numbered.carve punctuation.definition.list.begin.carve

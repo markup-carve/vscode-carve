@@ -2,7 +2,8 @@
 #^^ source.carve meta.image.reference.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.reference.carve string.other.image.alt.carve
 #   ^ source.carve meta.image.reference.carve punctuation.definition.image.end.carve
-#    ^^ source.carve meta.image.reference.carve
+#    ^ source.carve meta.image.reference.carve punctuation.definition.link.begin.carve
+#     ^ source.carve meta.image.reference.carve punctuation.definition.link.end.carve
 >^ cap
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
