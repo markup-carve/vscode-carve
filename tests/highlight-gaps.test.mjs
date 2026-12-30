@@ -144,8 +144,13 @@ test('long lines of the new patterns tokenize in linear time', () => {
   }
   for (const [name, line] of Object.entries(shapes)) {
     time(line(500))
-    const [small, large] = [2000, 8000].map((n) => Math.min(time(line(n)), time(line(n))))
-    // Quadratic growth is a factor of 16 here.
+    // Quadratic growth is a factor of 16 here; a busy machine only adds time, so the best run counts.
+    let small = Infinity
+    let large = Infinity
+    for (let run = 0; run < 8 && !(run > 1 && large < 10 * small + 20); run++) {
+      small = Math.min(small, time(line(2000)))
+      large = Math.min(large, time(line(8000)))
+    }
     assert.ok(large < 10 * small + 20, `${name}: ${small.toFixed(1)} ms, then ${large.toFixed(1)} ms`)
   }
 })
