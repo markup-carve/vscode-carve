@@ -102,3 +102,34 @@ test('a fence glued to a list marker is not a quoted fence', () => {
   assert.equal(words.get('w0'), true)
   assert.equal(words.get('w1'), false)
 })
+
+// A Carve code block holds a fence whose closer stands right above the outer closer.
+for (const [name, src, want] of [
+  ['at the top', '````carve\n```\nw1\n```\n````\nw2', { w1: true, w2: false }],
+  ['with a language', '````carve\n```yaml\nw1\n```\n````\nw2', { w1: true, w2: false }],
+  ['two of them', '````carve\n```\nw1\n```\n```\nw2\n```\n````\nw3', { w1: true, w2: true, w3: false }],
+  ['with a caption', '````carve\n```\nw1\n```\n^ w2\n````\nw3', { w1: true, w2: true, w3: false }],
+  ['in a div', '::: note\n````carve\n```\nw1\n```\n````\nw2\n:::\n\nw3', { w1: true, w2: false, w3: false }],
+  ['in a list item', '- ````carve\n  ```\n  w1\n  ```\n  ````\n\n  w2', { w1: true, w2: false }],
+]) {
+  test(`the closer below a nested fence closes a Carve code block ${name}`, () => {
+    assert.deepEqual(Object.fromEntries(verbatimWords(src)), want)
+  })
+}
+
+test('in the demo document exactly the lines of its code blocks are verbatim', () => {
+  let state = vsctm.INITIAL
+  let fence = null
+  let blocks = 0
+  readFileSync(resolve(root, 'examples/demo.crv'), 'utf8').split('\n').forEach((line, index) => {
+    const result = grammar.tokenizeLine(line, state)
+    state = result.ruleStack
+    const run = line.match(/^`{3,}/)?.[0]
+    const inside = fence !== null || run !== undefined
+    if (fence === null && run) { fence = run; blocks++ } else if (fence !== null && line === fence) fence = null
+    if (!line) return
+    const verbatim = result.tokens.some((token) => token.scopes.some((scope) => scope.startsWith('markup.raw.block')))
+    assert.equal(verbatim, inside, `line ${index + 1}: ${line}`)
+  })
+  assert.ok(blocks > 2)
+})

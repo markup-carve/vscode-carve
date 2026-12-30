@@ -26,7 +26,9 @@ function frame(begin, children, prefix = '', quoted = false) {
     begin: children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
     end: String.raw`(?=^(?:> ?)*[ \t]*(?:\^ +|$))|(?=^(?!\G))|` + finished,
-    applyEndPatternLast: true,
+    // The line below a closed fence ends the phase before a fence can open on it: in a Carve
+    // code block that line may be the outer closer.
+    ...(children.some(rule => rule.include.startsWith('#code-blocks')) ? {} : { applyEndPatternLast: true }),
     patterns: children,
   }
   const gap = {
