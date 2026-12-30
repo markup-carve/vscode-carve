@@ -146,21 +146,30 @@ const GROUPS = {
     ['- :: T\n  :  D', 'T', TERM], ['- :: T\n  :  D', ':', DEFINITION], ['1. :: T\n   :  D', 'T', TERM], ['- - :: T\n    :  D', ':', DEFINITION],
     ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION],
     ['- :: T\n  more\n  :  D', 'more', null], ['- :: T\n- c', 'c', null], ['- :: T\n- c', '-', MARK], ['- :: T\n\n# H', 'H', HEAD],
-    ['- ::T', '::T', null], ['- :  D', ':  D', null], ['- :: T\n  :  D\n\n  p', 'p', null],
+    ['- :: T\n   more\n  : D', '   more', TERM], ['- :: T\n   more\n  : D', ':', DEFINITION], ['- :: T\n   : D', '   : D', TERM], ['- :: T\n   :: U', '   :: U', TERM],
+    ['1. :: T\n   : D', ':', DEFINITION], ['1. :: T\n    : D', '    : D', TERM], ['1. :: T\n  : D', ': D', null], ['- :: T\n   - x', '-', MARK], ['- :: T\n   - x', 'x', null],
+    ['- :: T\n\n  : D', ':', DEFINITION], ['- ::T', '::T', null], ['- :  D', ':  D', null], ['- :: T\n  :  D\n\n  p', 'p', null],
   ],
   'a list marker behind a marker': [
     ['- -{.c} b', '-', MARK], ['- -{.c} b', '.c', CLASS], ['- - -{.c} b', '-', MARK], ['- -{.c} [x] b', 'x', state('done')],
     ...['1.', '1)', 'a.', 'a)', 'iv.', '.'].flatMap((marker) => [[`- ${marker} b`, marker, MARK], [`- ${marker}{.c} b`, marker, MARK]]),
     ['1. - b', '-', MARK], ['1. -{.c} b', '.c', CLASS], ['-{.c} - b', '-', MARK], ['- 1. - b', '-', MARK], ['- [x] - b', '-', MARK],
     ['> - 1.{.c} b', '1.', MARK], ['[^a]: - b', '-', MARK], [':: T\n:  1. b', '1.', MARK], ['::: note\n- -{.c} b\n:::', '-', MARK],
-    ['- -{} b', '-{} b', null], ['- a -{.c} b', 'a -', null], ['- 1.b', '1.b', null], ['- -{.c} b\n- d', 'd', null],
+    // C2-B-036, C2-B-040 and C2-B-043 decide what is a marker.
+    ...['A. Smith', 'IV. x', 'civil. law', 'civil) law', 'iiii. x', 'MIX. x', '1234567890. x', '. . . and then silence', '. . x'].map((text) => [`- ${text}`, text, null]),
+    ...['A.  x', 'A) x', 'IV.  x', 'mix. x', 'iv) x', 'm. x', '12. x', '. 1. . x', 'A.{.c}  x'].map((text) => [`- ${text}`, text.match(/^[^ {]+/)[0], MARK]),
+    ['- 1. A. x', 'A. x', null], ['- -{} b', '-{} b', null], ['- a -{.c} b', 'a -', null], ['- 1.b', '1.b', null], ['- -{.c} b\n- d', 'd', null],
   ],
   'attributes glued to inline markup in a heading': [
     ...['*x*', '/x/', '`x`', '[x]', '[x](u)', '{*x*}', '![a](u)', '$`x`', '<http://x.y>', ':term[a]'].map((host) => [`# ${host}{.c}`, '.c', CLASS]),
+    ...['{^x^}', '{,x,}', '{+x+}', '{-x-}', '{=x=}', '{_x_}', '{~x~}', ':heart:', '<a@b.c>', '[x][r]', '^[x]', '[x](u "t t")', '*a /b/*', '/a (b)/', 'x *y z*', '`` a ``', 'x{^2^}'].map((host) => [`# ${host}{.c}`, '.c', CLASS]),
+    ['# *x*{.c}{.d}', '.d', CLASS], ['# *x*{t="}"} y', '"}"', 'string.quoted.double.attribute.carve'], ['# *x*{.c} y', ' y', 'entity.name.section.carve'],
     ['# *x*{.c}', '{', BEGIN], ['- # *x*{.c}', '.c', CLASS],
   ],
   'a heading that a plus attaches': [
     ['- a\n+\n# H', 'H', HEAD], ['- a\n+\n= H', 'H', HEAD], ['- a\n+\n%% c\n# H', 'H', HEAD], ['> a\n+\n# H', 'H', HEAD], ['1. a\n+\n## H', 'H', HEAD],
+    ...['- x', '1. x', 'iv. x', '-{.c} x'].map((item) => [`- a\n+\n# H\n  ${item}\n  ${item}`, item.match(/^[^ {]+/)[0], MARK]),
+    ...['more', 'A. x', ': D'].map((text) => [`- a\n+\n# H\n  ${text}`, `  ${text}`, HEAD]), ['> a\n+\n# H\n  - x', '  - x', HEAD],
     ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
     ['- a\n+\ntext\n# H', '# H', null], ['- a\n+\n  # H', '# H', null], ['- a\n  - b\n  +\n  # H', '# H', null],
   ],
@@ -169,6 +178,11 @@ const GROUPS = {
       [`  ${host}\n^ Cap`, 'Cap', CAPTION], [`  ${host}\n  ^ Cap`, 'Cap', CAPTION], ['```\nx\n```\n  ' + host + '\n^ Cap', 'Cap', CAPTION],
       ['::: note\n  ' + host + '\n^ Cap\n:::', 'Cap', CAPTION], ...(/^[>!$]/.test(host) ? [] : [[`  ${host}\n# H`, 'H', HEAD]]), [`  ${host}\n\n- b`, '-', MARK],
     ]),
+    ...['  ::: figure\n  x\n:::', '  ::: figure\n  x\n::::', '  ::: figure\n  x\n    :::', '  :::: figure\n  x\n  :::\n  :::\n::::', '  ::: >\n  x\n:::']
+      .flatMap((host) => [[`${host}\n^ Cap`, 'Cap', CAPTION], [`${host}\n^ Cap\n\n[r]: /u`, '[r]:', 'constant.other.reference.link.carve']]),
+    ['  :::: figure\n  x\n  :::\n  ::::\n^ Cap', '^ Cap', null],
+    ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'H', HEAD], ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'],
+    ...['```=html\nx\n```', '  ```=html\n  x\n  ```', '- ```=html\n  x\n  ```\n '].map((host) => [`${host}\n^ Cap`, '^ Cap', null]),
     ['p\n  ![a](u)\n^ Cap', '^ Cap', null], ['  ![a](u)\n# H', '# H', null], ['![a](u)\n# H', '# H', null], ['  $$`x`\n# H', '# H', null], ['- a\n\n  ```\n  y\n  ```\n^ Cap', '^ Cap', null],
   ],
   'an escaped space': [['a\\ b', '\\ ', 'constant.character.escape.carve']],
@@ -181,8 +195,11 @@ for (const [name, cases] of Object.entries(GROUPS)) {
 }
 
 test('a brace block in a heading is text', () => {
-  const list = tokens('# Head {#id}')
-  assert.ok(!list.some((token) => token.scopes.some((scope) => /\.tag\.|attribute/.test(scope))), JSON.stringify(list))
+  const texts = ['See (draft)', 'path/', 'a/b/', 'a*b*', 'a*', '*a', 'a`', 'a]', '10:30:', 'a:heart:', '(:a:)', '{x}', '<x>', '[a](u v)', '{=a+}', '^a^', '_a_', '~a~']
+  for (const source of ['# Head {#id}', ...texts.map((text) => `# ${text}{.c}`)]) {
+    const list = tokens(source)
+    assert.ok(!list.some((token) => token.scopes.some((scope) => /\.tag\.|attribute/.test(scope))), JSON.stringify(list))
+  }
 })
 
 test('long lines of the new patterns tokenize in linear time', () => {
