@@ -530,8 +530,8 @@ updated = replaceEntry(updated, 'caption-paragraph-inline', { patterns: [...incl
 updated = replaceEntry(updated, 'caption-colon-tokenizer', {
   patterns: repository.divs.patterns.map(({ comment, ...rule }) => {
     if (typeof rule.match !== 'string' || !rule.match.startsWith('^')) throw new Error('Colon recognizers must remain anchored match rules')
-    // Unanchored, a copy would restart its leading [ \t]* at every space of a long run (#513).
-    return { ...rule, match: String.raw`(?:(?<![ \t])|(?![ \t]))` + rule.match.slice(1) }
+    // Unanchored, a copy would restart at every space or colon of a long run (#513).
+    return { ...rule, match: String.raw`(?<!:)(?:(?<![ \t])|(?![ \t]))` + rule.match.slice(1) }
   }),
 })
 // A typed metadata block after line 1 needs a blank line above it (C2-B-232), and a list or a note
