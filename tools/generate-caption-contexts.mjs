@@ -308,13 +308,15 @@ const attributeGuard = String.raw`(?![ \t]*` + attribute + String.raw`(?:[ \t]*`
 const content = attributeGuard + String.raw`(?=[ \t]*\S)`
 // A lone `+` right after the opener, tried first inside the paragraph region the opener starts.
 const plusMarker = include('plus-marker-after-opener')
+// An include that a `+` attaches to the item or the quote (C2-B-246); below prose it would be text.
+const attachedInclude = [{ begin: String.raw`^\+(?=[ \t]*$)`, end: String.raw`^(?!\{\{ )`, patterns: include('include-directive', 'caption-paragraph-inline') }]
 
 updated = replaceEntry(updated, 'caption-paragraph-in-quote', {
   patterns: [{
     begin: String.raw`(?<=((?:> )+))\G` + content,
     end: String.raw`^(?=[ \t]*\1[ \t]*(?:[ \t]*$|` + interrupt + String.raw`))|^(?![ \t]*\1)(?=[ \t]*(?:[ \t]*$|` + quoteBlank + '|' + interrupt + '|' + captionStart + '))',
     patterns: [
-      ...plusMarker,
+      ...plusMarker, ...attachedInclude,
       { match: String.raw`^[ \t]*(?:> )+`, captures: { '0': { patterns: include('caption-quote-prefix') } } },
       ...include('caption-quote-paragraph-inline'),
     ],
@@ -326,7 +328,7 @@ updated = replaceEntry(updated, 'caption-paragraph', {
       begin: String.raw`(?<=^((?:> )+))\G` + content,
       end: String.raw`^(?!\1)(?=[ \t]*(?:$|` + quoteBlank + '|' + interrupt + '|' + captionStart + String.raw`))|^(?=\1[ \t]*(?:[ \t]*$|` + interrupt + '))',
       patterns: [
-        ...plusMarker,
+        ...plusMarker, ...attachedInclude,
         { match: '^(?:> )+', captures: { '0': { patterns: include('caption-quote-prefix') } } },
         ...include('caption-quote-paragraph-inline'),
       ],
@@ -339,7 +341,7 @@ updated = replaceEntry(updated, 'caption-paragraph', {
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$|\S)|^(?=[ \t]+(?:[ \t]*$|` + interrupt + '))',
-      patterns: [...plusMarker, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
     },
   ],
 })
@@ -354,7 +356,7 @@ updated = replaceEntry(updated, 'caption-paragraph-in-container', {
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$|\S)|^(?=[ \t]+` + containerInterrupt + ')',
-      patterns: [...plusMarker, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
     },
   ],
 })
@@ -363,12 +365,12 @@ updated = replaceEntry(updated, 'caption-paragraph-in-list', {
     {
       begin: String.raw`^([ \t]+)` + content,
       end: String.raw`^(?=[ \t]*$)|^(?=[ \t]*` + containerInterrupt + ')',
-      patterns: include('caption-paragraph-inline'),
+      patterns: [...attachedInclude, ...include('caption-paragraph-inline')],
     },
     {
       begin: String.raw`\G(?<=[ \t])` + content,
       end: String.raw`^(?=[ \t]*$)|^(?=[ \t]*` + containerInterrupt + ')',
-      patterns: [...plusMarker, ...include('caption-paragraph-inline')],
+      patterns: [...plusMarker, ...attachedInclude, ...include('caption-paragraph-inline')],
     },
   ],
 })

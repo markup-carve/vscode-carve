@@ -6,7 +6,10 @@
 #^^ source.carve meta.link.reference.definition.carve
 #  ^^^^^^^ source.carve meta.link.reference.definition.carve string.quoted.double.link-title.carve
 >  {.c}
-#^^^^^^^ source.carve
+#^^ source.carve meta.link.reference.definition.carve
+#  ^ source.carve meta.link.reference.definition.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+#   ^^ source.carve meta.link.reference.definition.carve meta.attributes.carve entity.other.attribute-name.class.carve
+#     ^ source.carve meta.link.reference.definition.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >See [a].
 #^^^^^^^^^ source.carve

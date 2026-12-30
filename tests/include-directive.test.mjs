@@ -181,6 +181,8 @@ for (const [where, src] of [
   ['a description', ':: t\n:  {{ a.crv #s }}'],
   ['a description in a quote', '> :: t\n> :  {{ a.crv #s }}'],
   ['a footnote', '[^a]: {{ a.crv #s }}'],
+  ['an item, attached by a plus', '- x\n+\n{{ a.crv #s }}'],
+  ['a quote, attached by a plus', '> x\n+\n{{ a.crv #s }}'],
 ]) {
   test(`a directive is one in ${where}`, () => {
     const scopes = scopesOn(src, '#s')
@@ -192,6 +194,7 @@ for (const [where, src] of [
   ['a sentence', 'x {{ f.crv }} y'],
   ['front of a sentence', '{{ f.crv }} y'],
   ['a lazy line', 'x\n{{ f.crv }}'],
+  ['a lazy line below a plus that is text', 'x\n+\n{{ f.crv }}'],
   ['a heading', '# {{ f.crv }}'],
   ['a table cell', '| {{ f.crv }} |'],
   ['an inline footnote', 'a^[{{ f.crv }}]'],
@@ -202,6 +205,11 @@ for (const [where, src] of [
     assert.ok(!JSON.stringify(parse(src)).includes('"type":"include"'), 'the engine reads a directive')
   })
 }
+
+test('a snippet use alone on its line is no directive', () => {
+  for (const src of ['{{ $intro }}', '- {{ $intro }}']) assert.ok(!anyScope(src, 'include'), src)
+  assert.ok(scopesOn('{{ $a.crv }}', '$a.crv').has('string.other.link.include.carve'))
+})
 
 test('a block below a directive is a block', () => {
   assert.ok(anyScope('{{ a.crv }}\n# h', 'markup.heading'))

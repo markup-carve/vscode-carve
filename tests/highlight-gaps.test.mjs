@@ -65,7 +65,9 @@ const GROUPS = {
     ['> | a | b | {.row}', '.row', CLASS],
     ['- | a | b | {.row}', '.row', CLASS],
     ['| a | b | {.row}\n^ Cap', 'Cap', 'string.unquoted.caption.carve'],
+    ['| a | {.3d}', '.3d', CLASS],
     ['| a | {.row} x', '{.row}', null],
+    ['| a | {not valid!}\n^ c', '{not valid!}', null], ['| a | {not valid!}\n^ c', '^ c', null],
     ['| a |\n+ x | y |', '|', PIPE],
     ['|= x |=< |', '<', 'keyword.operator.table.colspan.carve'],
   ],
@@ -74,6 +76,9 @@ const GROUPS = {
     ['- [>] a', '>', state('deferred')], ['- [?] a', '?', state('uncertain')],
     ['-{.c} [x] b', 'x', state('done')], ['- a\n-{.c} [x] b', 'x', state('done')],
     ['1. [x] a', 'x', state('done')], ['2.{.c} [x] a', 'x', state('done')], ['> 1. [x] a', 'x', state('done')],
+    ['- - [x] a', 'x', state('done')],
+    // The box stands one space behind the marker (C2-B-046).
+    ['1.  [x] a', '[x]', null], ['-  [x] a', '[x]', null],
     ['[x] a', '[x] a', null],
   ],
   'attributes on a list marker': [
@@ -84,6 +89,7 @@ const GROUPS = {
   'a definition term': [
     [':: Term *b*\n:  D', 'Term ', TERM],
     [':: Term\n   more\n:  D', '   more', TERM],
+    [':: Term\n%% c\n:  D', ':', 'markup.list.definition.carve'],
     [':: Term\n# Head', 'Head', 'entity.name.section.carve'],
     [':: Term\n:  D', 'D', null],
   ],
@@ -92,6 +98,8 @@ const GROUPS = {
     ['[r]: /u "Title" {.c}', '.c', CLASS],
     ['[r]: /u {.c}', '{', BEGIN],
     ['[r]: /u\n  "Title"', '"Title"', TITLE],
+    ['[r]: /u\n  "Title"\n  {.c}', '.c', CLASS],
+    ['[r]: /u {#a .3d}\n# H', '.3d', CLASS], ['[r]: /u {#a .3d}\n# H', 'H', 'entity.name.section.carve'],
   ],
   'the brackets and the title of a link and an image': [
     ['[a](u "T")', '"T"', TITLE], ['[a][r]', '[', LINK('begin')], ['[a][r]', ']', LINK('end')],
