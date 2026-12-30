@@ -10,45 +10,72 @@
 >- [ ] open
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.open.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve
 >- [x] done
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.done.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve
 >- [-] dropped
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.dropped.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^^^^ source.carve
 >- [_] kept
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.open.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve
 >- [/] half
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.progress.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve
 >- [!] urgent
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.blocked.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^^^ source.carve
 >- [>] moved
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.deferred.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^^ source.carve
 >- [?] unsure
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.uncertain.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^^^ source.carve
 >- [X] Done
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.done.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^^^^ source.carve

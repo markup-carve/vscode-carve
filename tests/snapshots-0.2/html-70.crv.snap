@@ -4,11 +4,13 @@
 #  ^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #    ^ source.carve meta.directive.include.carve
 #     ^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
-#          ^^^^^^ source.carve meta.directive.include.carve
+#          ^ source.carve meta.directive.include.carve
+#           ^^^^^ source.carve meta.directive.include.carve variable.parameter.include.carve
 #                ^ source.carve meta.directive.include.carve
 #                 ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
 >  ^ cap
-#^^^^^^^^ source.carve
+#^^ source.carve
+#  ^^^^^^ source.carve
 >- b
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve

@@ -69,12 +69,12 @@
 >:: Term [read][unclosed
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^ source.carve
-#        ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
-#         ^^^^ source.carve meta.link.reference.carve string.other.link.title.carve
-#             ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
-#              ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
-#               ^^^^^^^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
+#   ^^^^^ source.carve entity.name.tag.definition.term.carve
+#        ^ source.carve entity.name.tag.definition.term.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#         ^^^^ source.carve entity.name.tag.definition.term.carve meta.link.reference.carve string.other.link.title.carve
+#             ^ source.carve entity.name.tag.definition.term.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#              ^ source.carve entity.name.tag.definition.term.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#               ^^^^^^^^^ source.carve entity.name.tag.definition.term.carve meta.link.reference.carve constant.other.reference.link.carve
 >: *definition* follows.
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.definition.carve

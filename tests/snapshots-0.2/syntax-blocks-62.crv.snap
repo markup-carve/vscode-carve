@@ -1,5 +1,7 @@
 >{loose}
-#^^^^^^^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+# ^^^^^ source.carve meta.attributes.carve
+#      ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >- a
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve

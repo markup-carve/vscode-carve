@@ -161,6 +161,22 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
           add(start.line, stateColumn, stateColumn + 1, TASK_KIND[task[1]]!)
         }
       }
+      if (node.type === 'list_item' || node.type === 'block_quote') {
+        // An effective `+` leaves no node (C2-B-245); one that is text lies inside the block above.
+        let above = -1
+        for (const [child] of childNodes(node, path)) {
+          const from = child.pos && locations.get(child.pos.startOffset)
+          const to = child.pos && locations.get(child.pos.endOffset)
+          if (!from || !to) continue
+          const plus = from.line - 1
+          if (from.column === 0 && plus > above && plus >= start.line) {
+            const pattern = plus === start.line ? /^.* \+(?=[ \t]*$)/ : /^\+(?=[ \t]*$)/
+            const match = lines[plus]?.match(pattern)
+            if (match) add(plus, match[0].length - 1, match[0].length, 'continuationMarker')
+          }
+          above = to.line
+        }
+      }
       if (node.type === 'definition_term' || node.type === 'definition_description') {
         const match = lines[start.line]?.slice(start.column).match(/^:{1,2} +/)
         if (match) add(start.line, start.column, start.column + match[0].length, 'definitionMarker')
@@ -258,13 +274,8 @@ export async function createTableMarkerScanner(
         if (kind && !(kind === 'operator' && role?.startsWith('table'))) {
           markers.push({ line, start: token.startIndex, end: token.endIndex, kind })
         }
-        if (has('constant.language.task-list.carve')) {
-          const content = sourceLine.slice(token.startIndex, token.endIndex)
-          for (const task of content.matchAll(/\[([ xX_\/>!?-])\]/g)) {
-            const start = token.startIndex + task.index + 1
-            markers.push({ line, start, end: start + 1, kind: TASK_KIND[task[1]]! })
-          }
-
+        if (scopes.some((scope) => scope.startsWith('constant.language.checkbox.'))) {
+          markers.push({ line, start: token.startIndex, end: token.endIndex, kind: TASK_KIND[sourceLine[token.startIndex]!]! })
         }
       }
       markersByLine[line] = markers

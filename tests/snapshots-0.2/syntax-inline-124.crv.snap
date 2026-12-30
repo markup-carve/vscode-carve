@@ -5,6 +5,6 @@
 #   ^^ source.carve markup.raw.inline.passthrough.carve punctuation.definition.raw.format.begin.carve
 #     ^^^^ source.carve markup.raw.inline.passthrough.carve entity.name.type.format.carve
 #         ^ source.carve markup.raw.inline.passthrough.carve punctuation.definition.raw.format.end.carve
-#          ^ source.carve meta.attributes.carve
+#          ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #           ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#             ^ source.carve meta.attributes.carve
+#             ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve

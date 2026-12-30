@@ -190,9 +190,9 @@
 # ^^ source.carve markup.italic.carve markup.italic.carve
 #   ^^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #     ^^^^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve string.other.image.alt.carve
-#         ^^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve
+#         ^^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #           ^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve markup.underline.link.image.carve
-#            ^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve
+#            ^ source.carve markup.italic.carve markup.italic.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 #             ^^ source.carve markup.italic.carve markup.italic.carve
 #               ^ source.carve markup.italic.carve punctuation.definition.italic.carve
 >

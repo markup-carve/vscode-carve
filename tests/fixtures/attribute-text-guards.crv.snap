@@ -21,9 +21,9 @@
 #         ^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 #          ^ source.carve meta.span.inline.carve string.other.span.carve
 #           ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#            ^ source.carve meta.attributes.carve
+#            ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #             ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#               ^ source.carve meta.attributes.carve
+#               ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >\\\[x]{.c}
 #^^ source.carve
@@ -35,7 +35,7 @@
 #^^ source.carve constant.character.escape.carve
 #  ^ source.carve
 #   ^^ source.carve constant.character.escape.carve
-#     ^^^^^ source.carve
+#     ^^^^ source.carve
 >
 >f(u){.c}
 #^ source.carve
@@ -138,16 +138,16 @@
 #   ^ source.carve meta.link.inline.carve punctuation.definition.metadata.begin.carve
 #    ^ source.carve meta.link.inline.carve markup.underline.link.carve
 #     ^ source.carve meta.link.inline.carve punctuation.definition.metadata.end.carve
-#      ^ source.carve meta.attributes.carve
+#      ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #       ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#         ^ source.carve meta.attributes.carve
+#         ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >\\[x]{.c}
 #^^ source.carve constant.character.escape.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 #   ^ source.carve meta.span.inline.carve string.other.span.carve
 #    ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#     ^ source.carve meta.attributes.carve
+#     ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #      ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#        ^ source.carve meta.attributes.carve
+#        ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >

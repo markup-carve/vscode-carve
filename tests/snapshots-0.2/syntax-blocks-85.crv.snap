@@ -8,8 +8,9 @@
 #     ^^^^ source.carve meta.link.reference.definition.carve markup.underline.link.carve
 >
 >[x][l]
-#^ source.carve meta.link.reference.carve
+#^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 # ^ source.carve meta.link.reference.carve string.other.link.title.carve
-#  ^^ source.carve meta.link.reference.carve
+#  ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#   ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #    ^ source.carve meta.link.reference.carve constant.other.reference.link.carve
-#     ^ source.carve meta.link.reference.carve
+#     ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve

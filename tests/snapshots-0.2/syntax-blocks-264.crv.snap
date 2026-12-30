@@ -3,6 +3,8 @@
 # ^ source.carve markup.list.numbered.carve
 #  ^^ source.carve
 >{c}
-#^^^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+# ^ source.carve meta.attributes.carve
+#  ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >%%
 #^^ source.carve comment.line.percent.carve

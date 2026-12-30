@@ -63,17 +63,17 @@
 #                          ^ source.carve markup.raw.inline.literal.carve punctuation.definition.raw.carve
 #                           ^ source.carve markup.raw.inline.literal.carve markup.raw.inline.content.carve
 #                            ^ source.carve markup.raw.inline.literal.carve punctuation.definition.raw.carve
-#                             ^ source.carve meta.attributes.carve
+#                             ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                              ^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                                  ^ source.carve meta.attributes.carve
+#                                  ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 #                                   ^^^^^ source.carve
 #                                        ^ source.carve markup.other.math.inline.carve punctuation.definition.math.carve
 #                                         ^ source.carve markup.other.math.inline.carve punctuation.definition.raw.carve
 #                                          ^ source.carve markup.other.math.inline.carve markup.other.math.content.carve
 #                                           ^ source.carve markup.other.math.inline.carve punctuation.definition.raw.carve
-#                                            ^ source.carve meta.attributes.carve
+#                                            ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                                             ^^^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                                                 ^ source.carve meta.attributes.carve
+#                                                 ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 #                                                  ^^ source.carve
 >
 >Escaped bang is a plain code span: \!`x`.

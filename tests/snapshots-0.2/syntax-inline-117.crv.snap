@@ -6,20 +6,24 @@
 #          ^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve
 >
 >[It's a\*b][] and [go][It’s a*b] and [go][It\'s a\*b]
-#^ source.carve meta.link.reference.carve
+#^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 # ^^^^^^ source.carve meta.link.reference.carve string.other.link.title.carve
 #       ^^ source.carve meta.link.reference.carve string.other.link.title.carve constant.character.escape.carve
 #         ^ source.carve meta.link.reference.carve string.other.link.title.carve
-#          ^^^ source.carve meta.link.reference.carve
+#          ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#           ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#            ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
 #             ^^^^^ source.carve
-#                  ^ source.carve meta.link.reference.carve
+#                  ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                   ^^ source.carve meta.link.reference.carve string.other.link.title.carve
-#                     ^^ source.carve meta.link.reference.carve
+#                     ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#                      ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                       ^^^^^^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
-#                               ^ source.carve meta.link.reference.carve
+#                               ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
 #                                ^^^^^ source.carve
-#                                     ^ source.carve meta.link.reference.carve
+#                                     ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                                      ^^ source.carve meta.link.reference.carve string.other.link.title.carve
-#                                        ^^ source.carve meta.link.reference.carve
+#                                        ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#                                         ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 #                                          ^^^^^^^^^^ source.carve meta.link.reference.carve constant.other.reference.link.carve
-#                                                    ^ source.carve meta.link.reference.carve
+#                                                    ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve

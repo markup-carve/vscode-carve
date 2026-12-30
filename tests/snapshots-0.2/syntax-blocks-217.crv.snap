@@ -1,9 +1,10 @@
 >{table header-rows=2}
-#^^^^^^^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
+# ^^^^^^ source.carve meta.attributes.carve
 #       ^^^^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #                  ^ source.carve meta.attributes.carve
 #                   ^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#                    ^ source.carve meta.attributes.carve
+#                    ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >```csv
 #^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.begin.carve
 #   ^^^ source.carve markup.raw.block.fenced.code.carve entity.name.type.language.carve

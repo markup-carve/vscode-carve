@@ -5,15 +5,15 @@
 >![a](a.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >![b](b.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >:::
 #^^^ source.carve markup.other.div.carve punctuation.definition.div.carve
 >^ Two images

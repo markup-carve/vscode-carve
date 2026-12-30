@@ -19,12 +19,12 @@
 #                                                    ^ source.carve
 #                                                     ^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #                                                       ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#                                                        ^^ source.carve meta.image.inline.carve
+#                                                        ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #                                                          ^^^^^^^^^^^^^^^^^^^^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#                                                                                  ^ source.carve meta.image.inline.carve
+#                                                                                  ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >
 >{title="Shell: bash" onclick="x()" style="color: u\72l(a)"}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #      ^ source.carve meta.attributes.carve
 #       ^^^^^^^^^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
@@ -36,6 +36,6 @@
 #                                   ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #                                        ^ source.carve meta.attributes.carve
 #                                         ^^^^^^^^^^^^^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#                                                          ^ source.carve meta.attributes.carve
+#                                                          ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >Text.
 #^^^^^^ source.carve

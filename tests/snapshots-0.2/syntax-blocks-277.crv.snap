@@ -1,5 +1,5 @@
 >{body-rows=1,1 body-header-rows=0,1 body-header-cols=1,0 footer-rows=1}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #          ^ source.carve meta.attributes.carve
 #           ^^^ source.carve meta.attributes.carve string.unquoted.attribute.carve
@@ -15,7 +15,7 @@
 #                                                         ^^^^^^^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #                                                                    ^ source.carve meta.attributes.carve
 #                                                                     ^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#                                                                      ^ source.carve meta.attributes.carve
+#                                                                      ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >|= Item |= Qty |
 #^^ source.carve markup.table.row.carve keyword.operator.table.header.carve
 #  ^^^^^^ source.carve markup.table.row.carve

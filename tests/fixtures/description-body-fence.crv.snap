@@ -1,7 +1,7 @@
 >:: t
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^ source.carve
+#   ^^ source.carve entity.name.tag.definition.term.carve
 >: ```js
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.definition.carve
@@ -22,7 +22,7 @@
 #^^ source.carve markup.list.definition.term.carve
 #  ^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #    ^ source.carve markup.list.definition.term.carve
-#     ^^ source.carve
+#     ^ source.carve entity.name.tag.definition.term.carve
 >  : ```js
 #^^ source.carve
 #  ^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve

@@ -49,7 +49,10 @@
 >- [ ] +
 #^ source.carve markup.list.unnumbered.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.unnumbered.carve
-#  ^^^^ source.carve markup.list.unnumbered.carve constant.language.task-list.carve
+#  ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#   ^ source.carve constant.language.task-list.carve constant.language.checkbox.open.carve
+#    ^ source.carve constant.language.task-list.carve punctuation.definition.checkbox.carve
+#     ^ source.carve constant.language.task-list.carve
 #      ^^ source.carve
 >```sh
 #^^^ source.carve markup.raw.block.fenced.code.carve punctuation.definition.raw.begin.carve
@@ -73,7 +76,7 @@
 >:: term
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^ source.carve
+#   ^^^^^ source.carve entity.name.tag.definition.term.carve
 >: +
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^ source.carve markup.list.definition.carve
@@ -82,13 +85,9 @@
 #^^^^ source.carve
 >
 >Attr {title="a\"b"} keeps the whole quoted value
-#^^^^^^^^^^^^ source.carve
-#            ^ source.carve punctuation.definition.smartquote.carve
-#             ^ source.carve
-#              ^^ source.carve constant.character.escape.carve
-#                ^ source.carve
-#                 ^ source.carve punctuation.definition.smartquote.carve
-#                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#^^^^^ source.carve
+#     ^^^^^^^^^^^^^^ source.carve
+#                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve
 >An escaped ^[a \] b] footnote keeps going
 #^^^^^^^^^^^ source.carve
 #           ^^ source.carve meta.footnote.inline.carve punctuation.definition.footnote.carve

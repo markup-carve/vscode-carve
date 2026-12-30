@@ -30,9 +30,9 @@
 #               ^ source.carve markup.table.row.carve markup.raw.inline.literal.carve punctuation.definition.raw.carve
 #                ^ source.carve markup.table.row.carve markup.raw.inline.literal.carve markup.raw.inline.content.carve
 #                 ^ source.carve markup.table.row.carve markup.raw.inline.literal.carve punctuation.definition.raw.carve
-#                  ^ source.carve markup.table.row.carve meta.attributes.carve
+#                  ^ source.carve markup.table.row.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #                   ^^^^ source.carve markup.table.row.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#                       ^ source.carve markup.table.row.carve meta.attributes.carve
+#                       ^ source.carve markup.table.row.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 #                        ^^^^^ source.carve markup.table.row.carve
 #                             ^ source.carve markup.table.row.carve punctuation.separator.table.carve
 >| math      | $`x^2`         |

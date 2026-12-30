@@ -1,9 +1,9 @@
 >![a](a.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ Figure #: One
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
@@ -12,9 +12,9 @@
 >![b](b.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ *Figure* #. Two # more
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
@@ -26,9 +26,9 @@
 >![c](c.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ Fig. # Three
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
@@ -37,9 +37,9 @@
 >![d](d.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ figure #: Four
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve
@@ -48,9 +48,9 @@
 >![e](e.png)
 #^^ source.carve meta.image.inline.carve punctuation.definition.image.begin.carve
 #  ^ source.carve meta.image.inline.carve string.other.image.alt.carve
-#   ^^ source.carve meta.image.inline.carve
+#   ^^ source.carve meta.image.inline.carve punctuation.definition.image.end.carve
 #     ^^^^^ source.carve meta.image.inline.carve markup.underline.link.image.carve
-#          ^ source.carve meta.image.inline.carve
+#          ^ source.carve meta.image.inline.carve punctuation.definition.metadata.end.carve
 >^ Figure \#5
 #^ source.carve markup.table.caption.carve punctuation.definition.caption.carve
 # ^ source.carve markup.table.caption.carve

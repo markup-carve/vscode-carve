@@ -4,6 +4,8 @@
 #  ^^^^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve constant.language.symbol.carve
 >
 >[:smile:][]
-#^ source.carve meta.link.reference.carve
+#^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
 # ^^^^^^^ source.carve meta.link.reference.carve string.other.link.title.carve
-#        ^^^ source.carve meta.link.reference.carve
+#        ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve
+#         ^ source.carve meta.link.reference.carve punctuation.definition.link.begin.carve
+#          ^ source.carve meta.link.reference.carve punctuation.definition.link.end.carve

@@ -3,22 +3,17 @@
 #    ^ source.carve meta.link.reference.definition.carve
 #     ^^ source.carve meta.link.reference.definition.carve markup.underline.link.carve
 #       ^ source.carve meta.link.reference.definition.carve
-#        ^ source.carve meta.link.reference.definition.carve meta.attributes.carve
+#        ^ source.carve meta.link.reference.definition.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #         ^^ source.carve meta.link.reference.definition.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#           ^ source.carve meta.link.reference.definition.carve meta.attributes.carve
+#           ^ source.carve meta.link.reference.definition.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[b]: /v	{.c}
-#^^^^ source.carve meta.link.reference.definition.carve constant.other.reference.link.carve
-#    ^ source.carve meta.link.reference.definition.carve
-#     ^^ source.carve meta.link.reference.definition.carve markup.underline.link.carve
-#       ^^^^^^ source.carve
+#^^^^^^^^ source.carve
+#        ^^^^ source.carve
 >
 >[c]: /w 	{.c}
-#^^^^ source.carve meta.link.reference.definition.carve constant.other.reference.link.carve
-#    ^ source.carve meta.link.reference.definition.carve
-#     ^^ source.carve meta.link.reference.definition.carve markup.underline.link.carve
-#       ^^ source.carve
-#         ^ source.carve meta.attributes.carve
+#^^^^^^^^^ source.carve
+#         ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #          ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
-#            ^ source.carve meta.attributes.carve
+#            ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >

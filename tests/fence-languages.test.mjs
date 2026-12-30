@@ -125,7 +125,7 @@ test('real CSV and TSV grammars tokenize delimited table fences', async () => {
 
 // One token per entry: line, text, and its csv/tsv scopes.
 const GOLDEN = [
-  '1 "{table}"',
+  '1 "{"', '1 "table"', '1 "}"',
   '2 "```"',
   '2 "csv"',
   '3 "Plan" meta.embedded.block.csv string.unquoted.csv markup.heading.csv',

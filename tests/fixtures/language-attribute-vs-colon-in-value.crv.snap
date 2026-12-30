@@ -2,37 +2,37 @@
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #         ^ source.carve meta.attributes.carve
 #          ^^^^^ source.carve meta.attributes.carve string.quoted.double.attribute.carve
-#               ^ source.carve meta.attributes.carve
+#               ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[b]{url=https://example.com}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #       ^ source.carve meta.attributes.carve
 #        ^^^^^^^^^^^^^^^^^^^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#                           ^ source.carve meta.attributes.carve
+#                           ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[c]{:fr}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^ source.carve meta.attributes.carve entity.other.attribute-name.language.carve
-#       ^ source.carve meta.attributes.carve
+#       ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >
 >[d]{key=:fr}
 #^ source.carve meta.span.inline.carve punctuation.definition.span.begin.carve
 # ^ source.carve meta.span.inline.carve string.other.span.carve
 #  ^ source.carve meta.span.inline.carve punctuation.definition.span.end.carve
-#   ^ source.carve meta.attributes.carve
+#   ^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 #    ^^^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #       ^ source.carve meta.attributes.carve
 #        ^^^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#           ^ source.carve meta.attributes.carve
+#           ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >

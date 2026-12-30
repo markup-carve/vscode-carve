@@ -27,8 +27,8 @@
 >:: Term one %% trailing comment stays a comment
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^^^^^ source.carve
-#            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve comment.line.percent.carve
+#   ^^^^^^^^^ source.carve entity.name.tag.definition.term.carve
+#            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ source.carve entity.name.tag.definition.term.carve comment.line.percent.carve
 >:  Definition of term one.
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^^ source.carve markup.list.definition.carve
@@ -37,7 +37,7 @@
 >:: Term two
 #^^ source.carve markup.list.definition.term.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 #  ^ source.carve markup.list.definition.term.carve
-#   ^^^^^^^^^ source.carve
+#   ^^^^^^^^^ source.carve entity.name.tag.definition.term.carve
 >:  Definition of term two.
 #^ source.carve markup.list.definition.carve keyword.control.definition.carve punctuation.definition.list.begin.carve
 # ^^ source.carve markup.list.definition.carve

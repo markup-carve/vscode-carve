@@ -1,14 +1,11 @@
 >{{ chapters/intro.crv @label:“two words" }}
-#^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
-#  ^ source.carve meta.directive.include.carve
-#   ^^^^^^^^^^^^^^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
-#                     ^ source.carve meta.directive.include.carve
-#                      ^^^^^^ source.carve meta.directive.include.carve variable.parameter.include.carve
-#                            ^ source.carve meta.directive.include.carve punctuation.separator.include.carve
-#                             ^^^^ source.carve meta.directive.include.carve constant.other.include.carve
-#                                 ^^^^^^^ source.carve meta.directive.include.carve
-#                                        ^ source.carve meta.directive.include.carve
-#                                         ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+#^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#                      ^ source.carve constant.other.symbol.mention.carve punctuation.definition.mention.carve
+#                       ^^^^^ source.carve constant.other.symbol.mention.carve variable.other.mention.carve
+#                            ^^^^^^^^^^^ source.carve
+#                                       ^ source.carve punctuation.definition.smartquote.carve
+#                                        ^^^^ source.carve
+>
 >{{ chapters/intro.crv @label:'two words' }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -19,6 +16,7 @@
 #                             ^^^^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                        ^ source.carve meta.directive.include.carve
 #                                         ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv @label:"it's here" }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -29,6 +27,7 @@
 #                             ^^^^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                        ^ source.carve meta.directive.include.carve
 #                                         ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv @label:'say "hi"' }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -39,6 +38,7 @@
 #                             ^^^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                       ^ source.carve meta.directive.include.carve
 #                                        ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv @label:"a \" b" }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -49,6 +49,7 @@
 #                             ^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                     ^ source.carve meta.directive.include.carve
 #                                      ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv @label:"a: b" }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -59,6 +60,7 @@
 #                             ^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                   ^ source.carve meta.directive.include.carve
 #                                    ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv @label:"unterminated }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -69,6 +71,7 @@
 #                             ^^^^^^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                          ^ source.carve meta.directive.include.carve
 #                                           ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
+>
 >{{ chapters/intro.crv #intro @lang:de @depth:2 }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
@@ -85,7 +88,8 @@
 #                                             ^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                              ^ source.carve meta.directive.include.carve
 #                                               ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
->{{ chapters/intro.crv @label:"a }} more" }} end
+>
+>{{ chapters/intro.crv @label:"a }} more" }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
 #   ^^^^^^^^^^^^^^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
@@ -95,8 +99,8 @@
 #                             ^^^^^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                        ^ source.carve meta.directive.include.carve
 #                                         ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
-#                                           ^^^^^ source.carve
->{{ "a }} more.crv" @depth:2 }} end
+>
+>{{ "a }} more.crv" @depth:2 }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
 #   ^^^^^^^^^^^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
@@ -106,19 +110,16 @@
 #                          ^ source.carve meta.directive.include.carve constant.other.include.carve
 #                           ^ source.carve meta.directive.include.carve
 #                            ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
-#                              ^^^^^ source.carve
->{{ chapters/intro.crv @label:"a }} more }} end
-#^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
-#  ^ source.carve meta.directive.include.carve
-#   ^^^^^^^^^^^^^^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
-#                     ^ source.carve meta.directive.include.carve
-#                      ^^^^^^ source.carve meta.directive.include.carve variable.parameter.include.carve
-#                            ^ source.carve meta.directive.include.carve punctuation.separator.include.carve
-#                             ^^ source.carve meta.directive.include.carve constant.other.include.carve
-#                               ^ source.carve meta.directive.include.carve
-#                                ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
-#                                  ^^^^^^^^^^^^^ source.carve
->{{ chapters/intro.crv @label:"a } b" }} end
+>
+>{{ chapters/intro.crv @label:"a }} more }}
+#^^^^^^^^^^^^^^^^^^^^^^ source.carve
+#                      ^ source.carve constant.other.symbol.mention.carve punctuation.definition.mention.carve
+#                       ^^^^^ source.carve constant.other.symbol.mention.carve variable.other.mention.carve
+#                            ^ source.carve
+#                             ^ source.carve punctuation.definition.smartquote.carve
+#                              ^^^^^^^^^^^^^ source.carve
+>
+>{{ chapters/intro.crv @label:"a } b" }}
 #^^ source.carve meta.directive.include.carve punctuation.definition.directive.begin.carve
 #  ^ source.carve meta.directive.include.carve
 #   ^^^^^^^^^^^^^^^^^^ source.carve meta.directive.include.carve string.other.link.include.carve
@@ -128,5 +129,4 @@
 #                             ^^^^^^^ source.carve meta.directive.include.carve constant.other.include.carve
 #                                    ^ source.carve meta.directive.include.carve
 #                                     ^^ source.carve meta.directive.include.carve punctuation.definition.directive.end.carve
-#                                       ^^^^^ source.carve
 >

@@ -14,7 +14,7 @@
 #  ^^^^ source.carve markup.heading.carve markup.heading.#.carve entity.name.section.carve
 >
 >{#mine .c k=v}
-#^ source.carve meta.attributes.carve
+#^ source.carve meta.attributes.carve punctuation.definition.attributes.begin.carve
 # ^^^^^ source.carve meta.attributes.carve entity.other.attribute-name.id.carve
 #      ^ source.carve meta.attributes.carve
 #       ^^ source.carve meta.attributes.carve entity.other.attribute-name.class.carve
@@ -22,7 +22,7 @@
 #          ^ source.carve meta.attributes.carve entity.other.attribute-name.carve
 #           ^ source.carve meta.attributes.carve
 #            ^ source.carve meta.attributes.carve string.unquoted.attribute.carve
-#             ^ source.carve meta.attributes.carve
+#             ^ source.carve meta.attributes.carve punctuation.definition.attributes.end.carve
 >## Three
 #^^ source.carve markup.heading.carve markup.heading.##.carve punctuation.definition.heading.carve
 #  ^ source.carve markup.heading.carve markup.heading.##.carve
