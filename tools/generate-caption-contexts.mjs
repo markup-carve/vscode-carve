@@ -308,8 +308,8 @@ const attributeGuard = String.raw`(?![ \t]*` + attribute + String.raw`(?:[ \t]*`
 const content = attributeGuard + String.raw`(?=[ \t]*\S)`
 // A lone `+` right after the opener, tried first inside the paragraph region the opener starts.
 const plusMarker = include('plus-marker-after-opener')
-// An include that a `+` attaches to the item or the quote, also behind comment lines (C2-B-243); below prose it would be text.
-const attachedInclude = [{ begin: String.raw`^\+(?=[ \t]*$)`, end: String.raw`^(?!\{\{ |[ \t]*%%(?!%))`, patterns: include('include-directive', 'caption-paragraph-inline') }]
+// An include that a `+` attaches to the item or the quote, also behind comment lines (C2-B-243) but not a region marker; below prose it would be text.
+const attachedInclude = [{ begin: String.raw`^\+(?=[ \t]*$)`, end: String.raw`^(?!\{\{ |[ \t]*%%(?!%|[ \t]*#(?:region|endregion)\b))`, patterns: include('include-directive', 'caption-paragraph-inline') }]
 
 updated = replaceEntry(updated, 'caption-paragraph-in-quote', {
   patterns: [{

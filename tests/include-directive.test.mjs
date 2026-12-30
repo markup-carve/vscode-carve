@@ -356,3 +356,10 @@ test('this file is in the grammar test command', () => {
     'package.json "test:grammar" does not run this file, so it proves nothing in CI',
   )
 })
+
+test('a region marker below a plus ends the attachment', () => {
+  for (const marker of ['%% #region a', '%% #endregion a']) {
+    const scopes = [...scopesOn(`- x\n+\n${marker}\n# title`, 'title')]
+    assert.ok(scopes.some((scope) => scope.startsWith('markup.heading')), `${marker}: ${scopes}`)
+  }
+})
