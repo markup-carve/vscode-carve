@@ -144,7 +144,7 @@ const GROUPS = {
   ],
   'a term behind a list marker': [
     ['- :: T\n  :  D', 'T', TERM], ['- :: T\n  :  D', ':', DEFINITION], ['1. :: T\n   :  D', 'T', TERM], ['- - :: T\n    :  D', ':', DEFINITION],
-    ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION], ['> 1. :: T\n>    : D', ':', DEFINITION],
+    ['- :: T\n  :: U', 'U', TERM], ['- :: T\n     go', '     go', TERM], ['> - :: T\n>   :  D', 'T', TERM], ['> - :: T\n>   :  D', ':', DEFINITION], ['> 1. :: T\n>    : D', ':', DEFINITION], ['> > - :: T\n> >   :  D', ':', DEFINITION], ['> > - :: T\n> >   :  D\n> >\n> > # H', 'H', HEAD], ['> 10000. :: T\n>        :  D', ':', DEFINITION],
     ['- :: T\n  more\n  :  D', 'more', null], ['- :: T\n- c', 'c', null], ['- :: T\n- c', '-', MARK], ['- :: T\n\n# H', 'H', HEAD],
     ['- :: T\n   more\n  : D', '   more', TERM], ['- :: T\n   more\n  : D', ':', DEFINITION], ['- :: T\n   : D', '   : D', TERM], ['- :: T\n   :: U', '   :: U', TERM],
     ['1. :: T\n   : D', ':', DEFINITION], ['1. :: T\n    : D', '    : D', TERM], ['1. :: T\n  : D', ': D', null], ['- :: T\n   - x', '-', MARK], ['- :: T\n   - x', 'x', null],
@@ -170,7 +170,7 @@ const GROUPS = {
     ['- a\n+\n# H', 'H', HEAD], ['- a\n+\n= H', 'H', HEAD], ['- a\n+\n%% c\n# H', 'H', HEAD], ['> a\n+\n# H', 'H', HEAD], ['1. a\n+\n## H', 'H', HEAD],
     ...['- x', '1. x', 'iv. x', '-{.c} x'].map((item) => [`- a\n+\n# H\n  ${item}\n  ${item}`, item.match(/^[^ {]+/)[0], MARK]),
     ...['more', 'A. x', ': D'].map((text) => [`- a\n+\n# H\n  ${text}`, `  ${text}`, HEAD]), ['> a\n+\n# H\n  - x', '  - x', HEAD],
-    ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n+\n# H', '# H', null], ['- a\n+\n+\n# H\n\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
+    ['- a\n+\n# H\n+\n# I', 'I', HEAD], ['- a\n+\n+\n# H', '# H', null], ['- a\n+\n+\n- b\n- c', '-', 'markup.list.unnumbered.carve'], ['1. a\n+\n+\ntext\n2. b', '2.', 'markup.list.numbered.carve'], ['- a\n+\n+\n# H\n\n# I', 'I', HEAD], ['- a\n+\n# H\n- c', '-', MARK], ['- a\n+\n# H\nmore', 'more', null],
     ['- a\n+\ntext\n# H', '# H', null], ['- a\n+\n  # H', '# H', null], ['- a\n  - b\n  +\n  # H', '# H', null],
   ],
   'a caption below an indented host': [
@@ -183,7 +183,9 @@ const GROUPS = {
     ['  :::: figure\n  x\n  :::\n  ::::\n^ Cap', '^ Cap', null],
     // A fence inside the group runs to its own closer, also over a line left of it.
     ...['figure', '>'].flatMap((kind) => [':::', '::::', 'foo'].map((line) => [`  ::: ${kind}\n  \`\`\`\n${line}\n  \`\`\`\n:::\n\n# H`, 'H', HEAD])),
-    ['::: figure\n  ```\n:::\n  ```\n:::\n\n# H', 'H', HEAD],
+    ...['figure', '>'].map((kind) => [`::: ${kind}\n1. a\n  \`\`\`\n  x\n:::\n\n# H`, 'H', HEAD]),
+    // A line of quote marks alone still belongs to the quote above the caption.
+    ...['> q', '> | a |', '> ![a](u)', '> ```\n> x\n> ```'].flatMap((quote) => [[`${quote}\n>\n^ Cap`, 'Cap', CAPTION], [`${quote}\n>\n\n^ Cap`, '^ Cap', null]]),
     ...['![a](u)', '| a |', '> q', '```\nx\n```', '::: figure\nx\n:::'].flatMap((host) => [[`${host}\n\n^ Cap`, '^ Cap', null], [`${host}\n\n^ Cap\n\n# H`, 'H', HEAD]]),
     ['![a](u)\nmore\n\n^ Cap', '^ Cap', null], ['![a](u)\nmore\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'], ['- ![a](u)\n\n  ^ Cap', '^ Cap', null],
     ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'H', HEAD], ['  ![a](u)\n\n---yaml\nk: v\n---\n# H', 'k', 'entity.name.tag.yaml'],
@@ -198,6 +200,10 @@ for (const [name, cases] of Object.entries(GROUPS)) {
     for (const [source, text, scope] of cases) check(source, text, scope)
   })
 }
+
+test('attributes behind a link with brackets in its text are attributes', () => {
+  for (const host of ['[![x](y)](z)', 'a [x [y] z](u)']) check(`# ${host}{.c}`, '.c', 'entity.other.attribute-name.class.carve')
+})
 
 test('a brace block in a heading is text', () => {
   const texts = ['See (draft)', 'path/', 'a/b/', 'a*b*', 'a*', '*a', 'a`', 'a]', '10:30:', 'a:heart:', '(:a:)', '{x}', '<x>', '[a](u v)', '{=a+}', '^a^', '_a_', '~a~',

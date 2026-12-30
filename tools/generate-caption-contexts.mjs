@@ -23,7 +23,9 @@ if (!tableRow) throw new Error('Table row opener changed')
 function frame(begin, children, prefix = '', quoted = false, wholeLine = false) {
   const caption = '^' + prefix + marker
   // `$` before the lookbehind: a variable-length lookbehind tried at every position of a long line is quadratic (#513).
-  const finished = String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
+  // A line of quote marks alone still belongs to a quote, so only an empty line finishes that host.
+  const quote = children.some(rule => rule.include === '#block-quotes')
+  const finished = quote ? String.raw`$(?<=^[ \t]*\n)` : String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
   const phase = {
     begin: wholeLine || children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
@@ -269,8 +271,9 @@ const quotePrefix = { match: '^(?:> )+', captures: { '0': { patterns: include('c
 const colonBody = repository['container-body'].patterns.map(rule =>
   rule.include === '#captionable-blocks-in-container' ? { include: '#captionable-blocks' }
     : rule.include === '#caption-paragraph-in-container' ? { include: '#caption-paragraph' } : rule)
-// A fence at an indent runs to its closer, also over lines left of it.
-updated = replaceEntry(updated, 'caption-colon-body', { patterns: [...include('code-block-at-an-indent'), ...colonBody] })
+updated = replaceEntry(updated, 'caption-colon-body', { patterns: colonBody })
+// In an indented group a fence runs to its closer, also over lines left of it.
+const fenceAtAnIndent = include('code-block-at-an-indent')
 for (const [suffix, anchor, endPrefix, quoted, body] of [
   ['', '^', '', false, 'caption-colon-body'],
   ['-in-container', String.raw`(?:\G(?<=[ \t])|^[ \t]+)`, String.raw`[ \t]+`, false, 'container-body'],
@@ -287,7 +290,7 @@ for (const [suffix, anchor, endPrefix, quoted, body] of [
       end,
       beginCaptures: colonCaptures,
       endCaptures: quoted ? { '0': { patterns: include('caption-quote-prefix', 'caption-colon-tokenizer') } } : colonCaptures,
-      patterns: [...(quoted ? [{ ...quotePrefix, match: '^(?:> ?)+' }] : []), ...include('caption-nested-div' + suffix, body)],
+      patterns: [...(quoted ? [{ ...quotePrefix, match: '^(?:> ?)+' }] : []), ...(suffix === '-at-an-indent' ? fenceAtAnIndent : []), ...include('caption-nested-div' + suffix, body)],
     })
   }
 }
@@ -327,7 +330,7 @@ const attached = headings => [{
   end: String.raw`^(?!\G\+[ \t]*$|` + wholeInclude + String.raw`|(?:#{1,6}|={1,6}) +(?![ \t]*$)|[ \t]*%%(?!%|[ \t]*` + regionMarker + '))',
   patterns: [
     // A second `+` attaches nothing: it is text, like the lines below it.
-    { begin: String.raw`\G\+(?=[ \t]*$)`, end: String.raw`^(?=[ \t]*(?:$|` + interrupt + '))', patterns: include('caption-paragraph-inline') },
+    { begin: String.raw`\G\+(?=[ \t]*$)`, end: String.raw`^(?=[ \t]*(?:$|` + containerInterrupt + '))', patterns: include('caption-paragraph-inline') },
     ...include('include-directive', headings, 'caption-paragraph-inline'),
   ],
 }]
@@ -384,13 +387,13 @@ updated = replaceEntry(updated, 'term-behind-a-marker', {
     ],
   })),
 })
-// The same list on the marker line of an item in a quote, one rule per column behind the quote mark.
+// The same list on the marker line of an item in a quote, one rule per column behind the quote marks.
 updated = replaceEntry(updated, 'description-list-in-quoted-item', {
-  patterns: [2, 3, 4, 5, 6].flatMap(column => repository['description-list-in-quote'].patterns.map(rule => {
+  patterns: [2, 3, 4, 5, 6, 7, 8].flatMap(column => repository['description-list-in-quote'].patterns.map(rule => {
     const own = ' {' + column + '}'
     return {
       ...rule,
-      begin: rule.begin.replace(String.raw`\G[ \t]*(::)`, String.raw`\G(?<=^> [^\t\n]{` + column + String.raw`})(::)`),
+      begin: rule.begin.replace(String.raw`\G[ \t]*(::)`, String.raw`\G(?<=^(?:> ){1,8}[^>\t\n]{` + column + String.raw`})(::)`),
       end: rule.end.replace(String.raw`(?:> )+[ \t]*:{1,2}`, String.raw`(?:> )+` + own + ':{1,2}'),
       patterns: rule.patterns.map(part => {
         const key = part.match ? 'match' : 'begin'
@@ -408,7 +411,8 @@ const inlineHosts = [
   ...['\\*', '/'].map(mark => `[^\\w\\\\{${mark}]${mark}[^\\s${mark}](?:[^${mark}\\n]{0,128}[^\\s${mark}])?${mark}`),
   '`' + run('`') + '`{1,8}',
   span,
-  span + String.raw`\([^()\s]{0,128}(?: (?:"[^"\n]{0,64}"|'[^'\n]{0,64}'))?\)`,
+  // Link text may hold brackets of its own, such as an image.
+  String.raw`[^\\]\[[^\[\]\n]{0,64}(?:\[[^\[\]\n]{0,64}\](?:\([^()\s]{0,128}\))?[^\[\]\n]{0,64}){0,2}\]\([^()\s]{0,128}(?: (?:"[^"\n]{0,64}"|'[^'\n]{0,64}'))?\)`,
   ...[...'+-=^,_~*/'].map(mark => `[^\\\\]\\{\\${mark}${run('{}')}\\${mark}\\}`),
   String.raw`[^\\]<[A-Za-z][A-Za-z0-9+.-]{0,31}:[^<>\s\\]{1,64}>`,
   String.raw`[^\\]<[^<>\s@:]{1,64}@[^<>\s@]{1,64}\.[^<>\s@.]{1,24}>`,
