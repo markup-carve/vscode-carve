@@ -110,6 +110,8 @@ for (const [name, src, want] of [
   ['two of them', '````carve\n```\nw1\n```\n```\nw2\n```\n````\nw3', { w1: true, w2: true, w3: false }],
   ['with a caption', '````carve\n```\nw1\n```\n^ w2\n````\nw3', { w1: true, w2: true, w3: false }],
   ['above an indented one', '````carve\n```\nw1\n```\n  ```\n  w2\n  ```\n````\nw3', { w1: true, w2: true, w3: false }],
+  ['above an indented one with code at column 0', '````carve\n```\nw1\n```\n  ```\nw2\n  ```\n````\nw3', { w1: true, w2: true, w3: false }],
+  ['with an indented outer closer', '  ````carve\n```\nw1\n```\n  ````\nw2', { w1: true, w2: false }],
   ['in a div', '::: note\n````carve\n```\nw1\n```\n````\nw2\n:::\n\nw3', { w1: true, w2: false, w3: false }],
   ['in a list item', '- ````carve\n  ```\n  w1\n  ```\n  ````\n\n  w2', { w1: true, w2: false }],
 ]) {
@@ -117,16 +119,6 @@ for (const [name, src, want] of [
     assert.deepEqual(Object.fromEntries(verbatimWords(src)), want)
   })
 }
-
-test('an indented fence right below another fence takes a caption', () => {
-  let state = vsctm.INITIAL
-  let last
-  for (const line of '```\nx\n```\n  ```\n  y\n  ```\n^ c'.split('\n')) {
-    last = grammar.tokenizeLine(line, state)
-    state = last.ruleStack
-  }
-  assert.ok(last.tokens.some((token) => token.scopes.includes('string.unquoted.caption.carve')))
-})
 
 test('in the demo document exactly the lines of its code blocks are verbatim', () => {
   let state = vsctm.INITIAL

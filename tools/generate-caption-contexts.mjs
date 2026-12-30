@@ -22,14 +22,13 @@ function frame(begin, children, prefix = '', quoted = false) {
   const validBlank = quoted ? '^' + prefix.replace(/ $/, '') + String.raw` ?[ \t]*\n` : String.raw`^[ \t]*\n`
   // `$` before the lookbehind: a variable-length lookbehind tried at every position of a long line is quadratic (#513).
   const finished = String.raw`$(?<=^(?:> ?)*[ \t]*\n)`
-  // The line below a closed fence ends the phase before a fence can open on it: in a Carve code
-  // block that line may be the outer closer. An indented one has no caption region of its own.
-  const ofFence = children.some(rule => rule.include.startsWith('#code-blocks'))
   const phase = {
     begin: children.some(rule => ['#code-blocks', '#caption-colon-host-in-container'].includes(rule.include))
       ? String.raw`\G(?=[ \t]*\S)` : String.raw`\G[ \t]*(?=\S)`,
-    end: String.raw`(?=^(?:> ?)*[ \t]*(?:\^ +|$))|(?=^(?!\G)` + (ofFence ? '(?![ \\t]+`{3})' : '') + ')|' + finished,
-    ...(ofFence ? {} : { applyEndPatternLast: true }),
+    end: String.raw`(?=^(?:> ?)*[ \t]*(?:\^ +|$))|(?=^(?!\G))|` + finished,
+    // The line below a closed fence ends the phase before a fence can open on it: in a Carve
+    // code block that line may be the outer closer.
+    ...(children.some(rule => rule.include.startsWith('#code-blocks')) ? {} : { applyEndPatternLast: true }),
     patterns: children,
   }
   const gap = {
