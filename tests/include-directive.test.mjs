@@ -183,6 +183,8 @@ for (const [where, src] of [
   ['a footnote', '[^a]: {{ a.crv #s }}'],
   ['an item, attached by a plus', '- x\n+\n{{ a.crv #s }}'],
   ['a quote, attached by a plus', '> x\n+\n{{ a.crv #s }}'],
+  ['an item, attached by a plus above comment lines', '- x\n+\n%% c\n  %% d\n{{ a.crv #s }}'],
+  ['a quote, attached by a plus above a comment line', '> x\n+\n%% c\n{{ a.crv #s }}'],
 ]) {
   test(`a directive is one in ${where}`, () => {
     const scopes = scopesOn(src, '#s')
@@ -194,6 +196,7 @@ for (const [where, src] of [
   ['a sentence', 'x {{ f.crv }} y'],
   ['front of a sentence', '{{ f.crv }} y'],
   ['a lazy line', 'x\n{{ f.crv }}'],
+  ['a lazy line below a comment line', '- x\n+\n%% c\ny\n{{ f.crv }}'],
   ['a lazy line below a plus that is text', 'x\n+\n{{ f.crv }}'],
   ['a heading', '# {{ f.crv }}'],
   ['a table cell', '| {{ f.crv }} |'],

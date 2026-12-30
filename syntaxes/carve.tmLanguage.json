@@ -9667,7 +9667,7 @@
             },
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
@@ -9712,7 +9712,7 @@
             },
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
@@ -10821,7 +10821,7 @@
             },
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
@@ -11169,7 +11169,7 @@
           "patterns": [
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
@@ -11193,7 +11193,7 @@
             },
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
@@ -12879,7 +12879,7 @@
             },
             {
               "begin": "^\\+(?=[ \\t]*$)",
-              "end": "^(?!\\{\\{ )",
+              "end": "^(?!\\{\\{ |[ \\t]*%%(?!%))",
               "patterns": [
                 {
                   "include": "#include-directive"
