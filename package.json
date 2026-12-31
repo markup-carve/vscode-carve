@@ -2,7 +2,7 @@
   "name": "vscode-carve",
   "displayName": "Carve",
   "description": "VS Code language support for Carve markup documents.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "publisher": "markup-carve",
   "license": "MIT",
@@ -257,7 +257,7 @@
           "type": "string",
           "default": "",
           "restricted": true,
-          "markdownDescription": "Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder."
+          "markdownDescription": "Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it. While it names no folder there, includes are off; in a multi-root workspace the language server then resolves none in any folder. A document outside every workspace folder uses its own folder."
         },
         "carve.includes.allowAbsolute": {
           "type": "boolean",
@@ -579,16 +579,16 @@
     "package": "vsce package"
   },
   "dependencies": {
-    "@markup-carve/carve": "0.2.3",
-    "@markup-carve/carve-lsp": "0.2.4",
+    "@markup-carve/carve": "0.2.5",
+    "@markup-carve/carve-lsp": "0.2.5",
     "vscode-languageclient": "^9.0.1",
     "vscode-oniguruma": "^1.5.1",
     "vscode-textmate": "^7.0.1"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "^11.11.1",
-    "@markup-carve/carve-css": "0.2.2",
-    "@markup-carve/carve-grammars": "0.2.9",
+    "@markup-carve/carve-css": "0.2.3",
+    "@markup-carve/carve-grammars": "0.2.11",
     "@shikijs/themes": "^4.5.0",
     "@types/node": "^22.10.2",
     "@types/vscode": "^1.95.0",
@@ -602,6 +602,6 @@
     "vscode-tmgrammar-test": "^0.1.3"
   },
   "overrides": {
-    "@markup-carve/carve": "0.2.3"
+    "@markup-carve/carve": "0.2.5"
   }
 }

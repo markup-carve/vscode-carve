@@ -117,6 +117,36 @@ function isPosition(value: unknown): value is LspPosition {
     && typeof (value as LspPosition).character === 'number'
 }
 
+const LEAD = /^[ \t]*(?:>[ \t]*)*/
+const TAB_WIDTH = 4
+
+/** The display column a list line's marker starts at. */
+function markerColumn(line: string): number {
+  let column = 0
+  for (const char of LEAD.exec(line)?.[0] ?? '') column += char === '\t' ? TAB_WIDTH - column % TAB_WIDTH : 1
+  return column
+}
+
+/**
+ * The answers for `lines` without the edits of siblings that are selected too.
+ * An outdented item takes its following siblings along as children, but a
+ * selected sibling moves by its own answer. One the server gave no edit for
+ * goes along, or its line would become the text of the item before it.
+ */
+export function withoutSelectedSiblings(
+  text: string,
+  lines: readonly number[],
+  answers: readonly LspTextEdit[][],
+): LspTextEdit[][] {
+  const source = text.split(/\r\n|\r|\n/)
+  const columns = lines.map((line) => markerColumn(source[line] ?? ''))
+  return answers.map((answer, index) => {
+    // A nested item's marker sits right of its parent's, a sibling's does not.
+    const sibling = lines.find((_, later) => later > index && answers[later].length > 0 && columns[later] <= columns[index])
+    return sibling === undefined ? answer : answer.filter((edit) => edit.range.start.line < sibling)
+  })
+}
+
 /**
  * One edit from the per-line answers. Each answer was computed against the
  * same text, so an answer that overlaps an earlier one (a child line the

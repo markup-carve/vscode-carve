@@ -258,7 +258,7 @@ test('the language client is actually handed the include payload', () => {
   const source = readSource(join(projectRoot, 'src', 'extension.ts'), 'utf8')
   assert.match(
     source,
-    /initializationOptions:\s*includePayload\(\)/,
+    /initializationOptions: \(\) => \{\s*const \{ payload, key \} = enforcedIncludes\(includeSettings, includePayload\(\), [^}]*return payload/,
     'the client no longer hands the include payload to the server, so includes stay off',
   )
   // The payload is built in one place because two callers need it - the server
@@ -316,7 +316,7 @@ test('a settings change re-sends the payload instead of settings null', () => {
   const source = readSource(join(projectRoot, 'src', 'extension.ts'), 'utf8')
   assert.match(
     source,
-    /didChangeConfiguration:[^}]*DidChangeConfigurationNotification\.type, \{ settings: includePayload\(\) \}/,
+    /didChangeConfiguration: \(\) => syncServerSettings\(context\)/,
     'without the middleware the client sends settings null, which resets the server settings',
   )
 })

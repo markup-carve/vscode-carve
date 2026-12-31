@@ -71,7 +71,7 @@ export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   // Need configuration, or have no visible effect zero-config. A preview gets
   // no per-document configuration, so these would be inert.
   defaultAttributes: 'needs per-document default-attribute config',
-  tableChart: 'arrives with Carve 0.2.4; the preview does not draw table charts yet',
+  tableChart: 'the preview does not draw table charts yet',
   tabNormalize: 'invisible whitespace transform, nothing to show',
   inlineFootnotesToParentheses: 'rewrites footnotes the reader wants to see as footnotes',
   smartQuotes: 'needs a locale, and the core smartTypography option is off in the preview',
@@ -1339,12 +1339,12 @@ const CDN = {
   katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css',
   katexAutoRender: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js',
   hljsJs: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js',
-  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/highlightjs/carve.js',
-  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/highlightjs/delimited.js',
+  hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/carve.js',
+  hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/delimited.js',
   hljsLightCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github.min.css',
   hljsDarkCss: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css',
-  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/shiki/table-tokens.css',
-  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/themes/carve-code.css',
+  hljsTableCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/shiki/table-tokens.css',
+  hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/themes/carve-code.css',
 } as const
 
 export interface ExportOptions {

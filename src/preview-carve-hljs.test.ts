@@ -45,9 +45,9 @@ test('a description marker is scoped at a footnote body column and under a term 
   runInContext(readFileSync(join(grammarsDir, 'highlightjs', 'carve.js'), 'utf8'), context)
   const highlight = (source: string) =>
     runInContext(`hljs.highlight(${JSON.stringify(source)}, { language: 'carve' }).value`, context) as string
-  assert.match(highlight('r[^1]\n\n[^1]: x\n    :: t\n  : e\n'), /<span class="hljs-punctuation"> {2}:<\/span> e/)
-  assert.match(highlight('[^1]: x\n  \t:: t\n    : zq\n'), /<span class="hljs-punctuation"> {4}:<\/span> zq/)
-  const belowParagraph = highlight(': x\n- z\n  :: t\n  : zq\n')
+  assert.match(highlight('r[^1]\n\n[^1]: x\n\n    :: t\n    : e\n'), /<span class="hljs-punctuation"> {4}:<\/span> e/)
+  assert.match(highlight('[^1]: x\n\n  \t:: t\n    : zq\n'), /<span class="hljs-punctuation"> {4}:<\/span> zq/)
+  const belowParagraph = highlight(': x\n- z\n\n  :: t\n  : zq\n')
   assert.match(belowParagraph, /<span class="hljs-punctuation"> {2}:<\/span> zq/)
   assert.doesNotMatch(belowParagraph, /hljs-bullet/)
 })
@@ -75,9 +75,9 @@ test('the preview loads the csv and tsv grammar right after the carve grammar', 
 test('the export loads the grammars, csv and tsv included, and table palette from the CDN', () => {
   const srcs = scriptSrcs(exportHtmlDocument('x'))
   const hljs = srcs.findIndex((s) => s.includes('/highlight.min.js'))
-  assert.equal(srcs[hljs + 1], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/highlightjs/carve.js')
-  assert.equal(srcs[hljs + 2], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.9/highlightjs/delimited.js')
-  assert.match(exportHtmlDocument('x'), /carve-grammars@0.2.9\/shiki\/table-tokens\.css/)
+  assert.equal(srcs[hljs + 1], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/carve.js')
+  assert.equal(srcs[hljs + 2], 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/delimited.js')
+  assert.match(exportHtmlDocument('x'), /carve-grammars@0.2.11\/shiki\/table-tokens\.css/)
   assert.match(exportHtmlDocument('x'), /setAttribute\('data-theme', colorScheme\?\.matches \? 'dark' : 'light'\)/)
   assert.match(exportHtmlDocument('x'), /@media \(prefers-color-scheme: dark\)[\s\S]*--carve-syntax-list: #f2cc60/)
   const dark = (JSON.parse(readFileSync(join(grammarsDir, 'themes', 'palette.json'), 'utf8')) as { dark: Record<string, string> }).dark
@@ -99,7 +99,7 @@ test('the export CDN revision matches the installed carve-grammars package', () 
   assert.equal(packageEntry.version, installed.version)
   assert.match(packageEntry.resolved ?? '', /registry\.npmjs\.org\/@markup-carve\/carve-grammars/)
   const revision = installed.version
-  assert.equal(revision, '0.2.9')
+  assert.equal(revision, '0.2.11')
   for (const src of scriptSrcs(exportHtmlDocument('x')).filter((s) => s.includes('/carve-grammars@'))) {
     assert.ok(src.includes(`@markup-carve/carve-grammars@${revision}/`), `${src} is not carve-grammars ${revision}`)
   }
@@ -119,6 +119,6 @@ test('a Carve table fence separates boundaries, headers, alignment, and spans', 
   assert.match(html, /hljs-table-boundary[^>]*>\|<\/span><span class="hljs-table-header">=/)
   assert.match(html, /hljs-table-boundary[^>]*>\|</)
   assert.match(html, /hljs-table-alignment[^>]*>\?\^</)
-  assert.match(html, /hljs-table-header[^>]*>=<\/span>\{<span class="hljs-table-alignment">&lt;</)
+  assert.match(html, /hljs-table-header[^>]*>=<\/span><span class="hljs-attr">\{<\/span><span class="hljs-table-alignment">&lt;</)
   assert.match(html, /hljs-table-span[^>]*> &lt;</)
 })

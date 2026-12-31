@@ -7,7 +7,7 @@ import * as vscode from 'vscode'
 import {
   CloseAction,
   DidChangeConfigurationNotification,
-  LanguageClient,
+  type LanguageClient,
   State,
   TransportKind,
   type LanguageClientOptions,
@@ -27,6 +27,7 @@ import { flattenDocument, flattenPath, flattenSummary, type Writer } from './fla
 import { enterCaretTarget, parkedCaret } from './enter-caret.js'
 import { convertToCarve, IMPORT_EXTENSIONS, importFormatFor, importTargetPath } from './import.js'
 import { carveInitializationOptions, type CarveInitializationOptions } from './includes.js'
+import { enforcedIncludes, relativeRootPaths, type IncludeSettingsModule } from './include-root.js'
 import {
   LIST_INDENT_COMMAND,
   listIndentEdits,
@@ -34,11 +35,13 @@ import {
   selectedListLines,
   serverHasListIndent,
   useDefaultKey,
+  withoutSelectedSiblings,
   type ListIndentDirection,
   type LspRange,
 } from './list-indent.js'
 import { serverInternalPath, serverModulePath } from './paths.js'
 import { shouldHoldRender } from './preview-hold.js'
+import { ServerClient } from './server-client.js'
 import { contributedCommands, EXECUTE_COMMAND_METHOD, skipOwnedCommands } from './server-commands.js'
 import { isLineOnScreen, isScrollNotTyping } from './scroll.js'
 import { createTableMarkerScanner } from './table-colors.js'
@@ -64,7 +67,9 @@ const RESTART_SETTLE_MS = 250
 /** How long a stop waits for a server that is just starting. */
 const STARTING_LIMIT_MS = 5000
 
-let client: LanguageClient | undefined
+let client: ServerClient | undefined
+/** Settles once `client` runs or failed to start. */
+let serverStart: Promise<void> = Promise.resolve()
 let previewPanel: vscode.WebviewPanel | undefined
 let previewUri: vscode.Uri | undefined
 let suppressEditorScroll = false
@@ -80,6 +85,11 @@ let includeWatchers: vscode.FileSystemWatcher[] = []
 let includeWatchedPaths = new Set<string>()
 /** Child sources by path, modification time and size, kept while one document is previewed. */
 let includeCache: SourceCache | undefined
+let includeSettingsModule: Promise<IncludeSettingsModule> | undefined
+/** Which include root and settings the running server read last, see `enforcedIncludes`. */
+let serverSettingsKey: string | undefined
+let includeRootWatchers: vscode.FileSystemWatcher[] = []
+let includeRootPaths: string[] = []
 
 /** The part of carve-lsp's `IncludeSourceCache` this module calls. */
 interface SourceCache {
@@ -288,10 +298,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('carve.outdentListItem', () => queueListShift('outdent')),
     vscode.commands.registerCommand('carve.restartLanguageServer', () => restartLanguageServer(context)),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (!event.affectsConfiguration('carve.preview') && !event.affectsConfiguration('carve.includes')) return
-      const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === previewUri?.toString())
-      if (previewPanel && document) renderPreview(context, document)
+      if (event.affectsConfiguration('carve.includes')) watchIncludeRoots(context)
+      if (event.affectsConfiguration('carve.preview') || event.affectsConfiguration('carve.includes')) renderOpenPreview(context)
     }),
+    vscode.workspace.onDidChangeWorkspaceFolders(async () => {
+      watchIncludeRoots(context)
+      renderOpenPreview(context)
+      // carve-lsp reads the workspace folders only when it starts.
+      await restartLanguageServer(context)
+    }),
+    { dispose: disposeIncludeRootWatchers },
     vscode.workspace.onDidChangeConfiguration(async (event) => {
       if (
         event.affectsConfiguration('carve.lsp.enabled') ||
@@ -357,8 +373,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
   )
   updateListItemContext(vscode.window.activeTextEditor)
+  watchIncludeRoots(context)
 
+  const earlier = lastRestart
   await inServerOrder(() => startLanguageServer(context))
+  await latestServer(earlier)
 }
 
 export async function deactivate(): Promise<void> {
@@ -582,17 +601,18 @@ async function includeGateFor(
   document: vscode.TextDocument,
   cache?: SourceCache,
 ): Promise<{ resolver: ServerResolver; includeRoot: string } | undefined> {
-  const settings = (await import(
-    pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
-  )) as Record<string, Function>
+  const module = await loadIncludeSettings(context)
   const sent = includePayload()
-  const options = settings.includeOptionsFor!({
+  const workspaceRoots = workspaceFolderPaths()
+  // A root that changed unnoticed, for example in an unwatched folder, reaches the server with the next render.
+  void syncServerSettings(context)
+  const options = module.includeOptionsFor({
     uri: document.uri.toString(),
-    settings: settings.readIncludeSettings!(sent),
-    workspaceTrusted: settings.readWorkspaceTrusted!(sent),
-    workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
+    settings: enforcedIncludes(module, sent, workspaceRoots).settings,
+    workspaceTrusted: module.readWorkspaceTrusted(sent),
+    workspaceRoots,
     cache,
-  }) as { includeRoot?: string; resolver?: ServerResolver } | undefined
+  })
   if (!options?.includeRoot || !options.resolver) return undefined
   const diskResolver = options.resolver
   const openByPath = new Map<string, vscode.TextDocument>()
@@ -610,6 +630,75 @@ async function includeGateFor(
     return { ...result, source, bytes: Buffer.byteLength(source), version: `open:${open.version}` }
   }
   return { ...options, resolver, includeRoot: options.includeRoot }
+}
+
+function loadIncludeSettings(context: vscode.ExtensionContext): Promise<IncludeSettingsModule> {
+  includeSettingsModule ??= import(pathToFileURL(serverInternalPath(context, 'include-settings.js')).href) as Promise<IncludeSettingsModule>
+  return includeSettingsModule
+}
+
+/** The folders carve-lsp roots documents in; it skips virtual ones. */
+function workspaceFolderPaths(): string[] {
+  return (vscode.workspace.workspaceFolders ?? [])
+    .filter((folder) => folder.uri.scheme === 'file')
+    .map((folder) => folder.uri.fsPath)
+}
+
+/**
+ * Sends the running server its settings, but only when they or the directory of
+ * a relative root changed: it resolves the root again whenever it gets any.
+ */
+async function syncServerSettings(context: vscode.ExtensionContext): Promise<void> {
+  const module = await loadIncludeSettings(context)
+  const running = client
+  if (pendingStops > 0 || !running?.isRunning()) return
+  const { payload, key } = enforcedIncludes(module, includePayload(), workspaceFolderPaths())
+  if (key === serverSettingsKey) return
+  serverSettingsKey = key
+  try {
+    await running.sendNotification(DidChangeConfigurationNotification.type, { settings: payload })
+  } catch (error) {
+    if (client === running) serverSettingsKey = undefined
+    console.error('Carve settings could not be sent to the language server', error)
+  }
+}
+
+function disposeIncludeRootWatchers(): void {
+  for (const watcher of includeRootWatchers) watcher.dispose()
+  includeRootWatchers = []
+  includeRootPaths = []
+}
+
+function watchIncludeRoots(context: vscode.ExtensionContext): void {
+  const paths = relativeRootPaths(includePayload(), workspaceFolderPaths())
+  if (paths.join('\0') === includeRootPaths.join('\0')) return
+  disposeIncludeRootWatchers()
+  includeRootPaths = paths
+  const changed = (): void => {
+    // A symlink on the way may lead elsewhere now.
+    watchIncludeRoots(context)
+    // The server may have read its settings while the directory was briefly gone.
+    serverSettingsKey = undefined
+    void syncServerSettings(context)
+    // Files of a replaced directory can share path, time and size with the old ones.
+    includeCache = undefined
+    renderOpenPreview(context)
+  }
+  for (const path of paths) {
+    const watcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(vscode.Uri.file(dirname(path)), globLiteral(basename(path))),
+    )
+    watcher.onDidCreate(changed)
+    watcher.onDidDelete(changed)
+    // VS Code reports a removal and creation in quick succession as one change.
+    watcher.onDidChange(changed)
+    includeRootWatchers.push(watcher)
+  }
+}
+
+function renderOpenPreview(context: vscode.ExtensionContext): void {
+  const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === previewUri?.toString())
+  if (previewPanel && document) renderPreview(context, document)
 }
 
 async function createSourceCache(context: vscode.ExtensionContext): Promise<SourceCache> {
@@ -852,7 +941,8 @@ async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | st
   try {
     if (crv2pdf) {
       if (!(await document.save())) throw new Error('Save the Carve document before exporting it with crv2pdf.')
-      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath), target.fsPath)
+      const includes = (await includeGateFor(context, document)) !== undefined
+      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath, includes), target.fsPath)
     } else if (browser) {
       const html = await renderExportHtml(context, document)
       const paperSize = config.get<PdfPaperSize>('paperSize', 'A4')
@@ -924,7 +1014,7 @@ async function exportBundle(context: vscode.ExtensionContext): Promise<void> {
   }
   const walked = await walkIncludes(context, editor.document)
   if (!walked) {
-    void vscode.window.showWarningMessage('Carve: include resolution is off for this document, so there is nothing to bundle. Trust the workspace, or set carve.includes.enabled.')
+    void vscode.window.showWarningMessage('Carve: include resolution is off for this document, so there is nothing to bundle. Trust the workspace, set carve.includes.enabled, or check that carve.includes.includeRoot names an existing folder.')
     return
   }
   const documentPath = editor.document.uri.fsPath
@@ -976,7 +1066,7 @@ async function flattenOpenDocument(
   const gate = await includeGateFor(context, document)
   if (!gate) {
     void vscode.window.showWarningMessage(
-      'Carve: include resolution is off for this document, so there is nothing to flatten. Trust the workspace, or set carve.includes.enabled.',
+      'Carve: include resolution is off for this document, so there is nothing to flatten. Trust the workspace, set carve.includes.enabled, or check that carve.includes.includeRoot names an existing folder.',
     )
     return undefined
   }
@@ -1330,7 +1420,8 @@ async function shiftListItems(
   const version = document.version
   const selections = editor.selections
   const uri = document.uri.toString()
-  const lines = selectedListLines(document.getText(), editor.selections as readonly LspRange[])
+  const text = document.getText()
+  const lines = selectedListLines(text, editor.selections as readonly LspRange[])
   let answers: Awaited<ReturnType<typeof listIndentEdits>>[]
   try {
     answers = await Promise.all(lines.map(async (line) =>
@@ -1345,7 +1436,7 @@ async function shiftListItems(
     || editor.selections.length !== selections.length
     || editor.selections.some((selection, index) => !selection.isEqual(selections[index]))
   if (moved && document.version === version) return
-  const edits = document.version === version ? mergeListIndentEdits(answers) : []
+  const edits = document.version === version ? mergeListIndentEdits(withoutSelectedSiblings(text, lines, answers)) : []
   if (useDefaultKey({ serverReady, edits: edits.length, documentChanged: document.version !== version })) {
     await vscode.commands.executeCommand(fallback)
     return
@@ -1363,7 +1454,7 @@ let serverStep: Promise<unknown> = Promise.resolve()
 /** Restarts that have not stopped the old server yet. It gets no more messages; the new one reads the settings itself. */
 let pendingStops = 0
 
-/** Runs `step` after every earlier start and stop: the client refuses to stop while it is starting. */
+/** Runs `step` after every earlier one. A step does not wait for a server to run, so one that hangs can be replaced. */
 function inServerOrder(step: () => Promise<void>): Promise<void> {
   const run = serverStep.then(step)
   serverStep = run.catch(() => undefined)
@@ -1371,6 +1462,16 @@ function inServerOrder(step: () => Promise<void>): Promise<void> {
 }
 
 let lastRestart: Promise<void> = Promise.resolve()
+
+/** Resolves once the server in use runs, or the one that a restart later than `restart` puts in its place. */
+async function latestServer(restart: Promise<void>): Promise<void> {
+  try {
+    await serverStart
+  } catch (error) {
+    if (lastRestart === restart) throw error
+  }
+  if (lastRestart !== restart) await lastRestart
+}
 
 /** Resolves once the server that the last restart starts is running. */
 function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> {
@@ -1382,7 +1483,7 @@ function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> 
     // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
     if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
     if (pendingStops === 0) await startLanguageServer(context)
-  }).then(() => lastRestart === restart ? undefined : lastRestart)
+  }).then(() => latestServer(restart))
   lastRestart = restart
   return restart
 }
@@ -1392,6 +1493,7 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
     return
   }
 
+  const includeSettings = await loadIncludeSettings(context)
   const serverModule = serverModulePath(context)
   const serverOptions: ServerOptions = {
     run: {
@@ -1415,14 +1517,17 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
     synchronize: {
       fileEvents: vscode.workspace.createFileSystemWatcher('**/*.crv'),
     },
-    initializationOptions: includePayload(),
+    // A function, because the client starts a crashed server again with the same options.
+    initializationOptions: () => {
+      const { payload, key } = enforcedIncludes(includeSettings, includePayload(), workspaceFolderPaths())
+      serverSettingsKey = key
+      return payload
+    },
     middleware: {
       workspace: {
         // Without this the client sends `settings: null` on every VS Code
         // settings change, which carve-lsp 0.1.13 reads as "all defaults".
-        didChangeConfiguration: async () => {
-          if (pendingStops === 0) await client?.sendNotification(DidChangeConfigurationNotification.type, { settings: includePayload() })
-        },
+        didChangeConfiguration: () => syncServerSettings(context),
       },
       provideOnTypeFormattingEdits: async (document, position, ch, options, token, next) => {
         const edits = await next(document, position, ch, options, token)
@@ -1438,8 +1543,13 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
     },
   }
 
-  const started: LanguageClient = new LanguageClient('carve', 'Carve Language Server', serverOptions, {
+  const started: ServerClient = new ServerClient('carve', 'Carve Language Server', serverOptions, {
     ...clientOptions,
+    // The client's own handling, except that it also shows the error for a server that was replaced while it started.
+    initializationFailedHandler: (error) => {
+      if (client === started) void vscode.window.showErrorMessage(error.message)
+      return false
+    },
     errorHandler: {
       error: (error, message, count) => errorHandler.error(error, message, count),
       // The client restarts a crashed server by itself, but not one that a new client replaces.
@@ -1448,9 +1558,13 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
   })
   const errorHandler = started.createDefaultErrorHandler()
   client = started
+  // The directory of a relative root can change while the server starts.
+  started.onDidChangeState(({ newState }) => { if (newState === State.Running) void syncServerSettings(context) })
   skipOwnedCommands(client.getFeature(EXECUTE_COMMAND_METHOD), contributedCommands(context.extension.packageJSON))
   context.subscriptions.push(client)
-  await client.start()
+  serverStart = client.start()
+  // Whoever waits for the start reports the failure; a restart may have made that nobody.
+  serverStart.catch(() => undefined)
 }
 
 /**
@@ -1495,10 +1609,17 @@ function keepCaretAfterEnter(document: vscode.TextDocument, insert: vscode.TextE
 async function stopLanguageServer(): Promise<void> {
   const running = client
   client = undefined
-  if (running?.state !== State.Starting) return running?.stop()
-  // A client that is starting a crashed server again refuses to stop until that is done.
-  const stopped = running.start().then(() => running.stop(), () => undefined)
-  await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
+  serverStart = Promise.resolve()
+  if (running) running.ended = true
+  try {
+    if (running?.state !== State.Starting) return await running?.stop()
+    // A client that is starting refuses to stop until that is done.
+    const stopped = running.start().then(() => running.stop(), () => undefined)
+    await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
+  } finally {
+    // The server can still run here: it hangs, or the client lost track of it after two crashes in a row.
+    await running?.endServer()
+  }
 }
 
 export const extensionFile = fileURLToPath(import.meta.url)
