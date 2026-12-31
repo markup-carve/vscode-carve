@@ -12,6 +12,7 @@ import {
   selectedListLines,
   serverHasListIndent,
   useDefaultKey,
+  withoutSelectedSiblings,
   type LspRange,
   type LspTextEdit,
 } from './list-indent.js'
@@ -150,6 +151,27 @@ test('an answer overlapping an earlier one is dropped whole', () => {
   assert.deepEqual(mergeListIndentEdits([replace, inside]), replace)
 })
 
+test('a selected sibling keeps its own answer', () => {
+  const text = '- parent\n  1. a\n  2. b\n  3. c\n'
+  const first = [edit(1, 0, 5, '1. '), edit(2, 0, 5, '   1. '), edit(3, 0, 5, '   2. ')]
+  const second = [edit(2, 0, 5, '2. '), edit(3, 0, 5, '   1. ')]
+  assert.deepEqual(withoutSelectedSiblings(text, [1, 2], [first, second]), [first.slice(0, 1), second])
+})
+
+test('a selected sibling without an answer goes along with the item before it', () => {
+  const text = '- p\n  1. a\n  2. b\n  +\n  para\n'
+  const first = [edit(1, 0, 5, '1. '), edit(2, 0, 5, '   1. '), edit(3, 0, 0, ' '), edit(4, 0, 0, ' ')]
+  assert.deepEqual(withoutSelectedSiblings(text, [1, 2], [first, []]), [first, []])
+})
+
+test('a selected child still moves with its parent', () => {
+  for (const text of ['- p\n  - a\n    - b\n', '> - p\n>   - a\n>     - b\n', '- p\n\t- a\n\t\t- b\n', '- p\n  - a\n\t- b\n']) {
+    const parent = [edit(1, 0, 2, ''), edit(2, 0, 2, '')]
+    const answers = withoutSelectedSiblings(text, [1, 2], [parent, [edit(2, 0, 2, '')]])
+    assert.deepEqual(mergeListIndentEdits(answers), parent, text)
+  }
+})
+
 test('only a server that lists carve.listIndent is asked', () => {
   assert.equal(serverHasListIndent(['carve.previewHtml', 'carve.listIndent']), true)
   assert.equal(serverHasListIndent(['carve.previewHtml', 'carve.showAst']), false)
@@ -181,6 +203,26 @@ test('the installed server advertises carve.listIndent and its edits pass throug
   for (const item of ['-{.red} two', '- - -']) {
     assert.ok(listIndentEdits(format.listIndentEdits(`- one\n${item}\n`, 1, 'indent'), uri).length > 0, item)
   }
+})
+
+test('an outdent of several items gives what the installed server gives for each', async () => {
+  const format = (await import(pathToFileURL(join(lspDist, 'format.js')).href)) as {
+    listIndentEdits: (source: string, line: number, direction: 'indent' | 'outdent') => LspTextEdit[]
+  }
+  const outdent = (text: string, lines: number[]): string => {
+    const answers = lines.map((line) => format.listIndentEdits(text, line, 'outdent') ?? [])
+    const rows = text.split('\n')
+    const edits = mergeListIndentEdits(withoutSelectedSiblings(text, lines, answers))
+    for (const { range, newText } of edits.sort((a, b) => b.range.start.character - a.range.start.character)) {
+      assert.equal(range.start.line, range.end.line)
+      const row = rows[range.start.line]
+      rows[range.start.line] = row.slice(0, range.start.character) + newText + row.slice(range.end.character)
+    }
+    return rows.join('\n')
+  }
+  assert.equal(outdent('- parent\n  1. a\n  2. b\n', [1, 2]), '- parent\n1. a\n2. b\n')
+  assert.equal(outdent('- parent\n  1. a\n  2. b\n  3. c\n', [1, 2]), '- parent\n1. a\n2. b\n   1. c\n')
+  assert.equal(outdent('> - p\n>   - a\n>     - x\n>   - b\n', [1, 2, 3]), '> - p\n> - a\n>   - x\n> - b\n')
 })
 
 test('the engine reads every list item line of this file as a list', async () => {

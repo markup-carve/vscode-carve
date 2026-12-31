@@ -35,6 +35,7 @@ import {
   selectedListLines,
   serverHasListIndent,
   useDefaultKey,
+  withoutSelectedSiblings,
   type ListIndentDirection,
   type LspRange,
 } from './list-indent.js'
@@ -1413,7 +1414,8 @@ async function shiftListItems(
   const version = document.version
   const selections = editor.selections
   const uri = document.uri.toString()
-  const lines = selectedListLines(document.getText(), editor.selections as readonly LspRange[])
+  const text = document.getText()
+  const lines = selectedListLines(text, editor.selections as readonly LspRange[])
   let answers: Awaited<ReturnType<typeof listIndentEdits>>[]
   try {
     answers = await Promise.all(lines.map(async (line) =>
@@ -1428,7 +1430,7 @@ async function shiftListItems(
     || editor.selections.length !== selections.length
     || editor.selections.some((selection, index) => !selection.isEqual(selections[index]))
   if (moved && document.version === version) return
-  const edits = document.version === version ? mergeListIndentEdits(answers) : []
+  const edits = document.version === version ? mergeListIndentEdits(withoutSelectedSiblings(text, lines, answers)) : []
   if (useDefaultKey({ serverReady, edits: edits.length, documentChanged: document.version !== version })) {
     await vscode.commands.executeCommand(fallback)
     return
