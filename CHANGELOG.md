@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Carve Light** and **Carve Dark** give markers such as `:::`, math, footnotes and reference titles their own color, and the stock Light+ and Dark+ themes show `:::`, code fences, heading marks, definition marks and `^` in a color of their own (#531).
 - A Markdown `|---|` line in a table gets a warning, because Carve reads it as a row of data (#535).
+- The preview and HTML exports use carve-css 0.2.3: figures of table charts are styled, a tab set with six to twelve tabs shows one panel at a time, and dark pages, closed details and long listings print readably and in full (#535).
 - The extension is built on Carve 0.2.5, carve-lsp 0.2.5 and carve-grammars 0.2.11 (#535).
 
 ## [0.2.4] - 2026-12-19
