@@ -1,5 +1,4 @@
 // Includes read files, so they stay off until the user trusts the workspace, whatever the workspace settings say.
-// tests/electron/trust.mjs checks the same in a real VS Code.
 import { after, afterEach, beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -182,12 +181,16 @@ test('granting trust turns includes on in the open preview and restarts the serv
   })
 })
 
-test('untrusted: PDF export through crv2pdf leaves the directive as written', {
-  todo: 'crv2pdf resolves includes on its own and is not told that they are off',
-}, async (t) => {
-  const { root } = await open(t, { enabled: 'auto', rootOf: () => undefined }, false)
-  host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
-  host.saveTarget = join(root, 'out.pdf')
-  await commands.executeCommand('carve.exportPdf')
-  assert.ok(!readFileSync(host.saveTarget, 'utf8').includes(MARKER), 'the PDF holds the included text')
-})
+for (const [name, enabled, trusted, included] of [
+  ['untrusted', 'auto', false, false],
+  ['trusted with includes turned off', 'off', true, false],
+  ['trusted', 'auto', true, true],
+]) {
+  test(`${name}: PDF export through crv2pdf ${included ? 'includes the file' : 'leaves the directive as written'}`, async (t) => {
+    const { root } = await open(t, { enabled, rootOf: () => undefined }, trusted)
+    host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
+    host.saveTarget = join(root, 'out.pdf')
+    await commands.executeCommand('carve.exportPdf')
+    assert.equal(readFileSync(host.saveTarget, 'utf8').includes(MARKER), included)
+  })
+}

@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Changing two Carve settings in quick succession, or running **Carve: Restart Language Server** twice, restarts the language server once and cleanly. A server that is too busy to answer the stop request is replaced as well (#523, #529).
 - **Carve: Export Bundle** always contains the main document and every included file, with unsaved changes as you see them in the editor. Exports and the flatten commands name each include that failed and the reason (#524, #529).
 - **Carve: Export to Markdown** names what Markdown cannot hold, such as raw LaTeX or merged table cells. An HTML or Markdown export saved in another folder keeps its relative links, images and wiki links working (#525).
+- PDF export through `crv2pdf` leaves include directives as written when `carve.includes.enabled` turns includes off, as the preview and the other exports do (#535).
 - An open preview renders again when an include setting changes or an included file outside the workspace is saved, and closing it clears its include diagnostics. Scroll sync places included content at the line of its directive (#526).
 - `:wiki[...]` links in an included file start at the folder of that file. While the preview scrolls beside a closed tab or details block, the editor stays with the visible paragraph (#529).
 - Tab and Shift+Tab work on list items whose marker carries attributes, such as `-{.red} two`, and on lines such as `- - -`. Color pickers no longer stall documents with thousands of colors (#522).

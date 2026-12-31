@@ -936,7 +936,8 @@ async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | st
   try {
     if (crv2pdf) {
       if (!(await document.save())) throw new Error('Save the Carve document before exporting it with crv2pdf.')
-      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath), target.fsPath)
+      const includes = (await includeGateFor(context, document)) !== undefined
+      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath, includes), target.fsPath)
     } else if (browser) {
       const html = await renderExportHtml(context, document)
       const paperSize = config.get<PdfPaperSize>('paperSize', 'A4')
