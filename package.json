@@ -257,7 +257,7 @@
           "type": "string",
           "default": "",
           "restricted": true,
-          "markdownDescription": "Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it."
+          "markdownDescription": "Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it. While it names no folder there, includes are off; in a multi-root workspace the language server then resolves none in any folder. A document outside every workspace folder uses its own folder."
         },
         "carve.includes.allowAbsolute": {
           "type": "boolean",

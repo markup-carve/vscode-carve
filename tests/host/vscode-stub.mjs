@@ -132,6 +132,7 @@ export const workspace = {
     },
   },
   onDidChangeConfiguration: event('configuration'),
+  onDidChangeWorkspaceFolders: event('workspaceFolders'),
   onDidChangeTextDocument: event('changeText'),
   onDidOpenTextDocument: event('openText'),
   onDidCloseTextDocument: event('closeText'),

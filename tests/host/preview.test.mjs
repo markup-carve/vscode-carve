@@ -194,12 +194,16 @@ async function rootedAtBook(t, files = {}) {
   return opened
 }
 
-test('a relative includeRoot that is created later is used from then on', async (t) => {
-  const { root, document } = await rootedAtBook(t)
-  await preview('Outside.')
-  fs.mkdirSync(join(root, 'book'))
-  await editDocument(document, outside('Second'))
+test('a missing relative includeRoot keeps includes off until it is created', async (t) => {
+  const { root, document } = await rootedAtBook(t, { 'book/main.crv': 'Book.\n' })
+  fs.renameSync(join(root, 'book'), join(root, 'later'))
+  await preview('First.')
+  assert.doesNotMatch(body(), /Outside\./)
+  assert.match(body(), /out\.crv/)
+  fs.renameSync(join(root, 'later'), join(root, 'book'))
+  await editDocument(document, `${outside('Second')}\n{{ book/main.crv }}\n`)
   await until(() => body().includes('Second.'), 'the edited text')
+  assert.match(body(), /Book\./)
   assert.doesNotMatch(body(), /Outside\./)
 })
 
