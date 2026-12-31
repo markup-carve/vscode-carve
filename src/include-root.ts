@@ -75,21 +75,29 @@ export function relativeRootPaths(sent: CarveInitializationOptions, folders: str
   return [...paths]
 }
 
-function addSteps(paths: Set<string>, bases: string[], target: string): void {
+/** Linux gives up after as many symlinks, so a longer chain or a loop names no directory. */
+const MAX_LINKS = 40
+
+function addSteps(paths: Set<string>, bases: string[], root: string): void {
+  let target: string | undefined = root
+  for (let links = 0; target !== undefined && links <= MAX_LINKS; links++) {
+    target = addStepsToLink(paths, bases, target)
+  }
+}
+
+/** Adds the steps up to the first symlink, and returns where the path goes on from there. */
+function addStepsToLink(paths: Set<string>, bases: string[], target: string): string | undefined {
   const base = bases.find((candidate) => isInside(candidate, target))
   // A root outside the folder is unusable, whatever happens there.
-  if (base === undefined) return
+  if (base === undefined) return undefined
   const steps = relative(base, target).split(sep).filter((step) => step !== '')
-  for (const [index, step] of steps.entries()) {
-    const path = join(base, ...steps.slice(0, index), step)
-    // Seen before: a loop of symlinks, or a part another folder shares.
-    const seen = paths.has(path)
+  for (const index of steps.keys()) {
+    const path = join(base, ...steps.slice(0, index + 1))
     paths.add(path)
     const link = linkTarget(path)
-    if (link === undefined) continue
-    if (!seen) addSteps(paths, bases, join(link, ...steps.slice(index + 1)))
-    return
+    if (link !== undefined) return join(link, ...steps.slice(index + 1))
   }
+  return undefined
 }
 
 function isInside(folder: string, target: string): boolean {
@@ -98,7 +106,7 @@ function isInside(folder: string, target: string): boolean {
 }
 
 function linkTarget(path: string): string | undefined {
-  try { return resolve(dirname(path), readlinkSync(path)) } catch { return undefined }
+  try { return resolve(realpathSync(dirname(path)), readlinkSync(path)) } catch { return undefined }
 }
 
 function realFolder(folder: string): string {

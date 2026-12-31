@@ -56,6 +56,20 @@ test('the watched paths follow symlinks, also to a missing directory and in a lo
   assert.deepEqual(paths('book/part'), ['book', 'generated', 'generated/book', 'generated/book/part'])
   assert.deepEqual(paths('one'), ['one', 'two'])
   assert.deepEqual(paths('out/part'), ['out'])
+  mkdirSync(join(root, 'dir'))
+  symlinkSync('dir', join(root, 'twice'))
+  symlinkSync('../twice/other', join(root, 'dir/sub'))
+  assert.ok(paths('twice/sub').includes('dir/other'))
+  for (let i = 0; i < 100; i++) symlinkSync(`chain${i + 1}`, join(root, `chain${i}`))
+  assert.equal(paths('chain0').length, 41)
+})
+
+test('a relative symlink in a folder that is itself a symlink is followed from the real folder', (context) => {
+  const root = workspace(context)
+  mkdirSync(join(root, 'deep/ws'), { recursive: true })
+  symlinkSync('deep/ws', join(root, 'alias'))
+  symlinkSync('../ws/gen', join(root, 'deep/ws/up'))
+  assert.deepEqual(relativeRootPaths(sentFor('up'), [join(root, 'alias')]), [join(root, 'alias/up'), join(root, 'deep/ws/gen')])
 })
 
 test('the installed server never resolves an include outside a relative root', async (context) => {
