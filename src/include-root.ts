@@ -5,7 +5,8 @@
  * root that names no directory inside it. No payload may reach it in that
  * state: includes are off for as long as the root is unusable.
  */
-import { isAbsolute, join, relative, sep } from 'node:path'
+import { readlinkSync, realpathSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { CarveInitializationOptions } from './includes.js'
 import type { ServerResolver } from './include-expansion.js'
 
@@ -62,15 +63,44 @@ export function enforcedIncludes(
   }
 }
 
-/** The directories whose creation or removal changes a relative root: the root and its parents in each folder. */
+/**
+ * The paths whose creation or removal changes a relative root: the root and its
+ * parents in each folder, and the same for each symlink on the way.
+ */
 export function relativeRootPaths(sent: CarveInitializationOptions, folders: string[]): string[] {
   const value = relativeRoot(sent)
-  if (value === undefined) return []
   const paths = new Set<string>()
-  for (const folder of folders) {
-    const steps = relative(folder, join(folder, value)).split(sep).filter((step) => step !== '')
-    if (steps[0] === '..') continue
-    steps.forEach((_, index) => paths.add(join(folder, ...steps.slice(0, index + 1))))
-  }
+  if (value === undefined) return []
+  for (const folder of folders) addSteps(paths, [folder, realFolder(folder)], join(folder, value))
   return [...paths]
+}
+
+function addSteps(paths: Set<string>, bases: string[], target: string): void {
+  const base = bases.find((candidate) => isInside(candidate, target))
+  // A root outside the folder is unusable, whatever happens there.
+  if (base === undefined) return
+  const steps = relative(base, target).split(sep).filter((step) => step !== '')
+  for (const [index, step] of steps.entries()) {
+    const path = join(base, ...steps.slice(0, index), step)
+    // Seen before: a loop of symlinks, or a part another folder shares.
+    const seen = paths.has(path)
+    paths.add(path)
+    const link = linkTarget(path)
+    if (link === undefined) continue
+    if (!seen) addSteps(paths, bases, join(link, ...steps.slice(index + 1)))
+    return
+  }
+}
+
+function isInside(folder: string, target: string): boolean {
+  const path = relative(folder, target)
+  return !isAbsolute(path) && path.split(sep)[0] !== '..'
+}
+
+function linkTarget(path: string): string | undefined {
+  try { return resolve(dirname(path), readlinkSync(path)) } catch { return undefined }
+}
+
+function realFolder(folder: string): string {
+  try { return realpathSync(folder) } catch { return folder }
 }

@@ -85,6 +85,7 @@ let includeSettingsModule: Promise<IncludeSettingsModule> | undefined
 /** Which include root and settings the running server read last, see `enforcedIncludes`. */
 let serverSettingsKey: string | undefined
 let includeRootWatchers: vscode.FileSystemWatcher[] = []
+let includeRootPaths: string[] = []
 
 /** The part of carve-lsp's `IncludeSourceCache` this module calls. */
 interface SourceCache {
@@ -659,22 +660,32 @@ async function syncServerSettings(context: vscode.ExtensionContext): Promise<voi
 function disposeIncludeRootWatchers(): void {
   for (const watcher of includeRootWatchers) watcher.dispose()
   includeRootWatchers = []
+  includeRootPaths = []
 }
 
 function watchIncludeRoots(context: vscode.ExtensionContext): void {
+  const paths = relativeRootPaths(includePayload(), workspaceFolderPaths())
+  if (paths.join('\0') === includeRootPaths.join('\0')) return
   disposeIncludeRootWatchers()
+  includeRootPaths = paths
   const changed = (): void => {
+    // A symlink on the way may lead elsewhere now.
+    watchIncludeRoots(context)
     // The server may have read its settings while the directory was briefly gone.
     serverSettingsKey = undefined
     void syncServerSettings(context)
+    // Files of a replaced directory can share path, time and size with the old ones.
+    includeCache = undefined
     renderOpenPreview(context)
   }
-  for (const path of relativeRootPaths(includePayload(), workspaceFolderPaths())) {
+  for (const path of paths) {
     const watcher = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(vscode.Uri.file(dirname(path)), globLiteral(basename(path))),
     )
     watcher.onDidCreate(changed)
     watcher.onDidDelete(changed)
+    // VS Code reports a removal and creation in quick succession as one change.
+    watcher.onDidChange(changed)
     includeRootWatchers.push(watcher)
   }
 }

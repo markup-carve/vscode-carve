@@ -46,6 +46,18 @@ test('the watched paths are the root and its parents inside each folder', () => 
   for (const value of ['', '.', '../b', '/a/book']) assert.deepEqual(paths(value), [])
 })
 
+test('the watched paths follow symlinks, also to a missing directory and in a loop', (context) => {
+  const root = workspace(context)
+  symlinkSync('generated/book', join(root, 'book'))
+  symlinkSync('two', join(root, 'one'))
+  symlinkSync('one', join(root, 'two'))
+  symlinkSync(tmpdir(), join(root, 'out'))
+  const paths = (value: string) => relativeRootPaths(sentFor(value), [root]).map((path) => path.slice(root.length + 1))
+  assert.deepEqual(paths('book/part'), ['book', 'generated', 'generated/book', 'generated/book/part'])
+  assert.deepEqual(paths('one'), ['one', 'two'])
+  assert.deepEqual(paths('out/part'), ['out'])
+})
+
 test('the installed server never resolves an include outside a relative root', async (context) => {
   const { LspStdioClient } = (await import(pathToFileURL(join(lspDist, 'lsp-stdio-client.js')).href)) as {
     LspStdioClient: { spawnServer(path: string): {

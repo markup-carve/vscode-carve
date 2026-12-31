@@ -1,7 +1,7 @@
 // The include root the preview, the exports and carve-lsp enforce while settings and directories change.
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, renameSync } from 'node:fs'
+import { mkdirSync, renameSync, symlinkSync, utimesSync } from 'node:fs'
 import { join } from 'node:path'
 import { commands, editDocument, fire, host, openDocument, openWorkspace, until, Uri, workspace } from './extension-host.mjs'
 import { servers } from './language-client-stub.mjs'
@@ -128,6 +128,42 @@ test('a removed parent of a nested root is noticed', async (t) => {
   await until(() => server().received.length === 1, 'the notification')
   await anySettingsChange()
   assert.equal(server().includeRoot(document), undefined)
+})
+
+test('a root that is gone only while the server reads its settings narrows it again', async (t) => {
+  const { root, document } = await open(t)
+  const { read } = server()
+  server().read = function (settings) {
+    this.read = read
+    renameSync(join(root, 'book'), join(root, 'gone'))
+    this.read(settings)
+    renameSync(join(root, 'gone'), join(root, 'book'))
+  }
+  await server().start()
+  await rootEvent(join(root, 'book'), 'change')
+  await until(() => server().includeRoot(document) === join(root, 'book'), 'the root to be read again')
+})
+
+test('a missing directory behind a symlinked root is noticed once it is created', async (t) => {
+  const { root, document } = await open(t, { root: 'link' })
+  symlinkSync('generated', join(root, 'link'))
+  await rootEvent(join(root, 'link'), 'create')
+  assert.equal(server().includeRoot(document), undefined)
+  mkdirSync(join(root, 'generated'))
+  await rootEvent(join(root, 'generated'), 'create')
+  await until(() => server().includeRoot(document) === join(root, 'generated'), 'the directory behind the symlink')
+})
+
+test('a replaced root shows its new files, even with the same time and size', async (t) => {
+  const contents = { 'main.crv': 'Main.\n\n{{ book/in.crv }}\n', 'book/in.crv': 'Old.\n', 'next/in.crv': 'New.\n' }
+  const { root } = await open(t, { lsp: false, contents })
+  for (const name of ['book', 'next']) utimesSync(join(root, name, 'in.crv'), 1e9, 1e9)
+  await commands.executeCommand('carve.openPreview')
+  await until(() => html().includes('Old.'), 'the first files')
+  renameSync(join(root, 'book'), join(root, 'gone'))
+  renameSync(join(root, 'next'), join(root, 'book'))
+  await rootEvent(join(root, 'book'), 'change')
+  await until(() => html().includes('New.'), 'the files of the new directory')
 })
 
 test('a relative root that leaves the workspace folder keeps includes off', async (t) => {
