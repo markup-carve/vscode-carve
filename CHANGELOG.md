@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In a Carve code block that holds another fence, the rest of the file is no longer colored as code when the inner fence closes on the line right above the outer closing fence (#533).
 - A line with thousands of colons no longer freezes highlighting (#536).
 - Changing two Carve settings in quick succession, or running **Carve: Restart Language Server** twice, restarts the language server once and cleanly. A server that is too busy to answer the stop request is replaced as well (#523, #529).
+- A restart of the language server never leaves the old one running beside the new one, also after two crashes in a row (#530).
+- A language server that hangs, also while it starts, is stopped when a restart replaces it (#530).
 - **Carve: Export Bundle** always contains the main document and every included file, with unsaved changes as you see them in the editor. Exports and the flatten commands name each include that failed and the reason (#524, #529).
 - **Carve: Export to Markdown** names what Markdown cannot hold, such as raw LaTeX or merged table cells. An HTML or Markdown export saved in another folder keeps its relative links, images and wiki links working (#525).
 - PDF export through `crv2pdf` leaves include directives as written when `carve.includes.enabled` turns includes off, as the preview and the other exports do (#535).

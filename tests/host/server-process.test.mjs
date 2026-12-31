@@ -1,0 +1,96 @@
+// At most one language server process runs at a time, whatever state the one being replaced is in.
+import { afterEach, before, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { activateExtension, clientMessages, commands, exits, host, isAlive, plan, starts } from './server-process-host.mjs'
+
+// The client leaves two rejections unhandled when a server crashes while it starts. VS Code logs them, the test runner fails.
+const fromCrash = /^(Pending response rejected since connection got disposed|Client is not running and can't be stopped)/
+before(() => {
+  const runner = process.listeners('unhandledRejection')
+  process.removeAllListeners('unhandledRejection')
+  process.on('unhandledRejection', (error, promise) => {
+    if (starts().some(({ mode }) => mode === 'crash') && fromCrash.test(error?.message)) return
+    for (const listener of runner) listener(error, promise)
+  })
+})
+
+const restart = () => commands.executeCommand('carve.restartLanguageServer')
+const alive = () => starts().filter(({ pid }) => isAlive(pid)).map(({ mode }) => mode)
+const summary = () => starts().map(({ mode, beside }) => [mode, beside])
+
+async function started(count) {
+  for (let waited = 0; starts().length < count; waited += 5) {
+    assert.ok(waited < 5000, `server ${count} did not start`)
+    await new Promise((done) => setTimeout(done, 5))
+  }
+}
+async function crash() {
+  process.kill(starts().at(-1).pid, 'SIGKILL')
+  await started(starts().length + 1)
+}
+
+afterEach(async () => {
+  host.settings['carve.lsp.enabled'] = false
+  // Not left to the restart under test alone: a hung server that it misses would run on after the tests.
+  const limit = setTimeout(() => {
+    for (const { pid } of starts()) if (isAlive(pid)) process.kill(pid, 'SIGKILL')
+  }, 8000)
+  await restart()
+  clearTimeout(limit)
+  const left = starts().filter(({ pid }) => isAlive(pid))
+  for (const { pid } of left) process.kill(pid, 'SIGKILL')
+  assert.deepEqual(left, [])
+})
+
+test('a restart after two crashes in a row replaces the server the client brought back', { timeout: 20000 }, async () => {
+  plan('ok', 'crash', 'slow')
+  await restart()
+  await crash()
+  await started(3)
+  await restart()
+  assert.deepEqual(summary(), [['ok', 0], ['crash', 0], ['slow', 0], ['ok', 0]])
+  assert.deepEqual(alive(), ['ok'])
+})
+
+test('a server that answers the stop request ends by itself', async () => {
+  plan('ok')
+  await restart()
+  await restart()
+  assert.deepEqual(exits(), [starts()[0].pid])
+})
+
+test('a server that hangs on the stop request is gone before the next one starts', { timeout: 20000 }, async () => {
+  plan('hang')
+  await restart()
+  await restart()
+  assert.deepEqual(summary(), [['hang', 0], ['ok', 0]])
+  assert.deepEqual(alive(), ['ok'])
+})
+
+test('a server that hangs while it starts is replaced', { timeout: 20000 }, async () => {
+  plan('mute')
+  const first = restart()
+  await started(1)
+  await Promise.all([first, restart()])
+  assert.deepEqual(summary(), [['mute', 0], ['ok', 0]])
+  assert.deepEqual(alive(), ['ok'])
+  assert.deepEqual(clientMessages, [], 'a replaced server shows no error')
+})
+
+test('a server that hangs while it comes back after a crash is replaced', { timeout: 20000 }, async () => {
+  plan('ok', 'mute')
+  await restart()
+  await crash()
+  await restart()
+  assert.deepEqual(summary(), [['ok', 0], ['mute', 0], ['ok', 0]])
+  assert.deepEqual(alive(), ['ok'])
+})
+
+test('activation succeeds when a restart replaces a first server that hangs', { timeout: 20000 }, async () => {
+  plan('mute')
+  const activation = activateExtension()
+  await started(1)
+  await restart()
+  await activation
+  assert.deepEqual(summary(), [['mute', 0], ['ok', 0]])
+})

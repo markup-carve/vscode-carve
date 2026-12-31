@@ -7,7 +7,7 @@ import * as vscode from 'vscode'
 import {
   CloseAction,
   DidChangeConfigurationNotification,
-  LanguageClient,
+  type LanguageClient,
   State,
   TransportKind,
   type LanguageClientOptions,
@@ -41,6 +41,7 @@ import {
 } from './list-indent.js'
 import { serverInternalPath, serverModulePath } from './paths.js'
 import { shouldHoldRender } from './preview-hold.js'
+import { ServerClient } from './server-client.js'
 import { contributedCommands, EXECUTE_COMMAND_METHOD, skipOwnedCommands } from './server-commands.js'
 import { isLineOnScreen, isScrollNotTyping } from './scroll.js'
 import { createTableMarkerScanner } from './table-colors.js'
@@ -66,7 +67,9 @@ const RESTART_SETTLE_MS = 250
 /** How long a stop waits for a server that is just starting. */
 const STARTING_LIMIT_MS = 5000
 
-let client: LanguageClient | undefined
+let client: ServerClient | undefined
+/** Settles once `client` runs or failed to start. */
+let serverStart: Promise<void> = Promise.resolve()
 let previewPanel: vscode.WebviewPanel | undefined
 let previewUri: vscode.Uri | undefined
 let suppressEditorScroll = false
@@ -372,7 +375,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   updateListItemContext(vscode.window.activeTextEditor)
   watchIncludeRoots(context)
 
+  const earlier = lastRestart
   await inServerOrder(() => startLanguageServer(context))
+  await latestServer(earlier)
 }
 
 export async function deactivate(): Promise<void> {
@@ -1449,7 +1454,7 @@ let serverStep: Promise<unknown> = Promise.resolve()
 /** Restarts that have not stopped the old server yet. It gets no more messages; the new one reads the settings itself. */
 let pendingStops = 0
 
-/** Runs `step` after every earlier start and stop: the client refuses to stop while it is starting. */
+/** Runs `step` after every earlier one. A step does not wait for a server to run, so one that hangs can be replaced. */
 function inServerOrder(step: () => Promise<void>): Promise<void> {
   const run = serverStep.then(step)
   serverStep = run.catch(() => undefined)
@@ -1457,6 +1462,16 @@ function inServerOrder(step: () => Promise<void>): Promise<void> {
 }
 
 let lastRestart: Promise<void> = Promise.resolve()
+
+/** Resolves once the server in use runs, or the one that a restart later than `restart` puts in its place. */
+async function latestServer(restart: Promise<void>): Promise<void> {
+  try {
+    await serverStart
+  } catch (error) {
+    if (lastRestart === restart) throw error
+  }
+  if (lastRestart !== restart) await lastRestart
+}
 
 /** Resolves once the server that the last restart starts is running. */
 function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> {
@@ -1468,7 +1483,7 @@ function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> 
     // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
     if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
     if (pendingStops === 0) await startLanguageServer(context)
-  }).then(() => lastRestart === restart ? undefined : lastRestart)
+  }).then(() => latestServer(restart))
   lastRestart = restart
   return restart
 }
@@ -1528,8 +1543,13 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
     },
   }
 
-  const started: LanguageClient = new LanguageClient('carve', 'Carve Language Server', serverOptions, {
+  const started: ServerClient = new ServerClient('carve', 'Carve Language Server', serverOptions, {
     ...clientOptions,
+    // The client's own handling, except that it also shows the error for a server that was replaced while it started.
+    initializationFailedHandler: (error) => {
+      if (client === started) void vscode.window.showErrorMessage(error.message)
+      return false
+    },
     errorHandler: {
       error: (error, message, count) => errorHandler.error(error, message, count),
       // The client restarts a crashed server by itself, but not one that a new client replaces.
@@ -1542,7 +1562,9 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
   started.onDidChangeState(({ newState }) => { if (newState === State.Running) void syncServerSettings(context) })
   skipOwnedCommands(client.getFeature(EXECUTE_COMMAND_METHOD), contributedCommands(context.extension.packageJSON))
   context.subscriptions.push(client)
-  await client.start()
+  serverStart = client.start()
+  // Whoever waits for the start reports the failure; a restart may have made that nobody.
+  serverStart.catch(() => undefined)
 }
 
 /**
@@ -1587,10 +1609,16 @@ function keepCaretAfterEnter(document: vscode.TextDocument, insert: vscode.TextE
 async function stopLanguageServer(): Promise<void> {
   const running = client
   client = undefined
-  if (running?.state !== State.Starting) return running?.stop()
-  // A client that is starting a crashed server again refuses to stop until that is done.
-  const stopped = running.start().then(() => running.stop(), () => undefined)
-  await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
+  serverStart = Promise.resolve()
+  try {
+    if (running?.state !== State.Starting) return await running?.stop()
+    // A client that is starting refuses to stop until that is done.
+    const stopped = running.start().then(() => running.stop(), () => undefined)
+    await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
+  } finally {
+    // The server can still run here: it hangs, or the client lost track of it after two crashes in a row.
+    await running?.endServer()
+  }
 }
 
 export const extensionFile = fileURLToPath(import.meta.url)
