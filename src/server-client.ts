@@ -8,7 +8,8 @@ const EXIT_LIMIT_MS = 500
 /** A client whose server process can be ended for certain, whatever state the client is in. */
 export class ServerClient extends LanguageClient {
   private launch: Promise<ChildProcess | undefined> | undefined
-  private ended = false
+  /** Set before the server is asked to stop. Keeps the client from starting another one. */
+  ended = false
 
   protected override createMessageTransports(encoding: string): Promise<MessageTransports> {
     if (this.ended) return Promise.reject(new Error('The language server was stopped.'))
@@ -29,9 +30,8 @@ export class ServerClient extends LanguageClient {
     return this.ended ? stopped.catch(() => undefined) : stopped
   }
 
-  /** Ends the server if it still runs, resolves once it is gone, and keeps the client from starting another. */
+  /** Ends the server if it still runs and resolves once it is gone. */
   async endServer(): Promise<void> {
-    this.ended = true
     const server = await this.launch
     if (!server || server.exitCode !== null || server.signalCode !== null) return
     const exit = once(server, 'exit')

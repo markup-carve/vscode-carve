@@ -94,3 +94,15 @@ test('activation succeeds when a restart replaces a first server that hangs', { 
   await activation
   assert.deepEqual(summary(), [['mute', 0], ['ok', 0]])
 })
+
+test('a server that crashes while a restart waits for its start shows no error', { timeout: 20000 }, async () => {
+  plan('mute')
+  const first = restart()
+  await started(1)
+  const second = restart()
+  await new Promise((done) => setTimeout(done, 100))
+  process.kill(starts()[0].pid, 'SIGKILL')
+  await Promise.all([first, second])
+  assert.deepEqual(summary(), [['mute', 0], ['ok', 0]])
+  assert.deepEqual(clientMessages, [])
+})

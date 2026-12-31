@@ -1610,6 +1610,7 @@ async function stopLanguageServer(): Promise<void> {
   const running = client
   client = undefined
   serverStart = Promise.resolve()
+  if (running) running.ended = true
   try {
     if (running?.state !== State.Starting) return await running?.stop()
     // A client that is starting refuses to stop until that is done.
