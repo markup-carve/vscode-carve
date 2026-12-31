@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LspStdioClient } from '../../node_modules/@markup-carve/carve-lsp/dist/lsp-stdio-client.js'
 import { commands, fire, host, openWorkspace, until, workspace } from './extension-host.mjs'
 import { servers } from './language-client-stub.mjs'
@@ -12,7 +12,9 @@ import { servers } from './language-client-stub.mjs'
 const MARKER = 'Zanzibarmarker'
 const DIRECTIVE = '{{ part.crv }}'
 const files = { 'main.crv': `Intro.\n\n${DIRECTIVE}\n\n{{ gone.crv }}\n`, 'part.crv': `${MARKER} body.\n` }
-const serverPath = new URL('../../node_modules/@markup-carve/carve-lsp/dist/server.js', import.meta.url).pathname
+const serverPath = fileURLToPath(new URL('../../node_modules/@markup-carve/carve-lsp/dist/server.js', import.meta.url))
+// The stand-in programs are shell scripts.
+const shell = process.platform !== 'win32'
 const { properties } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).contributes.configuration
 
 const tools = mkdtempSync(join(tmpdir(), 'carve-trust-tools-'))
@@ -20,7 +22,8 @@ const { PATH } = process.env
 /** Stands in for a program: the output file gets the arguments and the text of the input. */
 function tool(name, script) {
   const path = join(tools, name)
-  writeFileSync(path, `#!${process.execPath}\nconst fs = require('node:fs')\n${script}\n`)
+  writeFileSync(`${path}.cjs`, `const fs = require('node:fs')\n${script}\n`)
+  writeFileSync(path, `#!/bin/sh\nexec '${process.execPath.replaceAll("'", "'\\''")}' "$0.cjs" "$@"\n`)
   chmodSync(path, 0o755)
   return path
 }
@@ -77,7 +80,7 @@ async function previewed() {
 /** Runs every export and returns what each one produced; undefined for one that produced nothing. */
 async function exported(root) {
   const outputs = {}
-  for (const [command, extension] of [['carve.exportHtml', 'html'], ['carve.exportMarkdown', 'md'], ['carve.exportPdf', 'pdf']]) {
+  for (const [command, extension] of [['carve.exportHtml', 'html'], ['carve.exportMarkdown', 'md'], ...(shell ? [['carve.exportPdf', 'pdf']] : [])]) {
     host.settings['carve.pdf.browserPath'] = browser
     host.saveTarget = join(root, `out.${extension}`)
     await commands.executeCommand(command)
@@ -132,7 +135,7 @@ for (const setup of cases) {
     assert.ok(!host.panel.webview.html.includes(MARKER))
     assert.equal(host.diagnostics.size, 0)
     const outputs = await exported(root)
-    for (const command of ['carve.exportHtml', 'carve.exportPdf']) assert.ok(outputs[command].includes(DIRECTIVE), command)
+    for (const command of ['carve.exportHtml', ...(shell ? ['carve.exportPdf'] : [])]) assert.ok(outputs[command].includes(DIRECTIVE), command)
     assert.match(outputs['carve.exportMarkdown'], /part\.crv/)
     for (const [command, output] of Object.entries(outputs)) assert.ok(!output?.includes(MARKER), `${command} holds the included text`)
     for (const command of ['carve.copyFlattened', 'carve.exportFlattened', 'carve.exportBundle']) assert.equal(outputs[command], undefined, command)
@@ -186,7 +189,7 @@ for (const [name, enabled, trusted, included] of [
   ['trusted with includes turned off', 'off', true, false],
   ['trusted', 'auto', true, true],
 ]) {
-  test(`${name}: PDF export through crv2pdf ${included ? 'includes the file' : 'leaves the directive as written'}`, async (t) => {
+  test(`${name}: PDF export through crv2pdf ${included ? 'includes the file' : 'leaves the directive as written'}`, { skip: !shell }, async (t) => {
     const { root } = await open(t, { enabled, rootOf: () => undefined }, trusted)
     host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
     host.saveTarget = join(root, 'out.pdf')
