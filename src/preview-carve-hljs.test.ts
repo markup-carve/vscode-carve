@@ -45,9 +45,9 @@ test('a description marker is scoped at a footnote body column and under a term 
   runInContext(readFileSync(join(grammarsDir, 'highlightjs', 'carve.js'), 'utf8'), context)
   const highlight = (source: string) =>
     runInContext(`hljs.highlight(${JSON.stringify(source)}, { language: 'carve' }).value`, context) as string
-  assert.match(highlight('r[^1]\n\n[^1]: x\n    :: t\n  : e\n'), /<span class="hljs-punctuation"> {2}:<\/span> e/)
-  assert.match(highlight('[^1]: x\n  \t:: t\n    : zq\n'), /<span class="hljs-punctuation"> {4}:<\/span> zq/)
-  const belowParagraph = highlight(': x\n- z\n  :: t\n  : zq\n')
+  assert.match(highlight('r[^1]\n\n[^1]: x\n\n    :: t\n    : e\n'), /<span class="hljs-punctuation"> {4}:<\/span> e/)
+  assert.match(highlight('[^1]: x\n\n  \t:: t\n    : zq\n'), /<span class="hljs-punctuation"> {4}:<\/span> zq/)
+  const belowParagraph = highlight(': x\n- z\n\n  :: t\n  : zq\n')
   assert.match(belowParagraph, /<span class="hljs-punctuation"> {2}:<\/span> zq/)
   assert.doesNotMatch(belowParagraph, /hljs-bullet/)
 })
@@ -119,6 +119,6 @@ test('a Carve table fence separates boundaries, headers, alignment, and spans', 
   assert.match(html, /hljs-table-boundary[^>]*>\|<\/span><span class="hljs-table-header">=/)
   assert.match(html, /hljs-table-boundary[^>]*>\|</)
   assert.match(html, /hljs-table-alignment[^>]*>\?\^</)
-  assert.match(html, /hljs-table-header[^>]*>=<\/span>\{<span class="hljs-table-alignment">&lt;</)
+  assert.match(html, /hljs-table-header[^>]*>=<\/span><span class="hljs-attr">\{<\/span><span class="hljs-table-alignment">&lt;</)
   assert.match(html, /hljs-table-span[^>]*> &lt;</)
 })
