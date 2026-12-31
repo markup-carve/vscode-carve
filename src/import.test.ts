@@ -68,6 +68,14 @@ test('HTML converts through the engine importer and counts only losses', () => {
   assert.equal(convertToCarve('<a title="a\nb" href="/x">x</a>', 'html').diagnostics, 1)
 })
 
+test('HTML import writes no visible widths line above a table with one sized column', () => {
+  const { carve, diagnostics } = convertToCarve(
+    '<table><colgroup><col><col style="width:30%"></colgroup><tr><td>a</td><td>b</td></tr></table>', 'html')
+  assert.ok(!carve.includes('widths='), carve)
+  assert.match(carve, /^\| a \| b \|/)
+  assert.equal(diagnostics, 1)
+})
+
 test('Markdown counts a denied link once despite its degraded assessments', () => {
   assert.equal(convertToCarve('[x](javascript:alert(1))\n', 'markdown').diagnostics, 1)
 })

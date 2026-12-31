@@ -76,7 +76,7 @@ A TextMate rule sees one line at a time, so a few shapes color differently from 
 | `carve.severities` | `{}` | Diagnostic severity by rule name: `error`, `warning`, `information`, `hint` or `off`, for example `{ "broken-crossref": "error" }`. A severity other than `off` also turns on a style rule, which is off by default (see [Style rules](#style-rules)). |
 | `carve.inlayHints.enabled` | `true` | Show the server's inlay hints: generated heading identifiers, colon-fence closers and the bare list marker hint. |
 | `carve.inlayHints.bareListMarkers` | `true` | Show the hint after a bare list marker on the line being edited. |
-| `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one. |
+| `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one. One document resolves at most 1,000 includes. |
 | `carve.includes.includeRoot` | `""` | Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it. While it names no folder there, includes are off; in a multi-root workspace the language server then resolves none in any folder. A document outside every workspace folder uses its own folder. |
 | `carve.includes.allowAbsolute` | `false` | Allow an absolute include path. Still subject to root containment. |
 
@@ -120,6 +120,9 @@ whose length does not match the table's columns, whether it has fewer entries
 or more, such as `{aligns="left,right,center"}` above a two-column table. Both
 are off by default. Give `table-column-arity` a severity other than `off` to
 see them; that severity applies to both.
+
+Since Carve 0.2.4 `markdown-table-separator-row` is on by default. It marks a
+Markdown `|---|` line in a table, which Carve reads as a row of data.
 
 ### Includes
 

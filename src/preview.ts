@@ -71,7 +71,7 @@ export const EXCLUDED_EXTENSIONS: Record<string, string> = {
   // Need configuration, or have no visible effect zero-config. A preview gets
   // no per-document configuration, so these would be inert.
   defaultAttributes: 'needs per-document default-attribute config',
-  tableChart: 'arrives with Carve 0.2.4; the preview does not draw table charts yet',
+  tableChart: 'the preview does not draw table charts yet',
   tabNormalize: 'invisible whitespace transform, nothing to show',
   inlineFootnotesToParentheses: 'rewrites footnotes the reader wants to see as footnotes',
   smartQuotes: 'needs a locale, and the core smartTypography option is off in the preview',
