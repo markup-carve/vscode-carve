@@ -53,4 +53,4 @@ export async function until(check, what) {
   throw new Error(`timed out waiting for ${what}`)
 }
 
-export const { commands, editDocument, fire, host, openDocument, showDocument, window, workspace } = stub
+export const { commands, editDocument, fire, host, openDocument, showDocument, Uri, window, workspace } = stub

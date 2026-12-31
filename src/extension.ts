@@ -80,6 +80,9 @@ let includeWatchers: vscode.FileSystemWatcher[] = []
 let includeWatchedPaths = new Set<string>()
 /** Child sources by path, modification time and size, kept while one document is previewed. */
 let includeCache: SourceCache | undefined
+/** The directory a relative `includeRoot` first named in each workspace folder, for the settings in `sent`. */
+let relativeRoots: { sent: string; byFolder: Map<string, RelativeRoot> } | undefined
+interface RelativeRoot { value: string; root: string }
 
 /** The part of carve-lsp's `IncludeSourceCache` this module calls. */
 interface SourceCache {
@@ -582,15 +585,12 @@ async function includeGateFor(
   document: vscode.TextDocument,
   cache?: SourceCache,
 ): Promise<{ resolver: ServerResolver; includeRoot: string } | undefined> {
-  const settings = (await import(
-    pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
-  )) as Record<string, Function>
-  const sent = includePayload()
+  const { settings, sent, workspaceRoots, value } = await readIncludeSettings(context)
   const options = settings.includeOptionsFor!({
     uri: document.uri.toString(),
-    settings: settings.readIncludeSettings!(sent),
+    settings: value,
     workspaceTrusted: settings.readWorkspaceTrusted!(sent),
-    workspaceRoots: (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath),
+    workspaceRoots,
     cache,
   }) as { includeRoot?: string; resolver?: ServerResolver } | undefined
   if (!options?.includeRoot || !options.resolver) return undefined
@@ -610,6 +610,25 @@ async function includeGateFor(
     return { ...result, source, bytes: Buffer.byteLength(source), version: `open:${open.version}` }
   }
   return { ...options, resolver, includeRoot: options.includeRoot }
+}
+
+/**
+ * The include settings as carve-lsp reads them now, with every relative root
+ * that resolved before. A root that has disappeared would otherwise count as
+ * absent and widen containment to the workspace folder; kept, it turns includes off.
+ */
+async function readIncludeSettings(context: vscode.ExtensionContext) {
+  const settings = (await import(
+    pathToFileURL(serverInternalPath(context, 'include-settings.js')).href
+  )) as Record<string, Function>
+  const sent = includePayload()
+  const workspaceRoots = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath)
+  const read = settings.readIncludeSettings!(sent, undefined, workspaceRoots) as { folderRoots?: Map<string, RelativeRoot> }
+  const key = JSON.stringify(sent)
+  if (relativeRoots?.sent !== key) relativeRoots = { sent: key, byFolder: new Map() }
+  const folderRoots = new Map([...read.folderRoots ?? [], ...relativeRoots.byFolder])
+  relativeRoots.byFolder = folderRoots
+  return { settings, sent, workspaceRoots, value: { ...read, folderRoots } }
 }
 
 async function createSourceCache(context: vscode.ExtensionContext): Promise<SourceCache> {
@@ -1381,7 +1400,10 @@ function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> 
     await stopLanguageServer().catch(() => undefined)
     // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
     if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
-    if (pendingStops === 0) await startLanguageServer(context)
+    if (pendingStops !== 0) return
+    // The new server reads the include settings again, so the preview does too.
+    relativeRoots = undefined
+    await startLanguageServer(context)
   }).then(() => lastRestart === restart ? undefined : lastRestart)
   lastRestart = restart
   return restart
@@ -1391,6 +1413,9 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
   if (client || !vscode.workspace.getConfiguration('carve').get('lsp.enabled', true)) {
     return
   }
+
+  // The server reads a relative root now, not when the first preview opens.
+  await readIncludeSettings(context)
 
   const serverModule = serverModulePath(context)
   const serverOptions: ServerOptions = {

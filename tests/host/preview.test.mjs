@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { join } from 'node:path'
-import { commands, editDocument, fire, host, openDocument, openWorkspace, showDocument, until, workspace } from './extension-host.mjs'
+import { commands, editDocument, fire, host, openDocument, openWorkspace, showDocument, until, Uri, workspace } from './extension-host.mjs'
 
 // Only a render debounce is ever pending here; closing the panel clears it.
 after(() => host.panel?.dispose())
@@ -143,4 +143,85 @@ test('a wiki link of an included file opens the page beside that file', async (t
   }, 'main.crv')
   await preview('See')
   assert.deepEqual([...body().matchAll(/<a href="([^"]*)"/g)].map((match) => match[1]), ['root', 'sub/other', 'sub/other.crv'])
+})
+
+const rootedFiles = (folder, label) => ({
+  [`${folder}book/main.crv`]: `${label} main.\n\n{{ in.crv }}\n\n{{ ../out.crv }}\n`,
+  [`${folder}book/in.crv`]: `${label} inside.\n`,
+  [`${folder}out.crv`]: `${label} outside.\n`,
+})
+
+test('a relative includeRoot limits the preview in a single-root workspace', async (t) => {
+  await openWorkspace(t, rootedFiles('', 'Only'), 'book/main.crv')
+  host.settings['carve.includes.includeRoot'] = 'book'
+  await preview('Only main.')
+  assert.match(body(), /Only inside\./)
+  assert.doesNotMatch(body(), /Only outside\./)
+  assert.equal([...host.diagnostics.values()].flat().length, 1)
+})
+
+test('a relative includeRoot starts at the folder of each document in a multi-root workspace', async (t) => {
+  const files = { ...rootedFiles('a/', 'A'), ...rootedFiles('b/', 'B') }
+  const { root } = await openWorkspace(t, files, 'a/book/main.crv')
+  workspace.workspaceFolders = ['a', 'b'].map((name) => ({ uri: Uri.file(join(root, name)) }))
+  host.settings['carve.includes.includeRoot'] = 'book'
+  await preview('A main.')
+  assert.match(body(), /A inside\./)
+  assert.doesNotMatch(body(), /A outside\./)
+  await showDocument(openDocument(join(root, 'b/book/main.crv'), files['b/book/main.crv']))
+  await until(() => body().includes('B main.'), 'the document of the second folder')
+  assert.match(body(), /B inside\./)
+  assert.doesNotMatch(body(), /B outside\./)
+})
+
+test('a relative includeRoot that disappears turns includes off instead of widening them', async (t) => {
+  const files = { 'main.crv': 'First.\n\n{{ out.crv }}\n', 'out.crv': 'Outside.\n', 'book/in.crv': 'Inside.\n' }
+  const { root, document } = await openWorkspace(t, files, 'main.crv')
+  host.settings['carve.includes.includeRoot'] = 'book'
+  await preview('First.')
+  assert.doesNotMatch(body(), /Outside\./)
+  fs.renameSync(join(root, 'book'), join(root, 'gone'))
+  await editDocument(document, 'Second.\n\n{{ out.crv }}\n')
+  await until(() => body().includes('Second.'), 'the edited text')
+  assert.doesNotMatch(body(), /Outside\./)
+})
+
+const outside = (label) => `${label}.\n\n{{ out.crv }}\n`
+
+async function rootedAtBook(t, files = {}) {
+  const opened = await openWorkspace(t, { 'main.crv': outside('First'), 'out.crv': 'Outside.\n', ...files }, 'main.crv')
+  host.settings['carve.includes.includeRoot'] = 'book'
+  return opened
+}
+
+test('a relative includeRoot that is created later is used from then on', async (t) => {
+  const { root, document } = await rootedAtBook(t)
+  await preview('Outside.')
+  fs.mkdirSync(join(root, 'book'))
+  await editDocument(document, outside('Second'))
+  await until(() => body().includes('Second.'), 'the edited text')
+  assert.doesNotMatch(body(), /Outside\./)
+})
+
+test('adding a workspace folder keeps includes off when the relative includeRoot is gone', async (t) => {
+  const { root, document } = await rootedAtBook(t, { 'book/in.crv': 'Inside.\n', 'other/page.crv': 'Page.\n' })
+  await preview('First.')
+  fs.renameSync(join(root, 'book'), join(root, 'gone'))
+  workspace.workspaceFolders = [...workspace.workspaceFolders, { uri: Uri.file(join(root, 'other')) }]
+  await editDocument(document, outside('Second'))
+  await until(() => body().includes('Second.'), 'the edited text')
+  assert.doesNotMatch(body(), /Outside\./)
+})
+
+test('a relative includeRoot that disappears before the first preview keeps includes off', async (t) => {
+  const { root } = await rootedAtBook(t, { 'book/in.crv': 'Inside.\n' })
+  host.settings['carve.lsp.enabled'] = true
+  t.after(async () => {
+    host.settings['carve.lsp.enabled'] = false
+    await commands.executeCommand('carve.restartLanguageServer')
+  })
+  await commands.executeCommand('carve.restartLanguageServer')
+  fs.renameSync(join(root, 'book'), join(root, 'gone'))
+  await preview('First.')
+  assert.doesNotMatch(body(), /Outside\./)
 })

@@ -77,7 +77,7 @@ A TextMate rule sees one line at a time, so a few shapes color differently from 
 | `carve.inlayHints.enabled` | `true` | Show the server's inlay hints: generated heading identifiers, colon-fence closers and the bare list marker hint. |
 | `carve.inlayHints.bareListMarkers` | `true` | Show the hint after a bare list marker on the line being edited. |
 | `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one. |
-| `carve.includes.includeRoot` | `""` | Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. |
+| `carve.includes.includeRoot` | `""` | Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it. |
 | `carve.includes.allowAbsolute` | `false` | Allow an absolute include path. Still subject to root containment. |
 
 The extension sends the language server settings above (`carve.formatter`
