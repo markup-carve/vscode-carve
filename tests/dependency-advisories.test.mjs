@@ -38,3 +38,8 @@ for (const [name, [first, fixed]] of Object.entries(affected)) {
     assert.deepEqual(found, [])
   })
 }
+
+// Mermaid brings a KaTeX of its own, which only a Mermaid release can move.
+test('the KaTeX that ships in the extension is not in the affected range', () => {
+  assert.equal(below(packages['node_modules/katex'].version, '0.18.2'), false)
+})

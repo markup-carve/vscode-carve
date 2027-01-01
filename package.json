@@ -595,7 +595,7 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "chart.js": "^4.5.1",
-    "katex": "^0.17.0",
+    "katex": "^0.19.6",
     "mermaid": "^11.15.0",
     "playwright-core": "^1.65.2",
     "typescript": "^5.7.2",
