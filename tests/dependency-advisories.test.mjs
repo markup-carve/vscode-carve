@@ -1,0 +1,35 @@
+// `npm audit` needs the network, so it is no gate. This keeps the lock file at the fixed versions.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const { packages } = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'))
+
+/** Package -> the first affected version and the first fixed one. */
+const affected = {
+  '@azure/msal-node': ['5.0.0', '7.1.0'],
+  'cross-spawn': ['7.0.0', '7.1.1'],
+  dompurify: ['0.0.0', '3.5.0'],
+  'es-toolkit': ['1.26.0', '1.53.1'],
+  'fast-uri': ['3.0.0', '3.1.9'],
+  'js-yaml': ['4.0.0', '4.3.3'],
+  'markdown-it': ['0.0.0', '14.3.3'],
+  qs: ['2.2.5', '6.16.1'],
+  undici: ['7.0.0', '7.30.1'],
+}
+
+const below = (a, b) => {
+  const [x, y] = [a, b].map((version) => version.split('-')[0].split('.').map(Number))
+  const at = x.findIndex((part, i) => part !== y[i])
+  return at !== -1 && x[at] < y[at]
+}
+
+for (const [name, [first, fixed]] of Object.entries(affected)) {
+  test(`no installed ${name} is in the affected range`, () => {
+    const found = Object.entries(packages)
+      .filter(([path]) => path.endsWith(`node_modules/${name}`))
+      .filter(([, { version }]) => !below(version, first) && below(version, fixed))
+      .map(([path, { version }]) => `${path}@${version}`)
+    assert.deepEqual(found, [])
+  })
+}
