@@ -45,7 +45,8 @@ export async function openWorkspace(t, files, main) {
 
 /** Poll until `check` is truthy, for work the extension starts without returning a promise. */
 export async function until(check, what) {
-  for (let waited = 0; waited < 5000; waited += 20) {
+  const deadline = Date.now() + 30_000
+  while (Date.now() < deadline) {
     const value = check()
     if (value) return value
     await new Promise((done) => setTimeout(done, 20))

@@ -139,7 +139,8 @@ test('scroll sync places included blocks at their directive', async (t) => {
     assert.equal(await top('One'), 0)
 
     // The other direction: a view anywhere inside the included text reports its directive.
-    await page.waitForTimeout(200)
+    // The preview ignores the scrolling it caused for 150 ms; a timer set now fires after that one.
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 150)))
     // Before the footnote of the include, which stands last, the line does not run back to the directive.
     for (const [text, line, into = 1] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5], ['Shown.', 13, 60]]) {
       await page.evaluate(() => { window.sent = [] })
