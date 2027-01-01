@@ -26,8 +26,14 @@ const affected = {
 const below = (a, b) => {
   const [x, y] = [a, b].map((version) => version.split('-')[0].split('.').map(Number))
   const at = x.findIndex((part, i) => part !== y[i])
-  return at !== -1 && x[at] < y[at]
+  // 1.2.0-rc.1 comes before 1.2.0.
+  return at === -1 ? a.includes('-') && !b.includes('-') : x[at] < y[at]
 }
+
+test('versions compare by their numbers, a prerelease before its release', () => {
+  const pairs = [['1.9.0', '1.10.0'], ['0.18.2-rc.1', '0.18.2'], ['0.18.1', '0.18.2-rc.1']]
+  for (const [a, b] of pairs) assert.deepEqual([below(a, b), below(b, a), below(a, a)], [true, false, false])
+})
 
 for (const [name, [first, fixed]] of Object.entries(affected)) {
   test(`no installed ${name} is in the affected range`, () => {

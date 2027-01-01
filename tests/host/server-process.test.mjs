@@ -59,14 +59,17 @@ test('a server that answers the stop request ends by itself', { timeout: 60_000 
   await restart()
   // The extension kills a server that takes long to exit, so its clock stands still until this one has.
   t.mock.timers.enable({ apis: ['setTimeout'] })
+  const [{ pid }] = starts()
+  const deadline = Date.now() + 30_000
   let done = false
   const again = restart().finally(() => { done = true })
-  while (!done) {
+  while (!done && Date.now() < deadline) {
     await new Promise((next) => setImmediate(next))
-    if (exits().length > 0) t.mock.timers.tick(10)
+    if (!isAlive(pid)) t.mock.timers.tick(10)
   }
-  await again
   t.mock.timers.reset()
+  assert.ok(done, 'the server did not end')
+  await again
   assert.deepEqual(exits(), [starts()[0].pid])
 })
 

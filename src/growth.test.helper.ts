@@ -20,7 +20,9 @@ export function assertLinearGrowth(work: (size: number) => void, size: number): 
   for (let run = 0; run < 4; run++) {
     small = Math.min(small, time(size / 8))
     large = Math.min(large, time(size))
-    if (large < GROWTH_LIMIT * Math.max(small, FLOOR_MS)) return
   }
-  assert.fail(`${small.toFixed(1)} ms for ${size / 8}, ${large.toFixed(1)} ms for ${size}`)
+  assert.ok(
+    large < GROWTH_LIMIT * Math.max(small, FLOOR_MS),
+    `${small.toFixed(1)} ms for ${size / 8}, ${large.toFixed(1)} ms for ${size}`,
+  )
 }
