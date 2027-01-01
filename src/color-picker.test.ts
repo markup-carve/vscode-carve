@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { carveColors, colorHex } from './color-picker.js'
+import { assertLinearGrowth } from './growth.test.helper.js'
 
 test('only authored color extensions receive a picker', () => {
   const source = [
@@ -29,14 +30,13 @@ test('ranges use UTF-16 positions after astral characters', () => {
 
 test('many colors in one document are found in one pass', () => {
   const line = '日本 😀 :color[#3c8772]\r\n'
-  const source = `\uFEFF${line.repeat(10_000)}`
-  const started = performance.now()
-  const colors = carveColors(source)
-  const elapsed = performance.now() - started
-  assert.equal(colors.length, 10_000)
-  assert.ok(colors.every(({ start, end }) => source.slice(start, end) === '#3c8772'))
-  // The scan from the start for each offset took more than ten seconds here.
-  assert.ok(elapsed < 5000, `${elapsed} ms`)
+  // The scan from the start for each offset took more than ten seconds for 10,000 lines.
+  assertLinearGrowth((n) => {
+    const source = `\uFEFF${line.repeat(n)}`
+    const colors = carveColors(source)
+    assert.equal(colors.length, n)
+    assert.ok(colors.every(({ start, end }) => source.slice(start, end) === '#3c8772'))
+  }, 10_000)
 })
 
 test('hex presentations keep shorthand and alpha when representable', () => {

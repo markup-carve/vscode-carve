@@ -16,6 +16,7 @@ import {
   type LspRange,
   type LspTextEdit,
 } from './list-indent.js'
+import { assertLinearGrowth } from './growth.test.helper.js'
 
 const items = [
   '-', '- ', '- a', '* a', '1. a', '10) a', 'a. a', 'B) a', 'iv. a', 'XII) a', '. a', '.',
@@ -233,8 +234,6 @@ test('the engine reads every list item line of this file as a list', async () =>
 })
 
 test('a long attribute block is matched without backtracking', () => {
-  const started = performance.now()
-  isListItemLine(`-${'{.a b=\'c\'}'.repeat(20_000)}{.a`)
-  isListItemLine(`-{${'a'.repeat(100_000)}`)
-  assert.ok(performance.now() - started < 500)
+  assertLinearGrowth((n) => { isListItemLine(`-${'{.a b=\'c\'}'.repeat(n)}{.a`) }, 20_000)
+  assertLinearGrowth((n) => { isListItemLine(`-{${'a'.repeat(n)}`) }, 100_000)
 })

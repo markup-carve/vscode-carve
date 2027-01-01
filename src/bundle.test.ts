@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MAX_BUNDLE_CANDIDATES, buildBundle, bundleDirectory, bundleIsIncomplete, bundlePath, bundleSummary, layoutRoot, writeBundle, type IncludeWalk } from './bundle.js'
 import type { ServerResolver } from './include-expansion.js'
 import { carveInitializationOptions } from './includes.js'
+import { assertLinearGrowth } from './growth.test.helper.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 // Compiled test runs from dist/; the project root is one level up.
@@ -157,16 +158,16 @@ test('two files with the same text whose names differ only in case are reported'
 })
 
 test('a bundle of many files is laid out in linear time', () => {
-  const names = Array.from({ length: 20_000 }, (_, i) => `f${i}.crv`)
-  const started = performance.now()
-  const bundle = buildBundle({
-    documentPath: '/book/root.crv',
-    source: 'Root\n',
-    includeRoot: '/book',
-    walk: walked(names.map((name) => include(name, `/book/${name}`)), Object.fromEntries(names.map((name) => [`/book/${name}`, 'x\n']))),
-  })!
-  assert.equal(bundle.files.length, 20_001)
-  assert.ok(performance.now() - started < 5000, `${performance.now() - started} ms`)
+  assertLinearGrowth((n) => {
+    const names = Array.from({ length: n }, (_, i) => `f${i}.crv`)
+    const bundle = buildBundle({
+      documentPath: '/book/root.crv',
+      source: 'Root\n',
+      includeRoot: '/book',
+      walk: walked(names.map((name) => include(name, `/book/${name}`)), Object.fromEntries(names.map((name) => [`/book/${name}`, 'x\n']))),
+    })!
+    assert.equal(bundle.files.length, n + 1)
+  }, 20_000)
 })
 
 test('a directive that climbs above the include root and back stays inside the bundle', () => {
