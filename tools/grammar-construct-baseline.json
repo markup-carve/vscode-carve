@@ -1,16 +1,3 @@
 {
-  "upstream:admonition_in_group": "no fixture holds an admonition nested in a figure group",
-  "upstream:blockquote_in_container": "no fixture holds a quote inside a container",
-  "upstream:abbreviation": "no fixture holds an abbreviation definition",
-  "upstream:code_inline_multi": "no fixture holds a code span crossing a line break",
-  "upstream:link_ref": "no fixture holds a reference link at document level",
-  "upstream:critic_del": "no fixture holds a critic deletion",
-  "upstream:critic_comment": "no fixture holds a critic comment",
-  "upstream:attributes_multiline": "no fixture holds an attribute block crossing a line break",
-  "upstream:heading_tag": "no fixture holds a tag on a heading",
-  "upstream:block_comment_on_quote_marker_line_in_container": "no fixture holds a comment fence on a quote marker line inside a container",
-  "upstream:block_comment_on_quote_on_marker_line": "no fixture holds a comment fence on a quote on a list marker line",
-  "upstream:heading_in_container": "no fixture holds a heading behind a container prefix that upstream's rule reaches",
-  "upstream:fenced_code_in_container": "no fixture holds a code fence behind a container prefix that upstream's rule reaches",
-  "upstream:list_item": "a task checkbox glued to an attribute block (-{.c} [x]) is left unscoped locally - the known limitation the task branch of lists documents"
+  "upstream:attributes_multiline": "upstream keeps this rule but includes it nowhere, so no source reaches it; an attribute block is one line (C2-I-028)"
 }
