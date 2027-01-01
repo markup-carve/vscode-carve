@@ -3900,6 +3900,15 @@
       "comment": "Inside a `*` run an opener with no closer on its line does not open while a closer-shaped `*` follows: the run ends there (markup-carve/carve-grammars#461).",
       "patterns": [
         {
+          "comment": "A star behind whitespace and braced comments cannot close the run, because the comments are dropped. A comment stops at the next opener here, so a line of unclosed openers stays linear.",
+          "match": "(?<=[ \\t\\x{00A0}])((?:\\{%(?:[^{%\\n]++|%(?!\\})|\\{(?!%))*+%\\})++)\\*(?!\\})",
+          "captures": {
+            "1": {
+              "name": "comment.block.inline.carve"
+            }
+          }
+        },
+        {
           "name": "comment.block.inline.carve",
           "begin": "\\{%(?:(?=.*?%\\})|(?!.*?(?<=\\S)\\*(?![\\p{L}\\p{N}])))",
           "end": "%\\}|^(?=[ \\t]*$)"

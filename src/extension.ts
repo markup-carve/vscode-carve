@@ -1478,8 +1478,13 @@ function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> 
   pendingStops++
   const restart: Promise<void> = inServerOrder(async () => {
     pendingStops--
-    // The client logs why a stop failed, for example when the server was too busy to answer.
-    await stopLanguageServer().catch(() => undefined)
+    try {
+      await stopLanguageServer()
+    } catch (error) {
+      // A later restart tries again and reports itself.
+      if (pendingStops === 0) void vscode.window.showErrorMessage(serverStillRuns(error))
+      return
+    }
     // A server that is stopped while it starts up is often too busy to answer, so only the last restart starts one.
     if (pendingStops === 0) await new Promise((resolve) => setTimeout(resolve, RESTART_SETTLE_MS))
     if (pendingStops === 0) await startLanguageServer(context)
@@ -1606,20 +1611,35 @@ function keepCaretAfterEnter(document: vscode.TextDocument, insert: vscode.TextE
   }
 }
 
+/** The client of a server that could not be ended. It is ended before another one starts. */
+let unended: ServerClient | undefined
+
+function serverStillRuns(error: unknown): string {
+  const reason = error instanceof Error ? error.message : String(error)
+  return `The Carve language server could not be stopped, so no new one was started (${reason}). Run "Carve: Restart Language Server" to try again.`
+}
+
+/** Rejects only when the server still runs. */
 async function stopLanguageServer(): Promise<void> {
-  const running = client
+  const running = client ?? unended
   client = undefined
   serverStart = Promise.resolve()
   if (running) running.ended = true
   try {
-    if (running?.state !== State.Starting) return await running?.stop()
-    // A client that is starting refuses to stop until that is done.
-    const stopped = running.start().then(() => running.stop(), () => undefined)
-    await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
-  } finally {
-    // The server can still run here: it hangs, or the client lost track of it after two crashes in a row.
-    await running?.endServer()
+    if (running?.state === State.Starting) {
+      // A client that is starting refuses to stop until that is done.
+      const stopped = running.start().then(() => running.stop(), () => undefined)
+      await Promise.race([stopped, new Promise((resolve) => setTimeout(resolve, STARTING_LIMIT_MS))])
+    } else {
+      await running?.stop()
+    }
+  } catch {
+    // The client logs why a stop failed, for example when the server was too busy to answer.
   }
+  // The server can still run here: it hangs, or the client lost track of it after two crashes in a row.
+  unended = running
+  await running?.endServer()
+  unended = undefined
 }
 
 export const extensionFile = fileURLToPath(import.meta.url)

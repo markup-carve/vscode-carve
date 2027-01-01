@@ -246,3 +246,14 @@ test('the scheduled workflow gates on the construct arm', () => {
 	const workflow = readFileSync(resolve(root, '.github/workflows/grammar-drift.yml'), 'utf8')
 	assert.match(workflow, /check-grammar-drift\.mjs constructs/)
 })
+
+// The scheduled workflow checks upstream's main branch. The pinned package moves only with this repository.
+for (const mode of ['declarations', 'constructs']) {
+	test(`the ${mode} hold for the pinned carve-grammars`, () => {
+		const result = spawnSync(process.execPath, [checker, mode], {
+			env: { ...process.env, CARVE_GRAMMARS_DIR: resolve(root, 'node_modules/@markup-carve/carve-grammars') },
+			encoding: 'utf8',
+		})
+		assert.equal(result.status, 0, result.stderr)
+	})
+}

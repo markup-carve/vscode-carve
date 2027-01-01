@@ -58,3 +58,14 @@ test('a closed critic comment in a bold run keeps both scopes', () => {
   assert.equal(covered('*a {# b* c #} d*', 'comment.block.critic'), '{# b* c #}')
   assert.equal(covered('*a {# b* c #} d*', 'markup.bold'), 'a {# b* c #} d')
 })
+
+test('a star behind whitespace and braced comments does not close a bold run', () => {
+  // The comment is dropped, so the star follows a space; the engine renders `<strong>a * c</strong>`.
+  assert.equal(covered('*a {% b %}* c* d', 'markup.bold'), 'a {% b %}* c')
+  assert.equal(covered('*a {% b %}{% c %}* d* e', 'markup.bold'), 'a {% b %}{% c %}* d')
+  assert.equal(covered('*a {% b %}* c* d', 'comment.block.inline'), '{% b %}')
+  assert.equal(covered('*a{% b %}* c', 'markup.bold'), 'a{% b %}')
+  assert.equal(covered('*a\u00a0{% b %}* c* d', 'markup.bold'), 'a\u00a0{% b %}* c')
+  // No other Unicode space is whitespace to Carve.
+  assert.equal(covered('*10\u202f{% b %}* after', 'markup.bold'), '10\u202f{% b %}')
+})
