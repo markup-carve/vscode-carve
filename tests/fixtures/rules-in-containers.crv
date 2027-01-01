@@ -1,0 +1,40 @@
+%% Constructs carve-grammars scopes with a rule of its own for the place they
+%% stand in, so that tools/grammar-drift-declarations.json can cite them.
+
+*[HTML]: Hyper Text Markup Language
+
+# A heading #topic
+
+::: figure
+
+::: note "Panel"
+A note among the panels.
+:::
+
+:::
+
+- an item
+
+  > # A heading in its quote
+
+- an item
+
+  > %%%
+  > hidden
+  > %%%
+
+- > %%%
+  > hidden
+  > %%%
+
+- an item
+
+  ## A heading at its content column
+
+- an item
+
+  ```text
+  *code*
+  ```
+
+After the list.
