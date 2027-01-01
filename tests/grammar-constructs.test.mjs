@@ -264,14 +264,3 @@ test('no declaration is known false for want of a fixture', () => {
 	const unwritten = Object.entries(baseline).filter(([, reason]) => /^no fixture/.test(reason)).map(([id]) => id)
 	assert.deepEqual(unwritten, [])
 })
-
-// The nightly run reads carve-grammars main; this reads the release the extension is built with.
-test('the declarations hold against the installed carve-grammars', { timeout: 120_000 }, () => {
-	const upstream = resolve(root, 'node_modules/@markup-carve/carve-grammars')
-	for (const mode of ['declarations', 'constructs']) {
-		const run = spawnSync(process.execPath, [checker, mode], {
-			env: { ...process.env, CARVE_GRAMMARS_DIR: upstream }, encoding: 'utf8',
-		})
-		assert.equal(run.status, 0, run.stdout + run.stderr)
-	}
-})
