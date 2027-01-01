@@ -9,11 +9,16 @@ const { packages } = JSON.parse(readFileSync(new URL('../package-lock.json', imp
 const affected = {
   '@azure/msal-node': ['5.0.0', '7.1.0'],
   'cross-spawn': ['7.0.0', '7.1.1'],
+  'css-what': ['2.0.0', '8.1.0'],
   dompurify: ['0.0.0', '3.5.0'],
+  domutils: ['1.0.0', '4.0.3'],
   'es-toolkit': ['1.26.0', '1.53.1'],
   'fast-uri': ['3.0.0', '3.1.9'],
+  glob: ['9.0.0', '15.0.14'],
   'js-yaml': ['4.0.0', '4.3.3'],
   'markdown-it': ['0.0.0', '14.3.3'],
+  minimatch: ['7.0.0', '11.0.8'],
+  parse5: ['7.0.0', '8.1.1'],
   qs: ['2.2.5', '6.16.1'],
   undici: ['7.0.0', '7.30.1'],
 }
