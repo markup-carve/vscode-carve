@@ -1,5 +1,4 @@
 import type { ChildProcess } from 'node:child_process'
-import { once } from 'node:events'
 import { LanguageClient, type MessageTransports } from 'vscode-languageclient/node.js'
 
 /** How long a server that was asked to stop gets to exit by itself. */
@@ -30,12 +29,27 @@ export class ServerClient extends LanguageClient {
     return this.ended ? stopped.catch(() => undefined) : stopped
   }
 
-  /** Ends the server if it still runs and resolves once it is gone. */
+  /** Ends the server if it still runs and resolves once it is gone. Rejects when the system refuses to end it. */
   async endServer(): Promise<void> {
     const server = await this.launch
     if (!server || server.exitCode !== null || server.signalCode !== null) return
-    const exit = once(server, 'exit')
-    const limit = setTimeout(() => server.kill('SIGKILL'), EXIT_LIMIT_MS)
-    await exit.finally(() => clearTimeout(limit))
+    let killing = false
+    let onExit!: () => void
+    let onError!: (error: Error) => void
+    const exit = new Promise<void>((resolve, reject) => {
+      onExit = resolve
+      onError = (error) => { if (killing) reject(error) }
+    })
+    server.on('exit', onExit).on('error', onError)
+    const limit = setTimeout(() => {
+      killing = true
+      server.kill('SIGKILL')
+    }, EXIT_LIMIT_MS)
+    try {
+      await exit
+    } finally {
+      clearTimeout(limit)
+      server.off('exit', onExit).off('error', onError)
+    }
   }
 }
