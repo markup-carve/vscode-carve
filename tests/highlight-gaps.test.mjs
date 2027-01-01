@@ -236,6 +236,7 @@ test('long lines of the new patterns tokenize in linear time', () => {
     'a long language tag': (n) => '| a | {:' + 'a-'.repeat(n) + '!}',
     'glued attributes in a heading': (n) => '# ' + '*x*{.c}'.repeat(n / 4),
     'open glued attributes in a heading': (n) => '# ' + '*{.c '.repeat(n),
+    'open comments in a bold run': (n) => '*a' + ' {% b'.repeat(n),
     'a long colon run': (n) => ':'.repeat(n) + ' x',
     'a long colon run in a figure': (n) => '::: figure\n' + ':'.repeat(n) + ' x',
     'a long colon run in an indented figure': (n) => '  ::: figure\n  ' + ':'.repeat(n) + ' x',

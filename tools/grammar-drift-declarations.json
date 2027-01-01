@@ -7,7 +7,7 @@
     "citation": { "local": "citations", "fixture": "citations" }
   },
   "upstreamRulesGroupedLocally": {
-    "braced_comment_in_strong": { "local": "braced-comment-in-bold", "fixture": "comment-in-bold" },
+    "braced_comment_in_strong": { "local": "braced-comment-in-bold", "fixture": "braced-comment-before-star" },
     "critic_comment_in_strong": { "local": "braced-comment-in-bold", "fixture": "comment-in-bold" },
     "admonition": { "local": "divs", "fixture": "composite-figures" },
     "block_comment": { "local": "comments", "fixture": "comment-fence-tail" },
@@ -17,9 +17,10 @@
     "blockquote_in_container": { "local": "block-quotes", "fixture": "blockquote-marker-spacing" },
     "abbreviation": { "local": "definitions", "fixture": "definition-at-a-content-column" },
     "link_ref_def": { "local": "definitions", "fixture": "reference-images-and-crossrefs" },
-    "table_row": { "local": "tables", "fixture": "table-patterns" },
+    "table_row": { "local": "tables", "fixture": "table-rowspan" },
     "multiline_cell": { "local": "tables", "fixture": "table-patterns" },
     "task_item": { "local": "lists", "fixture": "marker-requires-content" },
+    "task_box_behind_attributes": { "local": "lists", "fixture": "bullet-glued-attributes" },
     "list_item": { "local": "lists", "fixture": "bullet-glued-attributes" },
     "numbered_item": { "local": "lists", "fixture": "roman-ordered-markers" },
     "escape": { "local": "smart-typography", "fixture": "hard-break" },
@@ -102,9 +103,17 @@
     "code-blocks-in-long-colon-container": { "upstream": "fenced_code", "fixture": "container-fences" },
     "thematic-break-behind-a-container-prefix": { "upstream": "container_blocks", "fixture": "thematic-break" },
     "code-block-at-an-indent": { "upstream": "fenced_code", "fixture": "indented-fences" },
-    "fenced-code-languages-at-an-indent": { "upstream": "fenced_code_languages", "fixture": "indented-fences" }
+    "fenced-code-languages-at-an-indent": { "upstream": "fenced_code_languages", "fixture": "indented-fences" },
+    "table-cell-text": { "upstream": "table_cells", "fixture": "table-patterns" },
+    "task-state": { "upstream": "task_item", "fixture": "marker-requires-content" },
+    "include-directive-behind-a-marker": { "upstream": "include_directive", "fixture": "blocks-behind-markers" },
+    "markers-behind-a-marker": { "upstream": "marker_chain", "fixture": "blocks-behind-markers" },
+    "term-behind-a-marker": { "upstream": "definition_list_on_marker_line", "fixture": "blocks-behind-markers" },
+    "description-list-in-quoted-item": { "upstream": "quoted_blocks", "fixture": "blocks-behind-markers" },
+    "glued-attributes": { "upstream": "attached_attributes", "fixture": "blocks-behind-markers" }
   },
   "localOnlyRules": {
-    "container-body": "grammar-correctness"
+    "container-body": "grammar-correctness",
+    "headings-attached-to-an-item": "blocks-behind-markers"
   }
 }
