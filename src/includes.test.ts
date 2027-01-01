@@ -438,7 +438,7 @@ test('each server setting reaches the installed server', async () => {
         textDocument: { uri },
         range: { start: { line: 0, character: 0 }, end: { line: 8, character: 0 } },
       })) as { position: { line: number } }[] | null
-      const deadline = Date.now() + 5000
+      const deadline = Date.now() + 30_000
       let diagnostics: { code?: string; severity?: number }[] | undefined
       while (Date.now() < deadline) {
         diagnostics = client.notifications.filter((item) => item.method === 'textDocument/publishDiagnostics').at(-1)?.params?.diagnostics

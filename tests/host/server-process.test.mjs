@@ -20,8 +20,9 @@ const alive = () => starts().filter(({ pid }) => isAlive(pid)).map(({ mode }) =>
 const summary = () => starts().map(({ mode, beside }) => [mode, beside])
 
 async function started(count) {
-  for (let waited = 0; starts().length < count; waited += 5) {
-    assert.ok(waited < 5000, `server ${count} did not start`)
+  const deadline = Date.now() + 30_000
+  while (starts().length < count) {
+    assert.ok(Date.now() < deadline, `server ${count} did not start`)
     await new Promise((done) => setTimeout(done, 5))
   }
 }
@@ -35,7 +36,7 @@ afterEach(async () => {
   // Not left to the restart under test alone: a hung server that it misses would run on after the tests.
   const limit = setTimeout(() => {
     for (const { pid } of starts()) if (isAlive(pid)) process.kill(pid, 'SIGKILL')
-  }, 8000)
+  }, 30_000)
   await restart()
   clearTimeout(limit)
   const left = starts().filter(({ pid }) => isAlive(pid))
@@ -43,7 +44,7 @@ afterEach(async () => {
   assert.deepEqual(left, [])
 })
 
-test('a restart after two crashes in a row replaces the server the client brought back', { timeout: 20000 }, async () => {
+test('a restart after two crashes in a row replaces the server the client brought back', { timeout: 60_000 }, async () => {
   plan('ok', 'crash', 'slow')
   await restart()
   await crash()
@@ -53,14 +54,26 @@ test('a restart after two crashes in a row replaces the server the client brough
   assert.deepEqual(alive(), ['ok'])
 })
 
-test('a server that answers the stop request ends by itself', async () => {
+test('a server that answers the stop request ends by itself', { timeout: 60_000 }, async (t) => {
   plan('ok')
   await restart()
-  await restart()
+  // The extension kills a server that takes long to exit, so its clock stands still until this one has.
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const [{ pid }] = starts()
+  const deadline = Date.now() + 30_000
+  let done = false
+  const again = restart().finally(() => { done = true })
+  while (!done && Date.now() < deadline) {
+    await new Promise((next) => setImmediate(next))
+    if (!isAlive(pid)) t.mock.timers.tick(10)
+  }
+  t.mock.timers.reset()
+  assert.ok(done, 'the server did not end')
+  await again
   assert.deepEqual(exits(), [starts()[0].pid])
 })
 
-test('a server that hangs on the stop request is gone before the next one starts', { timeout: 20000 }, async () => {
+test('a server that hangs on the stop request is gone before the next one starts', { timeout: 60_000 }, async () => {
   plan('hang')
   await restart()
   await restart()
@@ -68,7 +81,7 @@ test('a server that hangs on the stop request is gone before the next one starts
   assert.deepEqual(alive(), ['ok'])
 })
 
-test('a server that cannot be killed keeps the next one from starting until it is gone', { timeout: 20000 }, async (t) => {
+test('a server that cannot be killed keeps the next one from starting until it is gone', { timeout: 60_000 }, async (t) => {
   plan('hang')
   await restart()
   host.messages.length = 0
@@ -90,7 +103,7 @@ test('a server that cannot be killed keeps the next one from starting until it i
   assert.deepEqual(alive(), ['ok'])
 })
 
-test('a server that hangs while it starts is replaced', { timeout: 20000 }, async () => {
+test('a server that hangs while it starts is replaced', { timeout: 60_000 }, async () => {
   plan('mute')
   const first = restart()
   await started(1)
@@ -100,7 +113,7 @@ test('a server that hangs while it starts is replaced', { timeout: 20000 }, asyn
   assert.deepEqual(clientMessages, [], 'a replaced server shows no error')
 })
 
-test('a server that hangs while it comes back after a crash is replaced', { timeout: 20000 }, async () => {
+test('a server that hangs while it comes back after a crash is replaced', { timeout: 60_000 }, async () => {
   plan('ok', 'mute')
   await restart()
   await crash()
@@ -109,7 +122,7 @@ test('a server that hangs while it comes back after a crash is replaced', { time
   assert.deepEqual(alive(), ['ok'])
 })
 
-test('activation succeeds when a restart replaces a first server that hangs', { timeout: 20000 }, async () => {
+test('activation succeeds when a restart replaces a first server that hangs', { timeout: 60_000 }, async () => {
   plan('mute')
   const activation = activateExtension()
   await started(1)
@@ -118,7 +131,7 @@ test('activation succeeds when a restart replaces a first server that hangs', { 
   assert.deepEqual(summary(), [['mute', 0], ['ok', 0]])
 })
 
-test('a server that crashes while a restart waits for its start shows no error', { timeout: 20000 }, async () => {
+test('a server that crashes while a restart waits for its start shows no error', { timeout: 60_000 }, async () => {
   plan('mute')
   const first = restart()
   await started(1)

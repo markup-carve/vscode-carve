@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { previewDocument, previewExtensions } from '../dist/preview.js'
@@ -139,7 +139,8 @@ test('scroll sync places included blocks at their directive', async (t) => {
     assert.equal(await top('One'), 0)
 
     // The other direction: a view anywhere inside the included text reports its directive.
-    await page.waitForTimeout(200)
+    // The preview ignores the scrolling it caused for 150 ms; a timer set now fires after that one.
+    await page.evaluate(() => new Promise((done) => setTimeout(done, 150)))
     // Before the footnote of the include, which stands last, the line does not run back to the directive.
     for (const [text, line, into = 1] of [['One', 3], ['Child two.', 3], ['Deep two.', 3], ['Parent five.', 5], ['Shown.', 13, 60]]) {
       await page.evaluate(() => { window.sent = [] })
@@ -175,6 +176,23 @@ test('the view stays on a paragraph until it ends when a closed tab follows', as
     assert.ok(end >= 5 && end <= 7, `line ${end} belongs to the closed tab`)
     assert.equal(await lineAt('After.', 1), after)
     assert.equal(await lineAt('After.', 120), after + 1, 'between two visible blocks the line still moves on')
+  } finally {
+    await browser.close()
+  }
+})
+
+test('the bundled KaTeX draws the math of the preview', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const bundled = (name) => `data:text/javascript;base64,${readFileSync(new URL(`../media/katex/${name}`, import.meta.url)).toString('base64')}`
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    const page = await browser.newPage()
+    await page.setContent(previewDocument('Inline $`x^2` and\n\n$$`\\frac{a}{b}`\n', {
+      nonce: 'n', cspSource: 'data:', assets: { ...assets, katexJs: bundled('katex.min.js'), katexAutoRender: bundled('auto-render.min.js') },
+    }))
+    assert.equal(await page.locator('.katex').count(), 2)
+    assert.equal(await page.locator('.katex-display .mfrac').count(), 1)
+    assert.equal(await page.locator('.katex-error').count(), 0)
   } finally {
     await browser.close()
   }

@@ -257,3 +257,10 @@ for (const mode of ['declarations', 'constructs']) {
 		assert.equal(result.status, 0, result.stderr)
 	})
 }
+
+// A missing fixture is no difference between the grammars: write it, or cite the one that exists.
+test('no declaration is known false for want of a fixture', () => {
+	const baseline = JSON.parse(readFileSync(resolve(root, 'tools/grammar-construct-baseline.json'), 'utf8'))
+	const unwritten = Object.entries(baseline).filter(([, reason]) => /^no fixture/.test(reason)).map(([id]) => id)
+	assert.deepEqual(unwritten, [])
+})

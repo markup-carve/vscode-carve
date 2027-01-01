@@ -1333,11 +1333,11 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
 /** Pinned CDN versions for the self-contained HTML export. */
 const CDN = {
-  mermaid: 'https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.min.js',
+  mermaid: 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js',
   chartJs: 'https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js',
-  katexJs: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js',
-  katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css',
-  katexAutoRender: 'https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js',
+  katexJs: 'https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.js',
+  katexCss: 'https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.css',
+  katexAutoRender: 'https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/contrib/auto-render.min.js',
   hljsJs: 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js',
   hljsCarveJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/carve.js',
   hljsDelimitedJs: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/highlightjs/delimited.js',
