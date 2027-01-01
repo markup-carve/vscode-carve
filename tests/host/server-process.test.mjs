@@ -1,6 +1,7 @@
 // At most one language server process runs at a time, whatever state the one being replaced is in.
 import { afterEach, before, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { ChildProcess } from 'node:child_process'
 import { activateExtension, clientMessages, commands, exits, host, isAlive, plan, starts } from './server-process-host.mjs'
 
 // The client leaves two rejections unhandled when a server crashes while it starts. VS Code logs them, the test runner fails.
@@ -62,6 +63,28 @@ test('a server that answers the stop request ends by itself', async () => {
 test('a server that hangs on the stop request is gone before the next one starts', { timeout: 20000 }, async () => {
   plan('hang')
   await restart()
+  await restart()
+  assert.deepEqual(summary(), [['hang', 0], ['ok', 0]])
+  assert.deepEqual(alive(), ['ok'])
+})
+
+test('a server that cannot be killed keeps the next one from starting until it is gone', { timeout: 20000 }, async (t) => {
+  plan('hang')
+  await restart()
+  host.messages.length = 0
+  // Node reports a refused signal as an `error` event and returns false.
+  const kill = t.mock.method(ChildProcess.prototype, 'kill', function () {
+    this.emit('error', Object.assign(new Error('kill EPERM'), { code: 'EPERM' }))
+    return false
+  })
+  await restart()
+  assert.deepEqual(summary(), [['hang', 0]])
+  const reports = host.messages.filter(({ severity }) => severity === 'error')
+  assert.equal(reports.length, 1)
+  assert.match(reports[0].text, /language server could not be stopped.*kill EPERM/)
+  await restart()
+  assert.deepEqual(summary(), [['hang', 0]], 'a further restart still waits for the old server')
+  kill.mock.restore()
   await restart()
   assert.deepEqual(summary(), [['hang', 0], ['ok', 0]])
   assert.deepEqual(alive(), ['ok'])
