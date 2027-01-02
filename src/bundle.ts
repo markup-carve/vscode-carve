@@ -146,7 +146,7 @@ function relinked(directive: string, absolute: string, relative: string): string
     const [opening, quoted, curly, bare] = match
     if ((quoted?.replace(/\\([!-/:-@[-`{-~])/g, '$1') ?? curly ?? bare) !== absolute) continue
     const end = match.index + opening.length
-    const written = bare !== undefined && !/[ #@}"“]/.test(relative) ? relative : `"${relative.replace(/["\\]/g, '\\$&')}"`
+    const written = bare !== undefined && !/^\$|[ #@}"“]/.test(relative) ? relative : `"${relative.replace(/["\\]/g, '\\$&')}"`
     return directive.slice(0, end - (bare ?? quoted ?? curly).length - (bare === undefined ? 2 : 0)) + written + directive.slice(end)
   }
   return null

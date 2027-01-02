@@ -1,7 +1,7 @@
 // Includes read files, so they stay off until the user trusts the workspace, whatever the workspace settings say.
 import { after, afterEach, beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -216,6 +216,18 @@ test('PDF export through crv2pdf reports the includes of the saved files', { ski
   openDocument(join(root, 'part.crv'), 'Not saved yet.\n')
   await commands.executeCommand('carve.exportPdf')
   assert.match(host.messages.map(({ text }) => text).join('\n'), /not-found: gone\.crv/)
+})
+
+test('PDF export through crv2pdf checks the includes beside the file a link leads to', { skip: !shell }, async (t) => {
+  const { root } = await openWorkspace(t, { 'real/main.crv': '{{ part.crv }}\n', 'real/part.crv': '', 'secret.crv': 'Text.\n' }, 'real/main.crv')
+  writeFileSync(join(root, 'real', 'part.crv'), `{{ ${join(root, 'secret.crv')} }}\n`)
+  symlinkSync(join(root, 'real', 'main.crv'), join(root, 'main.crv'))
+  host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
+  host.saveTarget = join(root, 'out.pdf')
+  await showDocument(openDocument(join(root, 'main.crv'), '{{ part.crv }}\n'))
+  await commands.executeCommand('carve.exportPdf')
+  assert.equal(existsSync(host.saveTarget), false)
+  assert.match(host.messages.map(({ text }) => text).join('\n'), /carve\.includes\.allowAbsolute is off/)
 })
 
 for (const allowed of [false, true]) {

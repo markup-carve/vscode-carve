@@ -739,7 +739,7 @@ async function expandIncludesFor(
   try {
     return expandForRender(await engineForExpansion(), {
       source: document.getText(),
-      sourcePath: document.uri.fsPath,
+      sourcePath: (savedOnly ? canonicalPath(document.uri.fsPath) : undefined) ?? document.uri.fsPath,
       resolve: gate.resolver,
       extensions: [...extensions.extensions],
     })
@@ -946,6 +946,7 @@ async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | st
       const includeRoot = (await includeGateFor(context, document))?.includeRoot
       // crv2pdf reads the files as they are saved.
       const expansion = await expandIncludesFor(context, document, previewExtensions(), undefined, true)
+      if (includeRoot && !expansion) throw new Error('the includes could not be checked.')
       const denied = includeRoot && expansion?.refusals.find(({ path, denial }) => {
         const file = denial === 'absolute-denied' ? canonicalPath(path) : undefined
         return file !== undefined && bundlePath(includeRoot, file) !== null

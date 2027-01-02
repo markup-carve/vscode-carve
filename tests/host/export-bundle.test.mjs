@@ -74,14 +74,14 @@ test('an absolute include path reaches the copy in the bundle, also from an incl
 })
 
 test('only the path of an include is written anew, in any of its spellings', async (t) => {
-  const { root } = await openWorkspace(t, { 'book.crv': '', 'data.csv': 'x\n1\n', 'a(b.crv': 'A.\n', 'c d.crv': 'C.\n' }, 'book.crv')
+  const { root } = await openWorkspace(t, { 'book.crv': '', 'data.csv': 'x\n1\n', 'a(b.crv': 'A.\n', 'c d.crv': 'C.\n', '$intro': 'I.\n' }, 'book.crv')
   host.settings['carve.includes.allowAbsolute'] = true
   openDocument(join(root, 'data.csv'), `{{ ${root}/data.csv }}\n1\n`)
-  const book = `{table}\n{{ ${root}/data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n\n{{ "${root}/a\\(b.crv" }}\n\n{{ “${root}/c d.crv” }}\n`
+  const book = `{table}\n{{ ${root}/data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n\n{{ "${root}/a\\(b.crv" }}\n\n{{ “${root}/c d.crv” }}\n\n{{ ${root}/$intro }}\n`
   await showDocument(openDocument(join(root, 'book.crv'), book))
   await commands.executeCommand('carve.exportBundle')
   const written = readFileSync(join(root, 'book.bundle', 'book.crv'), 'utf8')
-  assert.match(written, /\{\{ "a\(b\.crv" \}\}\n\n\{\{ "c d\.crv" \}\}\n$/)
+  assert.match(written, /\{\{ "a\(b\.crv" \}\}\n\n\{\{ "c d\.crv" \}\}\n\n\{\{ "\$intro" \}\}\n$/)
   assert.ok(written.startsWith(`{table}\n{{ data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n`), written)
 })
 
