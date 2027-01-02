@@ -577,13 +577,19 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
             if (getComputedStyle(panel).display === 'none') closed.set(panel, panel.style.cssText)
           }
         }
-        for (const panel of closed.keys()) panel.style.cssText += ';display:block!important;height:0;overflow:hidden;padding-block:0;border:0'
+        for (const panel of closed.keys()) {
+          panel.setAttribute('data-drawing', '')
+          panel.style.cssText += ';display:block!important;height:0;overflow:hidden;padding-block:0;border:0'
+        }
         try {
           await mermaid.run({ nodes })
         } catch (err) {
           console.error('mermaid render failed', err)
         } finally {
-          for (const [panel, style] of closed) panel.style.cssText = style
+          for (const [panel, style] of closed) {
+            panel.removeAttribute('data-drawing')
+            panel.style.cssText = style
+          }
         }
       }
 `
@@ -591,8 +597,8 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
 /** Opens the tabs around the target of the address, which a browser does only for details. */
 const OPEN_TARGET = `      const PANEL = '.tab-panel, .code-group-panel'
 
-      function openTarget() {
-        let id = location.hash.slice(1)
+      function openTarget(hash) {
+        let id = hash.slice(1)
         try { id = decodeURIComponent(id) } catch { /* as written */ }
         const target = id && document.getElementById(id)
         if (!target) return
@@ -606,10 +612,13 @@ const OPEN_TARGET = `      const PANEL = '.tab-panel, .code-group-panel'
         }
         if (opened) target.scrollIntoView()
       }
-      window.addEventListener('hashchange', openTarget)
-      // A second click on the same link changes no address.
-      document.addEventListener('click', (event) => { if (event.target.closest?.('a[href^="#"]')) setTimeout(openTarget) })
-      openTarget()
+      window.addEventListener('hashchange', () => openTarget(location.hash))
+      // VS Code scrolls to the target itself and leaves the address alone, as a second click on a link does.
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest?.('a[href^="#"]')
+        if (link) setTimeout(() => openTarget(link.getAttribute('href')))
+      })
+      openTarget(location.hash)
 
 `
 
@@ -1311,7 +1320,7 @@ ${RENDER_MATH}
       const lineOf = (el) => Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line'))
 
       // The content of closed details has a box, which only checkVisibility knows to be skipped.
-      const visible = (el) => el.checkVisibility()
+      const visible = (el) => el.checkVisibility() && !el.closest('[data-drawing]')
 
       /** The block itself, or what stands on the page for one in a closed tab or details: the nearest visible element around it. */
       function shown(el) {

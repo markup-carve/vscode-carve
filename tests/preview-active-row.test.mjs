@@ -274,12 +274,32 @@ test('a diagram in a closed tab is drawn at its size, and a link opens the tab o
     const boxes = await page.locator('.mermaid svg').evaluateAll((all) => all.map((el) => el.getAttribute('viewBox')))
     assert.equal(boxes[1], boxes[0], name)
     assert.equal(await page.locator('#deep').isVisible(), false, name)
+    // VS Code takes the click and leaves the address as it is.
+    if (name === 'preview') await page.evaluate(() => window.addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault() }, true))
     for (let round = 0; round < 2; round++) {
       await page.getByText('Go', { exact: true }).click()
       await page.locator('#deep').waitFor()
       await page.getByText('A', { exact: true }).click()
       assert.equal(await page.locator('#deep').isVisible(), false, name)
     }
+  })
+})
+
+test('a closed tab stays closed for the cursor while its diagram is drawn', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = ':::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\nHidden.\n\n```mermaid\ngraph LR\nA-->B\n```\n:::\n::::\n'
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    await page.waitForFunction(() => !document.querySelector('[data-drawing]'))
+    const active = await page.evaluate(() => {
+      window.mermaid.run = () => new Promise(() => {})
+      document.body.classList.add('vscode-dark')
+      return new Promise((done) => setTimeout(() => {
+        window.dispatchEvent(new MessageEvent('message', { data: { type: 'highlightLine', line: 6 } }))
+        done([document.querySelectorAll('[data-drawing]').length, document.querySelector('.carve-active')?.className.split(' ')[0]])
+      }))
+    })
+    assert.deepEqual(active, [1, 'tabs'])
   })
 })
 
