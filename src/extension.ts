@@ -413,6 +413,10 @@ function openPreview(context: vscode.ExtensionContext): void {
     previewPanel.webview.onDidReceiveMessage((message) => {
       if (message?.type === 'reveal') {
         revealEditorLine(message.line)
+      } else if (message?.type === 'ready') {
+        const editor = [vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors]
+          .find((entry) => entry?.document.uri.toString() === previewUri?.toString())
+        if (editor) highlightPreviewLine(editor, editor.selections)
       } else if (message?.type === 'copy') {
         void copyToClipboard(message.id, message.text)
       }

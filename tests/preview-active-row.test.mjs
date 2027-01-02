@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
-import { previewDocument, previewExtensions } from '../dist/preview.js'
+import { exportHtmlDocument, previewDocument, previewExtensions } from '../dist/preview.js'
 
 const onPath = (process.env.PATH ?? '').split(delimiter).flatMap((dir) =>
   ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'].map((name) => join(dir, name)))
@@ -196,4 +197,89 @@ test('the bundled KaTeX draws the math of the preview', async (t) => {
   } finally {
     await browser.close()
   }
+})
+
+const CDN = 'https://cdn.jsdelivr.net/npm/'
+const packaged = {
+  mermaid: 'mermaid/dist/mermaid.min.js', chartJs: 'chart.js/dist/chart.umd.min.js', katexJs: 'katex/dist/katex.min.js',
+  katexCss: 'katex/dist/katex.min.css', katexAutoRender: 'katex/dist/contrib/auto-render.min.js',
+  carveTokensCss: '@markup-carve/carve-css/src/tokens.css', carveCoreCss: '@markup-carve/carve-css/src/core.css',
+  carveExtensionsCss: '@markup-carve/carve-css/src/extensions.css', carveRecipesCss: '@markup-carve/carve-css/src/recipes.css',
+}
+const realAssets = { ...assets, ...Object.fromEntries(Object.entries(packaged).map(([name, file]) => [name, CDN + file])) }
+
+/** The preview and the exported page of `text`, each with its libraries served from node_modules. */
+async function withPages(text, check) {
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    for (const [name, html] of [
+      ['preview', previewDocument(text, { nonce: 'n', cspSource: 'https:', assets: realAssets })],
+      ['export', exportHtmlDocument(text)],
+    ]) {
+      const page = await browser.newPage({ viewport: { width: 900, height: 400 } })
+      await page.route(`${CDN}**`, (route) => {
+        const file = new URL(route.request().url()).pathname.slice('/npm/'.length).replace(/(.)@[\d.]+\//, '$1/')
+        const path = new URL(`../node_modules/${file}`, import.meta.url)
+        return existsSync(path) ? route.fulfill({ path: fileURLToPath(path) }) : route.abort()
+      })
+      await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
+      await page.goto('about:blank')
+      await page.setContent(html)
+      await check(page, name)
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+test('only math is typeset, and a diagram keeps its id, title and role', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = 'The regex \\\\(abc\\\\) matches $`x^2`, see [map](#flow).\n\n$$`y`\n\n{#flow .wide}\n```mermaid "Route"\ngraph LR\nA-->B\n```\n'
+  await withPages(text, async (page, name) => {
+    assert.equal(await page.locator('.katex').count(), 2, name)
+    assert.match(await page.locator('main p').first().innerText(), /regex \\\(abc\\\) matches/, name)
+    const diagram = page.locator('#flow')
+    await diagram.locator('svg').waitFor()
+    assert.deepEqual(await diagram.evaluate((el) => [el.tagName, el.title, el.getAttribute('role'), el.getAttribute('aria-label'), el.className]),
+      ['DIV', 'Route', 'img', 'mermaid', 'mermaid wide'], name)
+  })
+})
+
+test('one panel of a tabs or code group shows, and paper shows them all', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const many = Array.from({ length: 26 }, (_, i) => `::: tab "T${i}"\nmany ${i}\n:::`).join('\n')
+  const text = `:::: tabs\n::: tab "Install"\nrun it\n:::\n::: tab "Use"\ncall it\n:::\n::::\n\n::: code-group\n\`\`\`js "a"\none\n\`\`\`\n\`\`\`php "b"\ntwo\n\`\`\`\n:::\n\n:::: tabs\n${many}\n::::\n`
+  await withPages(text, async (page, name) => {
+    const panels = () => page.locator('.tab-panel, .code-group-panel').evaluateAll((all) =>
+      all.filter((el) => el.getClientRects().length > 0).map((el) => (el.querySelector('code') ?? el).textContent.trim()))
+    assert.deepEqual(await panels(), ['run it', 'one', 'many 0'], name)
+    await page.getByText('Use', { exact: true }).click()
+    await page.getByText('b', { exact: true }).click()
+    await page.getByText('T11', { exact: true }).click()
+    assert.deepEqual(await panels(), ['call it', 'two', 'many 11'], name)
+    if (name !== 'export') return
+    await page.emulateMedia({ media: 'print' })
+    assert.equal((await panels()).length, 30)
+  })
+})
+
+test('a line inside closed details maps to the details block', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = '= Guide\n\nIntro\n\n::: details "Menu"\nMore.\n\nEven more.\n:::\n\nAfter.\n'
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    assert.deepEqual(await page.evaluate(() => window.sent), [{ type: 'ready' }])
+    await page.addStyleTag({ content: 'main > *, section > * { min-height: 300px } main { padding-bottom: 900px }' })
+    const send = (type, line) => page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type, line })
+    for (const line of [6, 8]) {
+      await send('highlightLine', line)
+      assert.deepEqual(await page.locator('.carve-active').evaluateAll((all) => all.map((el) => el.tagName)), ['DETAILS'])
+      await send('scrollToLine', line)
+      assert.equal(await page.locator('details').evaluate((el) => Math.round(el.getBoundingClientRect().top)), 0, `line ${line}`)
+    }
+    await page.locator('details').evaluate((el) => { el.open = true })
+    await send('highlightLine', 6)
+    assert.equal(await page.locator('.carve-active').innerText(), 'More.')
+  })
 })

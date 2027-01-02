@@ -17,7 +17,7 @@ import {
   withExtensions,
 } from '@markup-carve/carve/extensions'
 import { toMarkdown } from '@markup-carve/carve/export'
-import { rebaseDestination, rebaseExportDestinations } from './include-rebase.js'
+import { mapSrcset, rebaseDestination, rebaseExportDestinations } from './include-rebase.js'
 
 type RenderOptions = NonNullable<Parameters<typeof render>[1]>
 type ExtensionDefinitions = NonNullable<RenderOptions['extensions']>
@@ -304,7 +304,10 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
   const tree = document ?? parse(source, { extensions: set.extensions })
   if (move) rebaseExportDestinations(tree, move.from, move.to)
   const from = move?.from ?? sourcePath
-  if (from !== undefined) set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
+  if (from !== undefined) {
+    markSnippetWikiLinks(tree, from)
+    set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
+  }
   const included = rest.sourceLine ? markIncludedLines(tree) : undefined
   const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
   return included ? stampIncludedLines(html, included) : html
@@ -357,6 +360,27 @@ function stampIncludedLines(html: string, included: ReadonlyMap<number, Included
   })
 }
 
+/** Carries the file of a wiki link into the copies a snippet use makes of it, which have no position (C2-N-092). */
+const WIKI_FILE = `data-wiki-file-${randomInt(1e12)}`
+
+function markSnippetWikiLinks(tree: unknown, from: string): void {
+  const walk = (value: unknown, file: string | undefined, snippet: boolean): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item, file, snippet)
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    const node = value as TreeNode & { name?: string; pos?: { file?: string } }
+    const own = node.pos?.file ?? file
+    const inside = snippet || node.type === 'snippet_definition'
+    if (inside && node.type === 'inline_extension' && node.name === 'carve.wiki' && own !== undefined && own !== from) {
+      node.attrs = { ...node.attrs, keyValues: [...node.attrs?.keyValues ?? [], [WIKI_FILE, own]] }
+    }
+    for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child, own, inside)
+  }
+  walk(tree, undefined, false)
+}
+
 /**
  * The wiki renderer makes its destination from the page name, so there is none
  * in the tree to rebase. It moves in one step, from the file that holds the link
@@ -369,8 +393,10 @@ function withMovedWikiLinks(set: PreviewExtensionSet, move: ExportMove): Preview
   const render: typeof draw = (node, host) => {
     const link = draw(node, host)
     if (link.type !== 'element') return link
-    const attributes = link.attributes?.map(([name, value]): [string, string | true] =>
-      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, node.pos?.file ?? move.from, move.to) : value])
+    const marked = link.attributes?.find(([name]) => name === WIKI_FILE)?.[1]
+    const file = node.pos?.file ?? (typeof marked === 'string' ? marked : move.from)
+    const attributes = link.attributes?.filter(([name]) => name !== WIKI_FILE).map(([name, value]): [string, string | true] =>
+      [name, name === 'href' && typeof value === 'string' ? rebaseDestination(value, file, move.to) : value])
     return attributes ? { ...link, attributes } : link
   }
   return { ...set, renderers: { ...set.renderers, 'carve.wiki': { ...wiki, render } } }
@@ -472,7 +498,8 @@ export interface PreviewOptions {
   resolveImageSource?: (relative: string) => string | undefined
 }
 
-const IMG_SRC = /(<img\b[^>]*?\ssrc=")([^"]*)(")/g
+const IMG = /<img\b[^>]*>/g
+const ATTRIBUTE = /(\s)([^\s="'>]+)="([^"]*)"/g
 // A scheme (`https:`, `data:`), a protocol-relative or root path, or a fragment.
 const NOT_RELATIVE = /^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/|#)/
 
@@ -481,20 +508,55 @@ const decodeAttribute = (value: string): string => value
 const encodeAttribute = (value: string): string => value.replace(/[&<>"]/g, (c) => HTML_ESCAPES[c]!)
 
 /**
- * Point every relative `<img src>` at what `resolve` returns. A webview has no
+ * Point every relative `<img>` source, `srcset` candidates included, at what `resolve` returns. A webview has no
  * document base URL, so a relative source would load from nowhere.
  */
 export function rewriteRelativeImageSources(
   html: string,
   resolve: (relative: string) => string | undefined,
 ): string {
-  return html.replace(IMG_SRC, (whole, open: string, value: string, close: string) => {
-    const relative = decodeAttribute(value)
-    if (!relative || NOT_RELATIVE.test(relative)) return whole
-    const resolved = resolve(relative)
-    return resolved === undefined ? whole : open + encodeAttribute(resolved) + close
-  })
+  const local = (source: string): string => (!source || NOT_RELATIVE.test(source) ? source : resolve(source) ?? source)
+  return html.replace(IMG, (tag) => tag.replace(ATTRIBUTE, (whole, space: string, name: string, value: string) => {
+    if (name !== 'src' && name !== 'srcset') return whole
+    const source = decodeAttribute(value)
+    const moved = name === 'src' ? local(source) : mapSrcset(source, local)
+    return moved === source ? whole : `${space}${name}="${encodeAttribute(moved)}"`
+  }))
 }
+
+/** The math the renderer emits, and only that: a backslash before a parenthesis in prose is text. */
+const RENDER_MATH = `      function renderMath() {
+        if (typeof renderMathInElement !== 'function') return
+        document.querySelectorAll('.math[role="math"]').forEach((el) => renderMathInElement(el, {
+          delimiters: [
+            { left: '\\\\(', right: '\\\\)', display: false },
+            { left: '\\\\[', right: '\\\\]', display: true },
+          ],
+          throwOnError: false,
+        }))
+      }
+`
+
+/**
+ * The mermaid() extension emits <pre class="mermaid">…</pre>; the plain code
+ * fence fallback is <pre><code class="language-mermaid">…</code></pre>. Both
+ * become a <div class="mermaid"> that mermaid.run() drives, with the id, title,
+ * role and source line of the block.
+ */
+const MERMAID_BLOCKS = `      function mermaidBlocks() {
+        document.querySelectorAll('pre.mermaid, pre > code.language-mermaid').forEach((node) => {
+          const pre = node.tagName === 'PRE' ? node : node.parentElement
+          const div = document.createElement('div')
+          for (const { name, value } of [...pre.attributes]) div.setAttribute(name, value)
+          div.classList.add('mermaid')
+          div.textContent = node.textContent || ''
+          // Kept so a theme switch can redraw the diagram: mermaid consumes
+          // this element's content when it renders.
+          div.setAttribute('data-mermaid-src', div.textContent)
+          pre.replaceWith(div)
+        })
+      }
+`
 
 export function previewDocument(source: string, options: PreviewOptions): string {
   const rendered = renderPreviewBody(source, { ...options.render, sourceLine: true })
@@ -910,27 +972,10 @@ export function previewDocument(source: string, options: PreviewOptions): string
         if (dark) dark.disabled = !isDark()
       }
 
+${MERMAID_BLOCKS}
       function renderMermaid() {
         if (typeof mermaid === 'undefined') return
-        // The mermaid() extension emits <pre class="mermaid">…</pre>; the plain
-        // code fence fallback is <pre><code class="language-mermaid">…</code></pre>.
-        // Normalize both into a <div class="mermaid"> that mermaid.run() drives.
-        document.querySelectorAll('pre.mermaid, pre > code.language-mermaid').forEach((node) => {
-          const pre = node.tagName === 'PRE' ? node : node.parentElement
-          const div = document.createElement('div')
-          div.className = 'mermaid'
-          // Carry the source-line anchor over so scroll sync and caret
-          // highlight still map to the diagram block.
-          const sourceLine = pre.getAttribute('data-source-line')
-          if (sourceLine) div.setAttribute('data-source-line', sourceLine)
-          const parentLine = pre.getAttribute('data-parent-line')
-          if (parentLine) div.setAttribute('data-parent-line', parentLine)
-          div.textContent = node.textContent || ''
-          // Kept so a theme switch can redraw the diagram: mermaid consumes
-          // this element's content when it renders.
-          div.setAttribute('data-mermaid-src', div.textContent)
-          pre.replaceWith(div)
-        })
+        mermaidBlocks()
         try {
           mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: isDark() ? 'dark' : 'default' })
           const nodes = document.querySelectorAll('div.mermaid:not([data-processed])')
@@ -1145,18 +1190,17 @@ export function previewDocument(source: string, options: PreviewOptions): string
         })
       }
 
-      function renderMath() {
-        if (typeof renderMathInElement !== 'function') return
-        renderMathInElement(document.body, {
-          delimiters: [
-            { left: '\\\\(', right: '\\\\)', display: false },
-            { left: '\\\\[', right: '\\\\]', display: true },
-          ],
-          throwOnError: false,
-        })
+${RENDER_MATH}
+      function render() {
+        try {
+          renderAll()
+        } finally {
+          // A new page has no highlight until the extension sends the cursor line.
+          vscode?.postMessage({ type: 'ready' })
+        }
       }
 
-      function render() {
+      function renderAll() {
         applyHljsTheme()
         renderMath()
         highlightCode()
@@ -1211,6 +1255,15 @@ export function previewDocument(source: string, options: PreviewOptions): string
 
       const lineOf = (el) => Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line'))
 
+      // The content of closed details has a box, which only checkVisibility knows to be skipped.
+      const visible = (el) => el.checkVisibility()
+
+      /** The block itself, or what stands on the page for one in a closed tab or details: the nearest visible element around it. */
+      function shown(el) {
+        while (el && !visible(el)) el = el.parentElement
+        return el && !el.contains(document.querySelector('main')) ? el : undefined
+      }
+
       /** With closedAfter, every block on the page counts, and it receives the closed block that follows one in the source. */
       function anchors(closedAfter) {
         const directives = new Set()
@@ -1218,9 +1271,9 @@ export function previewDocument(source: string, options: PreviewOptions): string
         return [...document.querySelectorAll('[data-source-line]')]
           .filter((el) => {
             const directive = el.getAttribute('data-parent-line')
-            // A block in a closed tab has no box, so it is nowhere on the page.
+            // A block in a closed tab is nowhere on the page.
             if (closedAfter) {
-              const open = el.getClientRects().length > 0
+              const open = visible(el)
               if (open) previous = el
               else if (previous) {
                 closedAfter.set(previous, el)
@@ -1231,13 +1284,16 @@ export function previewDocument(source: string, options: PreviewOptions): string
             if (directive === null) return true
             return !directives.has(directive) && directives.add(directive)
           })
-          .map((el) => ({
-            el,
-            included: el.hasAttribute('data-parent-line'),
-            line: lineOf(el),
-            top: el.getBoundingClientRect().top + window.scrollY,
-          }))
-          .filter((a) => Number.isFinite(a.line))
+          .map((block) => {
+            const el = closedAfter ? block : shown(block)
+            return {
+              el,
+              included: block.hasAttribute('data-parent-line'),
+              line: lineOf(block),
+              top: el ? el.getBoundingClientRect().top + window.scrollY : 0,
+            }
+          })
+          .filter((a) => a.el && Number.isFinite(a.line))
           // Going from an offset to a line, the order on the page counts: footnotes stand at its end.
           .sort((a, b) => (closedAfter ? a.top - b.top : a.line - b.line))
       }
@@ -1347,6 +1403,23 @@ const CDN = {
   hljsCarveCss: 'https://cdn.jsdelivr.net/npm/@markup-carve/carve-grammars@0.2.11/themes/carve-code.css',
 } as const
 
+/** Panels past this one all show while a control past it is checked. */
+const TAB_LIMIT = 24
+
+/** One panel at a time, for the control that is checked (C2-X-043, C2-X-056). Paper shows every panel. */
+const TAB_RULES = `    .tabs, .code-group { display: flex; flex-wrap: wrap; margin: 1em 0; border: 1px solid rgba(127,127,127,0.4); border-radius: 6px; overflow: hidden; }
+    .tabs > input[type="radio"], .code-group > .code-group-radio { position: absolute; opacity: 0; pointer-events: none; }
+    .tabs > label, .code-group > .code-group-label { order: -1; padding: 8px 14px; cursor: pointer; font-weight: 600; border-bottom: 2px solid transparent; }
+    .tabs > input:checked + label, .code-group > .code-group-radio:checked + label { border-bottom-color: currentColor; }
+    .tabs > input:focus-visible + label, .code-group > .code-group-radio:focus-visible + label { outline: 2px solid; outline-offset: -2px; }
+    .tabs > .tab-panel, .code-group > .code-group-panel { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 14px; border-top: 1px solid rgba(127,127,127,0.4); }
+    @media screen {
+      .tabs > .tab-panel, .code-group > .code-group-panel { display: none; }
+      ${[['.tabs > input', '.tab-panel'], ['.code-group > .code-group-radio', '.code-group-panel']].flatMap(([control, panel]) =>
+        Array.from({ length: TAB_LIMIT + 1 }, (_, i) => i < TAB_LIMIT ? i + 1 : `n + ${TAB_LIMIT + 1}`)
+          .map((n) => `${control}:nth-of-type(${n}):checked ~ ${panel}:nth-of-type(${n})`)).join(',\n      ')} { display: block; }
+    }`
+
 export interface ExportOptions {
   /** Document title (defaults to "Carve document"). */
   title?: string
@@ -1424,6 +1497,7 @@ export function exportHtmlDocument(source: string, options: ExportOptions = {}):
     table { display: block; max-width: 100%; overflow-x: auto; }
     li:has(> input[type="checkbox"]) { list-style: none; }
     li > input[type="checkbox"] { margin: 0 0.5em 0 -1.4em; vertical-align: middle; }
+${TAB_RULES}
     pre[data-lang] { position: relative; }
     pre[data-lang] > .code-lang { position: absolute; top: 6px; right: 8px; font-family: ui-monospace, monospace; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0; transition: opacity 0.15s; color: rgba(127,127,127,0.9); pointer-events: none; }
     pre[data-lang]:hover > .code-lang { opacity: 0.85; }
@@ -1479,27 +1553,9 @@ export function exportHtmlDocument(source: string, options: ExportOptions = {}):
       const setTheme = () => document.documentElement.setAttribute('data-theme', colorScheme?.matches ? 'dark' : 'light')
       setTheme()
       colorScheme?.addEventListener('change', setTheme)
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.body, {
-          delimiters: [
-            { left: '\\\\(', right: '\\\\)', display: false },
-            { left: '\\\\[', right: '\\\\]', display: true },
-          ],
-          throwOnError: false,
-        })
-      }
+${RENDER_MATH}${MERMAID_BLOCKS}      renderMath()
       if (typeof mermaid !== 'undefined') {
-        document.querySelectorAll('pre.mermaid, pre > code.language-mermaid').forEach((node) => {
-          const pre = node.tagName === 'PRE' ? node : node.parentElement
-          const div = document.createElement('div')
-          div.className = 'mermaid'
-          // Carry the source-line anchor over so scroll sync and caret
-          // highlight still map to the diagram block.
-          const sourceLine = pre.getAttribute('data-source-line')
-          if (sourceLine) div.setAttribute('data-source-line', sourceLine)
-          div.textContent = node.textContent || ''
-          pre.replaceWith(div)
-        })
+        mermaidBlocks()
         try {
           mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: dark ? 'dark' : 'default' })
           const nodes = document.querySelectorAll('div.mermaid')

@@ -153,7 +153,7 @@ export const window = {
     const webview = {
       cspSource: 'stub:', options: {}, html: '', posted: [],
       asWebviewUri: (uri) => uri,
-      onDidReceiveMessage: () => ({ dispose() {} }),
+      onDidReceiveMessage: (listener) => { webview.receive = listener; return { dispose() {} } },
       postMessage: async (message) => { webview.posted.push(message) },
     }
     host.panel = {

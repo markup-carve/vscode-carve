@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { join } from 'node:path'
-import { commands, editDocument, fire, host, openDocument, openWorkspace, showDocument, until, Uri, workspace } from './extension-host.mjs'
+import { commands, editDocument, fire, host, openDocument, openWorkspace, showDocument, until, Uri, window, workspace } from './extension-host.mjs'
 
 // Only a render debounce is ever pending here; closing the panel clears it.
 after(() => host.panel?.dispose())
@@ -228,4 +228,25 @@ test('a relative includeRoot that disappears before the first preview keeps incl
   fs.renameSync(join(root, 'book'), join(root, 'gone'))
   await preview('First.')
   assert.doesNotMatch(body(), /Outside\./)
+})
+
+test('a new preview page is told the cursor line', async (t) => {
+  const { document } = await openWorkspace(t, { 'book.crv': 'First.\n\nLast.\n' }, 'book.crv')
+  await preview('First.')
+  const { webview } = host.panel
+  window.activeTextEditor.selections = [{ active: { line: 2, character: 0 } }]
+  webview.posted.length = 0
+  webview.receive({ type: 'ready' })
+  assert.deepEqual(webview.posted, [{ type: 'highlightLine', line: 3 }])
+  await showDocument(openDocument('/elsewhere.txt', 'x', 'plaintext'))
+  webview.posted.length = 0
+  webview.receive({ type: 'ready' })
+  assert.deepEqual(webview.posted, [], document.fileName)
+})
+
+test('a wiki link of an included snippet starts at the folder of its file', async (t) => {
+  await openWorkspace(t, { 'book.crv': '{{ chapter/one.crv }}\n\n:wiki[Top]\n', 'chapter/one.crv': '{$x}: :wiki[Guide]\n\nSee :wiki[Guide] and {{ $x }}.\n' }, 'book.crv')
+  await preview('See')
+  assert.deepEqual([...body().matchAll(/href="([^"]*)"/g)].map((match) => match[1]), ['chapter/guide', 'chapter/guide', 'top'])
+  assert.doesNotMatch(body(), /data-wiki-file/)
 })

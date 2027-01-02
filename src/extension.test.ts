@@ -958,6 +958,14 @@ test('relative image sources are handed to the resolver, everything else is left
   }
 })
 
+test('every candidate of a responsive image is rewritten in the preview', () => {
+  const html = renderPreviewBody('![a src="x.png"](a.png){srcset="s.png 1x, b.png 2x,https://e.org/c.png 3x, /d.png 4x"}\n')
+  const out = rewriteRelativeImageSources(html, (relative) => `res:${relative}`)
+  assert.match(out, / srcset="res:s\.png 1x, res:b\.png 2x,https:\/\/e\.org\/c\.png 3x, \/d\.png 4x"/)
+  assert.match(out, / src="res:a\.png"/)
+  assert.doesNotMatch(out, /res:x/)
+})
+
 test('a relative image the resolver cannot place keeps its source', () => {
   const html = renderPreviewBody('![a](a.png)\n')
   assert.equal(rewriteRelativeImageSources(html, () => undefined), html)

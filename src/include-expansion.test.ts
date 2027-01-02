@@ -24,7 +24,7 @@ import {
   type Engine,
   type ServerResolver,
 } from './include-expansion.js'
-import { isRelativeDestination, rebaseChildDestinations, rebaseDestination } from './include-rebase.js'
+import { isRelativeDestination, mapSrcset, rebaseChildDestinations, rebaseDestination, rebaseExportDestinations } from './include-rebase.js'
 
 const require = createRequire(import.meta.url)
 const lspEntry = require.resolve('@markup-carve/carve-lsp/package.json')
@@ -251,6 +251,14 @@ test("the parent's own destinations are left alone", async () => {
   } finally {
     scene.cleanup()
   }
+})
+
+test('the candidates of a responsive image move with an export', () => {
+  const image = { type: 'image', src: 'city.png', attrs: { keyValues: [['srcset', 'small.png 1x, big.png 2x, https://e.org/x.png 3x']] } }
+  assert.equal(rebaseExportDestinations({ type: 'document', children: [image] }, '/docs/book.crv', '/out/book.html'), 3)
+  assert.equal(image.src, '../docs/city.png')
+  assert.deepEqual(image.attrs.keyValues, [['srcset', '../docs/small.png 1x, ../docs/big.png 2x, https://e.org/x.png 3x']])
+  for (const value of ['', ' , ', 'a.png', 'a.png,b.png 2x', 'a.png, b.png', 'data:image/png;base64,AA== 2x, b.png', 'a.png 100w , b.png 200w,']) assert.equal(mapSrcset(value, (url) => url), value)
 })
 
 test('only genuinely relative destinations are rebased', () => {
