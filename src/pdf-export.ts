@@ -75,9 +75,9 @@ export function browserPdfArgs(inputHtml: string, outputPdf: string, isRoot = pr
   return ['--headless', '--disable-gpu', '--no-first-run', ...(isRoot ? ['--no-sandbox'] : []), '--no-pdf-header-footer', `--print-to-pdf=${outputPdf}`, pathToFileURL(inputHtml).href]
 }
 
-/** crv2pdf resolves includes on its own, so it has to hear that they are off for this document. */
-export function crv2pdfArgs(inputCrv: string, outputPdf: string, includes: boolean): string[] {
-  return [inputCrv, outputPdf, '--pdf', ...(includes ? [] : ['--no-includes'])]
+/** crv2pdf resolves includes on its own, by default below the document's folder: it gets the root they may read, or hears that they are off. */
+export function crv2pdfArgs(inputCrv: string, outputPdf: string, includeRoot: string | undefined): string[] {
+  return [inputCrv, outputPdf, '--pdf', ...(includeRoot === undefined ? ['--no-includes'] : ['--include-root', includeRoot])]
 }
 
 export const MISSING_PDF_TOOL_MESSAGE = 'PDF export needs crv2pdf (install markup-carve/carve-pdf and add crv2pdf to PATH, or set carve.pdf.crv2pdfPath) or an installed Chrome, Chromium, or Edge browser (or set carve.pdf.browserPath).'

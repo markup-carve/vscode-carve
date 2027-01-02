@@ -10,6 +10,7 @@ import {
   listIndentEdits,
   mergeListIndentEdits,
   selectedListLines,
+  selectionIndentEdits,
   serverHasListIndent,
   useDefaultKey,
   withoutSelectedSiblings,
@@ -224,6 +225,32 @@ test('an outdent of several items gives what the installed server gives for each
   assert.equal(outdent('- parent\n  1. a\n  2. b\n', [1, 2]), '- parent\n1. a\n2. b\n')
   assert.equal(outdent('- parent\n  1. a\n  2. b\n  3. c\n', [1, 2]), '- parent\n1. a\n2. b\n   1. c\n')
   assert.equal(outdent('> - p\n>   - a\n>     - x\n>   - b\n', [1, 2, 3]), '> - p\n> - a\n>   - x\n> - b\n')
+})
+
+test('a selection is one request, and its siblings move as the server answers them', async () => {
+  const uri = 'file:///a.crv'
+  const text = '9. Prepare\n10. Review\n11. Publish\n'
+  const edit = (line: number, newText: string): LspTextEdit =>
+    ({ range: { start: { line, character: 0 }, end: { line, character: 3 } }, newText })
+  const asked: unknown[] = []
+  const group = async (target: unknown) => { asked.push(target); return [[edit(1, '   1.')], null, [edit(2, '   2.')]] }
+  assert.deepEqual(await selectionIndentEdits(group, text, [0, 1, 2], uri), [edit(1, '   1.'), edit(2, '   2.')])
+  assert.deepEqual(asked, [{ lines: [0, 1, 2] }])
+})
+
+test('a server that takes one line is asked for each', async () => {
+  const uri = 'file:///a.crv'
+  const edit = (line: number): LspTextEdit => ({ range: { start: { line, character: 0 }, end: { line, character: 0 } }, newText: '  ' })
+  const asked: unknown[] = []
+  const single = async (target: { lines: number[] } | { line: number }) => {
+    asked.push(target)
+    return 'line' in target ? [edit(target.line)] : null
+  }
+  assert.deepEqual(await selectionIndentEdits(single, '- a\n- b\n- c\n', [1, 2], uri), [edit(1), edit(2)])
+  assert.deepEqual(asked, [{ lines: [1, 2] }, { line: 1 }, { line: 2 }])
+  asked.length = 0
+  await selectionIndentEdits(single, '- a\n- b\n', [1], uri)
+  assert.deepEqual(asked, [{ line: 1 }])
 })
 
 test('the engine reads every list item line of this file as a list', async () => {

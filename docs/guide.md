@@ -37,7 +37,7 @@ VS Code support for [Carve](https://github.com/markup-carve/carve), a lightweigh
   - **Carve: Export to HTML** writes a self-contained HTML file (Mermaid, KaTeX, and highlight.js load from a CDN; theming follows the reader's color scheme).
   - **Carve: Export to Markdown** writes Markdown and names what Markdown cannot hold, such as raw LaTeX or merged table cells.
   - **Carve: Export Bundle (document and its includes)** writes the document and every file it pulls in into a folder beside it, keeping the directives and the file boundaries.
-  - **Carve: Export to PDF** writes a PDF with crv2pdf or an installed Chrome, Chromium, or Edge browser. **Carve: Print Preview** opens the print dialog for the preview.
+  - **Carve: Export to PDF** writes a PDF with crv2pdf or an installed Chrome, Chromium, or Edge browser. Both include the files the preview includes, and an include that failed is named. crv2pdf reads the saved files, and the export stops when it would read an absolute path that `carve.includes.allowAbsolute` refuses. **Carve: Print Preview** opens the print dialog for the preview.
 - Import command: **Carve: Import from Markdown or HTML** converts a `.md` or `.html` file to a sibling `.crv` with the carve-js importer and opens it. It works on the active editor, a file from the explorer context menu, or a file picked from a dialog, and asks before overwriting an existing `.crv`.
 - Editor rules for comments (Toggle Line Comment writes `%%`), brackets, autoclosing pairs, folding markers, and word patterns.
 - An example document in the repository, `examples/demo.crv`, exercising every supported construct - open it and run **Carve: Open Preview** to see the rendering features in action.
@@ -76,7 +76,7 @@ A TextMate rule sees one line at a time, so a few shapes color differently from 
 | `carve.severities` | `{}` | Diagnostic severity by rule name: `error`, `warning`, `information`, `hint` or `off`, for example `{ "broken-crossref": "error" }`. A severity other than `off` also turns on a style rule, which is off by default (see [Style rules](#style-rules)). |
 | `carve.inlayHints.enabled` | `true` | Show the server's inlay hints: generated heading identifiers, colon-fence closers and the bare list marker hint. |
 | `carve.inlayHints.bareListMarkers` | `true` | Show the hint after a bare list marker on the line being edited. |
-| `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one. One document resolves at most 1,000 includes. |
+| `carve.includes.enabled` | `"auto"` | Resolve `{{ path }}` include directives (`auto`/`on`/`off`). `auto` resolves them in a trusted workspace and leaves them literal in an untrusted one, where VS Code disables the extension unless you allow it with `extensions.supportUntrustedWorkspaces`. One document resolves at most 1,000 includes. |
 | `carve.includes.includeRoot` | `""` | Containment root for include targets, the equivalent of `carve --include-root`. Empty uses the workspace folder the document belongs to, then the document's own folder. A relative path starts at that workspace folder and must stay inside it. While it names no folder there, includes are off; in a multi-root workspace the language server then resolves none in any folder. A document outside every workspace folder uses its own folder. |
 | `carve.includes.allowAbsolute` | `false` | Allow an absolute include path. Still subject to root containment. |
 
@@ -170,7 +170,8 @@ still reach the same files. Paths inside raw HTML are left as written.
 **Bundling** hands the whole document over as a set of files. **Carve: Export
 Bundle** writes the open document and every file it includes, transitively, into
 `name.bundle` beside it, laid out relative to the containment root so the
-directives still resolve. When the document itself lies outside that root, the
+directives still resolve. An absolute include path is rewritten relative to the
+file that holds it, in the copy only. When the document itself lies outside that root, the
 layout starts at the nearest folder that holds both. The files are copied, not
 merged, which is what makes it the right shape for "send it to a colleague who
 will keep editing it". An included file that is open with unsaved changes is
@@ -194,7 +195,7 @@ document, so a plain Carve export must never expand. Both commands report the
 two side effects that are invisible in the result - the output is canonical
 Carve, so formatting is normalized rather than preserved, and the copy can
 render differently when two files define the same footnote, reference or
-abbreviation key. Carve 0.2 scopes those keys per file (C2-N-054, C2-N-055) and
+abbreviation key, or when a file uses one that only a file it includes defines. Carve 0.2 scopes those keys per file (C2-N-054, C2-N-055) and
 one flattened file holds one scope; the command still writes the copy and says
 so. Explicit ids are not renamed. An include that could not be expanded keeps
 its directive in the output, and the result says why.

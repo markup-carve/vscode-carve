@@ -59,6 +59,32 @@ test('the bundle holds the edited text of open children, nested ones included', 
   assert.equal(readFileSync(join(root, 'book.bundle', 'nested.crv'), 'utf8'), 'Edited nested.\n')
 })
 
+test('an absolute include path reaches the copy in the bundle, also from an included file', async (t) => {
+  const { root } = await openWorkspace(t, { 'book.crv': '', 'parts/one.crv': '', 'parts/my two.crv': 'Two.\n' }, 'book.crv')
+  host.settings['carve.includes.allowAbsolute'] = true
+  openDocument(join(root, 'parts', 'one.crv'), `\uFEFFé 😀\n\n> {{ "${root}/parts/my two.crv" @lines:1-1 }}\n`)
+  const book = `= Café\n\n{title="${root}/parts/one.crv"}\n{{ ${root}/parts/one.crv }}\n\n{{ parts/one.crv }}\n\nKeep ${root}/parts/one.crv\n`
+  await showDocument(openDocument(join(root, 'book.crv'), book))
+  await commands.executeCommand('carve.exportBundle')
+  const read = (name) => readFileSync(join(root, 'book.bundle', name), 'utf8')
+  assert.equal(read('book.crv'), book.replace(`{{ ${root}/`, '{{ '))
+  assert.equal(read('parts/one.crv'), '\uFEFFé 😀\n\n> {{ "my two.crv" @lines:1-1 }}\n')
+  assert.deepEqual(host.messages.map(({ severity }) => severity), ['info'])
+  assert.match(host.messages[0].text, /2 absolute include paths are written relative to the file that holds them/)
+})
+
+test('only the path of an include is written anew, in any of its spellings', async (t) => {
+  const { root } = await openWorkspace(t, { 'book.crv': '', 'data.csv': 'x\n1\n', 'a(b.crv': 'A.\n', 'c d.crv': 'C.\n', '$intro': 'I.\n' }, 'book.crv')
+  host.settings['carve.includes.allowAbsolute'] = true
+  openDocument(join(root, 'data.csv'), `{{ ${root}/data.csv }}\n1\n`)
+  const book = `{table}\n{{ ${root}/data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n\n{{ "${root}/a\\(b.crv" }}\n\n{{ “${root}/c d.crv” }}\n\n{{ ${root}/$intro }}\n`
+  await showDocument(openDocument(join(root, 'book.crv'), book))
+  await commands.executeCommand('carve.exportBundle')
+  const written = readFileSync(join(root, 'book.bundle', 'book.crv'), 'utf8')
+  assert.match(written, /\{\{ "a\(b\.crv" \}\}\n\n\{\{ "c d\.crv" \}\}\n\n\{\{ "\$intro" \}\}\n$/)
+  assert.ok(written.startsWith(`{table}\n{{ data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n`), written)
+})
+
 const failing = {
   section: ['{{ one.crv #absent }}\n', 'Include "one.crv" was not expanded: no heading or block has the id absent.'],
   lines: ['{{ one.crv @lines:90-99 }}\n', 'Include "one.crv" was not expanded: @lines starts past the last line of the file.'],

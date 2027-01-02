@@ -92,6 +92,14 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
     }
     return undefined
   }
+  /** Where the text of a fence's body line starts: its containers' prefix, and at most the opener's indentation (C2-B-029). */
+  const bodyColumn = (fenceRow: number, row: number, indent: number): number => {
+    let quotes = lines[fenceRow].slice(0, indent).split('>').length - 1
+    const text = lines[row] ?? ''
+    let column = 0
+    while (column < indent && (text[column] === ' ' || text[column] === '\t' || (text[column] === '>' && quotes-- > 0))) column++
+    return column
+  }
   const walk = (node: TreeNode, path: string): void => {
     const start = node.pos && locations.get(node.pos.startOffset)
     const end = node.pos && locations.get(node.pos.endOffset)
@@ -120,18 +128,22 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
         const fence = fenceAt(start.line, end.line, start.column)
         if (fence) {
           const body: string[] = []
+          const columns: number[] = []
           for (let row = fence.row + 1; row < lines.length && row <= end.line; row++) {
-            const text = lines[row].slice(start.column)
+            const column = bodyColumn(fence.row, row, start.column)
+            const text = lines[row].slice(column)
             if (fence.closer.test(text)) break
             body.push(text)
+            columns.push(column)
           }
           const ranges = delimitedColumnRanges(body, separator)
           ranges.forEach((range, index) => {
             const row = fence.row + 1 + range.line
+            const column = columns[range.line]
             markers.push({
               line: row,
-              start: start.column + range.start,
-              end: start.column + range.end,
+              start: column + range.start,
+              end: column + range.end,
               kind: 'delimitedColumn',
               column: range.column,
             })
@@ -140,7 +152,7 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
             const next = ranges[index + 1]
             if (tableFormat && next && next.line === range.line && next.column === range.column + 1
               && body[range.line]?.slice(range.end, next.start) === separator) {
-              add(row, start.column + range.end, start.column + next.start, 'boundary')
+              add(row, column + range.end, column + next.start, 'boundary')
             }
           })
         }
@@ -149,7 +161,7 @@ function sourceMarkers(text: string, lines: string[], parse: ParseWithLayout): {
         for (let row = start.line; row <= end.line; row++) tableLines.add(row)
         const fence = fenceAt(start.line, end.line, start.column)
         for (let row = (fence?.row ?? start.line) + 1; row < end.line; row++) {
-          add(row, Math.min(start.column, lines[row]?.length ?? 0), lines[row]?.length ?? 0, 'tableBody')
+          add(row, bodyColumn(fence?.row ?? start.line, row, start.column), lines[row]?.length ?? 0, 'tableBody')
         }
       }
       if (node.type === 'list_item') {

@@ -161,6 +161,24 @@ export function mergeListIndentEdits(answers: readonly LspTextEdit[][]): LspText
   return taken
 }
 
+/**
+ * The edit that moves every line of a selection. A server that takes `lines` answers them as one
+ * move, which keeps selected siblings together; carve-lsp up to 0.2.5 answers null and is asked line by line.
+ */
+export async function selectionIndentEdits(
+  ask: (target: { lines: number[] } | { line: number }) => Promise<unknown>,
+  text: string,
+  lines: readonly number[],
+  uri: string,
+): Promise<LspTextEdit[]> {
+  if (lines.length > 1) {
+    const group = await ask({ lines: [...lines] })
+    if (Array.isArray(group) && group.length === lines.length) return group.flatMap((answer) => listIndentEdits(answer, uri))
+  }
+  const answers = await Promise.all(lines.map(async (line) => listIndentEdits(await ask({ line }), uri)))
+  return mergeListIndentEdits(withoutSelectedSiblings(text, lines, answers))
+}
+
 function compare(a: LspPosition, b: LspPosition): number {
   return a.line - b.line || a.character - b.character
 }
