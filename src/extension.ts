@@ -30,14 +30,13 @@ import { carveInitializationOptions, type CarveInitializationOptions } from './i
 import { enforcedIncludes, relativeRootPaths, type IncludeSettingsModule } from './include-root.js'
 import {
   LIST_INDENT_COMMAND,
-  listIndentEdits,
-  mergeListIndentEdits,
   selectedListLines,
+  selectionIndentEdits,
   serverHasListIndent,
   useDefaultKey,
-  withoutSelectedSiblings,
   type ListIndentDirection,
   type LspRange,
+  type LspTextEdit,
 } from './list-indent.js'
 import { serverInternalPath, serverModulePath } from './paths.js'
 import { shouldHoldRender } from './preview-hold.js'
@@ -941,8 +940,9 @@ async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | st
   try {
     if (crv2pdf) {
       if (!(await document.save())) throw new Error('Save the Carve document before exporting it with crv2pdf.')
-      const includes = (await includeGateFor(context, document)) !== undefined
-      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath, includes), target.fsPath)
+      reportIncludes(await expandIncludesFor(context, document, previewExtensions()))
+      const includeRoot = (await includeGateFor(context, document))?.includeRoot
+      await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath, includeRoot), target.fsPath)
     } else if (browser) {
       const html = await renderExportHtml(context, document)
       const paperSize = config.get<PdfPaperSize>('paperSize', 'A4')
@@ -1373,17 +1373,17 @@ function updateListItemContext(editor: vscode.TextEditor | undefined): void {
 
 /**
  * The one place that talks to `carve.listIndent`; its answer is read by
- * `listIndentEdits`.
+ * `selectionIndentEdits`.
  */
 async function requestListIndent(
   running: LanguageClient,
   uri: string,
-  line: number,
+  target: { lines: number[] } | { line: number },
   direction: ListIndentDirection,
 ): Promise<unknown> {
   return running.sendRequest('workspace/executeCommand', {
     command: LIST_INDENT_COMMAND,
-    arguments: [{ uri, line, direction }],
+    arguments: [{ uri, ...target, direction }],
   })
 }
 
@@ -1422,13 +1422,11 @@ async function shiftListItems(
   const uri = document.uri.toString()
   const text = document.getText()
   const lines = selectedListLines(text, editor.selections as readonly LspRange[])
-  let answers: Awaited<ReturnType<typeof listIndentEdits>>[]
+  let answer: LspTextEdit[] = []
   try {
-    answers = await Promise.all(lines.map(async (line) =>
-      listIndentEdits(await requestListIndent(running, uri, line, direction), uri)))
+    answer = await selectionIndentEdits((target) => requestListIndent(running, uri, target, direction), text, lines, uri)
   } catch (error) {
     console.error('carve.listIndent failed', error)
-    answers = []
   }
   // The key belongs to the editor and cursors it was pressed in; if they moved
   // while the server answered, neither its edit nor the default key applies.
@@ -1436,7 +1434,7 @@ async function shiftListItems(
     || editor.selections.length !== selections.length
     || editor.selections.some((selection, index) => !selection.isEqual(selections[index]))
   if (moved && document.version === version) return
-  const edits = document.version === version ? mergeListIndentEdits(withoutSelectedSiblings(text, lines, answers)) : []
+  const edits = document.version === version ? answer : []
   if (useDefaultKey({ serverReady, edits: edits.length, documentChanged: document.version !== version })) {
     await vscode.commands.executeCommand(fallback)
     return

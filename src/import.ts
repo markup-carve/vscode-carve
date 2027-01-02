@@ -38,6 +38,6 @@ export function convertToCarve(source: string, format: ImportFormat): ImportResu
   const result = importDocument(source, { from: format === 'markdown' ? 'gfm' : 'html' })
   return {
     carve: result.source,
-    diagnostics: result.diagnostics.filter((entry) => entry.channel === 'render-loss').length,
+    diagnostics: result.diagnostics.filter((entry) => entry.channel === 'render-loss').length + (result.suppressedDiagnostics ?? 0),
   }
 }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LspStdioClient } from '../../node_modules/@markup-carve/carve-lsp/dist/lsp-stdio-client.js'
-import { commands, fire, host, openWorkspace, until, workspace } from './extension-host.mjs'
+import { commands, fire, host, openDocument, openWorkspace, showDocument, until, workspace } from './extension-host.mjs'
 import { servers } from './language-client-stub.mjs'
 
 const MARKER = 'Zanzibarmarker'
@@ -197,3 +197,14 @@ for (const [name, enabled, trusted, included] of [
     assert.equal(readFileSync(host.saveTarget, 'utf8').includes(MARKER), included)
   })
 }
+
+test('PDF export through crv2pdf gets the include root, and a missing include is reported', { skip: !shell }, async (t) => {
+  const { root } = await openWorkspace(t, { 'docs/main.crv': '', 'part.crv': 'Part.\n' }, 'docs/main.crv')
+  host.settings['carve.pdf.crv2pdfPath'] = tool('crv2pdf-args', `fs.writeFileSync(process.argv[3], JSON.stringify(process.argv.slice(4)))`)
+  host.saveTarget = join(root, 'out.pdf')
+  await showDocument(openDocument(join(root, 'docs', 'main.crv'), `{{ ../part.crv }}\n\n{{ gone.crv }}\n`))
+  await commands.executeCommand('carve.exportPdf')
+  assert.deepEqual(JSON.parse(readFileSync(host.saveTarget, 'utf8')), ['--pdf', '--include-root', root])
+  const warnings = host.messages.filter(({ severity }) => severity === 'warning').map(({ text }) => text).join('\n')
+  assert.match(warnings, /not-found: gone\.crv/)
+})

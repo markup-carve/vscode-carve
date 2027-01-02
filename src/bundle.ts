@@ -66,6 +66,8 @@ export interface Bundle {
   unused: string[]
   /** The engine's messages about includes that failed after their file was read. */
   findings: string[]
+  /** How many absolute include paths were rewritten to reach the copy in the bundle. */
+  relinked: number
 }
 
 /**
@@ -105,25 +107,64 @@ function highestFolder(folder: string, target: string): string {
   return top
 }
 
+/** An absolute include path, by the directive's byte range in the file at `from`. */
+interface AbsoluteLink { from: string; path: string; start?: number; end?: number }
+
 /**
- * Every expanded include in `value`: the file it read, the place its directive
- * points to and the highest folder on the way there.
+ * Every expanded include in the file at `from`: the file it read, the place its
+ * directive points to and the highest folder on the way there.
  */
-function* expandedIncludes(value: unknown, folder: string): Generator<{ place: string; id: string; top: string }> {
+function* expandedIncludes(value: unknown, from: string): Generator<{ place: string; id: string; top: string; link?: AbsoluteLink }> {
   if (Array.isArray(value)) {
-    for (const item of value) yield* expandedIncludes(item, folder)
+    for (const item of value) yield* expandedIncludes(item, from)
     return
   }
   if (!value || typeof value !== 'object') return
-  const node = value as { type?: string; path?: string; file?: string; children?: unknown }
-  let inner = folder
+  const node = value as { type?: string; path?: string; file?: string; children?: unknown; pos?: { startOffset: number; endOffset: number } }
+  const folder = path.dirname(from)
+  let inner = from
   if (node.type === 'include' && node.children !== undefined && node.file !== undefined && node.path !== undefined) {
     const absolute = path.isAbsolute(node.path)
     const place = absolute ? node.file : path.resolve(folder, node.path)
-    yield { place, id: node.file, top: absolute ? path.dirname(place) : highestFolder(folder, node.path) }
-    inner = path.dirname(place)
+    yield {
+      place,
+      id: node.file,
+      top: absolute ? path.dirname(place) : highestFolder(folder, node.path),
+      ...(absolute ? { link: { from, path: node.path, start: node.pos?.startOffset, end: node.pos?.endOffset } } : {}),
+    }
+    inner = place
   }
   for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') yield* expandedIncludes(child, inner)
+}
+
+/** `directive` with its absolute path written as `relative`, or null when the path is not found in it. */
+function relinked(directive: string, absolute: string, relative: string): string | null {
+  for (let at = directive.lastIndexOf(absolute); at >= 0; at = at === 0 ? -1 : directive.lastIndexOf(absolute, at - 1)) {
+    const opener = /\{\{[ \t]*("?)$/.exec(directive.slice(0, at))
+    if (!opener) continue
+    const bare = opener[1] === '' && /[\s@#{}$]/.test(relative) ? `"${relative}"` : relative
+    return relative.includes('"') ? null : directive.slice(0, at) + bare + directive.slice(at + absolute.length)
+  }
+  return null
+}
+
+/** The text of a file with its absolute include paths replaced, and the paths that could not be. */
+function relink(source: string, links: ReadonlyMap<number | undefined, AbsoluteLink & { relative: string }>): { source: string; kept: string[] } {
+  const bytes = Buffer.from(source)
+  const kept: string[] = []
+  const parts: string[] = []
+  let at = 0
+  for (const link of [...links.values()].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))) {
+    const text = link.start === undefined || link.start < at ? null
+      : relinked(bytes.toString('utf8', link.start, link.end), link.path, link.relative)
+    if (text === null) {
+      kept.push(link.path)
+      continue
+    }
+    parts.push(bytes.toString('utf8', at, link.start), text)
+    at = link.end!
+  }
+  return { source: parts.join('') + bytes.toString('utf8', at), kept }
 }
 
 /**
@@ -131,7 +172,8 @@ function* expandedIncludes(value: unknown, folder: string): Generator<{ place: s
  * layout holds them all.
  *
  * A file goes where its directive points, not to its canonical path: through a
- * symlink the two differ, and the bundle holds no symlinks.
+ * symlink the two differ, and the bundle holds no symlinks. An absolute path
+ * would still lead to the original, so it is written relative to its file.
  */
 export function buildBundle(input: BundleInput): Bundle | null {
   const { documentPath, includeRoot, walk } = input
@@ -154,15 +196,33 @@ export function buildBundle(input: BundleInput): Bundle | null {
     return true
   }
   put(entry, documentId, input.source)
-  for (const { place, id, top } of expandedIncludes(walk.expanded, path.dirname(entry))) {
+  const links = new Map<string, Map<number | undefined, AbsoluteLink & { relative: string }>>()
+  for (const { place, id, top, link } of expandedIncludes(walk.expanded, entry)) {
     const source = walk.sources.get(id)
     if (source === undefined || bundlePath(includeRoot, id) === null) continue
     used.add(id)
-    if (put(place, id, source)) tops.add(top)
-    else clashes.add(place)
+    if (!put(place, id, source)) {
+      clashes.add(place)
+      continue
+    }
+    tops.add(top)
+    if (!link) continue
+    const inFile = links.get(link.from) ?? new Map()
+    const relative = path.relative(path.dirname(link.from), place).split(path.sep).join('/')
+    links.set(link.from, inFile.set(link.start, { ...link, relative }))
   }
   const root = layoutRoot(includeRoot, [...placed.keys(), ...[...tops].map((top) => path.join(top, 'file'))])
   if (root === null) return null
+  const absolute: string[] = []
+  let relinks = 0
+  for (const [place, inFile] of links) {
+    const file = placed.get(place)
+    if (!file) continue
+    const result = relink(file.source, inFile)
+    file.source = result.source
+    relinks += inFile.size - result.kept.length
+    for (const kept of result.kept) absolute.push(`The include ${kept} in ${bundlePath(root, place)} still points to the original file.`)
+  }
   const unused = walk.dependencies
     .filter((dependency) => dependency.resolved && !used.has(dependency.id))
     .map((dependency) => bundlePath(root, dependency.id) ?? dependency.id)
@@ -171,9 +231,11 @@ export function buildBundle(input: BundleInput): Bundle | null {
     missing: walk.dependencies.filter((dependency) => !dependency.resolved).map((dependency) => dependency.id),
     unused: [...new Set(unused)],
     findings: [
+      ...absolute,
       ...[...clashes].map((place) => clashFinding(bundlePath(root, place) ?? place)),
       ...includeFindings(walk.warnings ?? []),
     ],
+    relinked: relinks,
   }
 }
 
@@ -237,7 +299,8 @@ function count(n: number, noun: string): string { return `${n} ${noun}${n === 1 
  */
 export function bundleSummary(bundle: Bundle, destination: string): string {
   const parts = [`Bundled ${count(bundle.files.length, 'file')} into ${destination}.`, 'Directives are kept, so the bundle is still a set of documents.']
-  const { missing, unused, findings } = bundle
+  const { missing, unused, findings, relinked } = bundle
+  if (relinked > 0) parts.push(`${count(relinked, 'absolute include path')} ${relinked === 1 ? 'is' : 'are'} written relative to the file that holds ${relinked === 1 ? 'it' : 'them'}.`)
   if (missing.length > 0) {
     parts.push(`${count(missing.length, 'include')} could not be read and ${missing.length === 1 ? 'is' : 'are'} not in it: ${listed(missing)}.`)
   }
