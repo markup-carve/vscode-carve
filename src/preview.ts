@@ -570,6 +570,9 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
       }
 
       // Mermaid measures its labels on the page, so a closed tab gets a box while it draws.
+      // Closed tabs that have a box only while their diagrams are drawn.
+      const drawing = new Set()
+
       async function drawDiagrams(nodes) {
         const closed = new Map()
         for (const node of nodes) {
@@ -578,7 +581,7 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
           }
         }
         for (const panel of closed.keys()) {
-          panel.setAttribute('data-drawing', '')
+          drawing.add(panel)
           panel.style.cssText += ';display:block!important;height:0;overflow:hidden;padding-block:0;border:0'
         }
         try {
@@ -587,7 +590,7 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
           console.error('mermaid render failed', err)
         } finally {
           for (const [panel, style] of closed) {
-            panel.removeAttribute('data-drawing')
+            drawing.delete(panel)
             panel.style.cssText = style
           }
         }
@@ -616,7 +619,8 @@ const OPEN_TARGET = `      const PANEL = '.tab-panel, .code-group-panel'
       // VS Code scrolls to the target itself and leaves the address alone, as a second click on a link does.
       document.addEventListener('click', (event) => {
         const link = event.target.closest?.('a[href^="#"]')
-        if (link) setTimeout(() => openTarget(link.getAttribute('href')))
+        if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || !/^(_self)?$/i.test(link.target)) return
+        setTimeout(() => openTarget(link.getAttribute('href')))
       })
       openTarget(location.hash)
 
@@ -1320,7 +1324,7 @@ ${RENDER_MATH}
       const lineOf = (el) => Number(el.getAttribute('data-parent-line') ?? el.getAttribute('data-source-line'))
 
       // The content of closed details has a box, which only checkVisibility knows to be skipped.
-      const visible = (el) => el.checkVisibility() && !el.closest('[data-drawing]')
+      const visible = (el) => el.checkVisibility() && ![...drawing].some((panel) => panel.contains(el))
 
       /** The block itself, or what stands on the page for one in a closed tab or details: the nearest visible element around it. */
       function shown(el) {

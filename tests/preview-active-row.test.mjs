@@ -285,18 +285,47 @@ test('a diagram in a closed tab is drawn at its size, and a link opens the tab o
   })
 })
 
+test('a link that opens elsewhere leaves the tabs of its own page alone', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = '[Blank](#deep){target="_blank"} [Plain](#deep)\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\n{#deep}\nHidden.\n:::\n::::\n'
+  await withPages(text, async (page, name) => {
+    // The page keeps its address, so only the handler for clicks can open the tab.
+    await page.evaluate(() => window.addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault() }, true))
+    const click = (link, init) => page.evaluate(([link, init]) => {
+      const target = [...document.querySelectorAll('a')].find((el) => el.textContent === link)
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
+      return new Promise((done) => setTimeout(() => done(document.getElementById('deep').checkVisibility()), 20))
+    }, [link, init])
+    assert.equal(await click('Blank', {}), false, name)
+    for (const key of ['ctrlKey', 'metaKey', 'shiftKey']) assert.equal(await click('Plain', { [key]: true }), false, `${name}: ${key}`)
+    assert.equal(await click('Plain', { button: 1 }), false, `${name}: middle`)
+    assert.equal(await click('Plain', {}), true, name)
+  })
+})
+
+test('the cursor finds a paragraph whatever data attributes it has', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  await withPages('Before.\n\n{#example data-drawing=yes}\nText.\n', async (page, name) => {
+    if (name !== 'preview') return
+    assert.equal(await page.evaluate(() => {
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'highlightLine', line: 3 } }))
+      return document.querySelector('.carve-active')?.textContent
+    }), 'Text.')
+  })
+})
+
 test('a closed tab stays closed for the cursor while its diagram is drawn', async (t) => {
   if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
   const text = ':::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\nHidden.\n\n```mermaid\ngraph LR\nA-->B\n```\n:::\n::::\n'
   await withPages(text, async (page, name) => {
     if (name !== 'preview') return
-    await page.waitForFunction(() => !document.querySelector('[data-drawing]'))
+    await page.waitForFunction(() => document.querySelector('pre.mermaid svg, .mermaid svg') && !document.querySelector('[style*="height:0"], [style*="height: 0"]'))
     const active = await page.evaluate(() => {
       window.mermaid.run = () => new Promise(() => {})
       document.body.classList.add('vscode-dark')
       return new Promise((done) => setTimeout(() => {
         window.dispatchEvent(new MessageEvent('message', { data: { type: 'highlightLine', line: 6 } }))
-        done([document.querySelectorAll('[data-drawing]').length, document.querySelector('.carve-active')?.className.split(' ')[0]])
+        done([document.querySelectorAll('[style*="height: 0"]').length, document.querySelector('.carve-active')?.className.split(' ')[0]])
       }))
     })
     assert.deepEqual(active, [1, 'tabs'])
