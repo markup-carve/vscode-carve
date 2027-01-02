@@ -72,6 +72,31 @@ export function rebaseDestination(destination: string, childPath: string, parent
   return guard + rebased + suffix
 }
 
+/** A `srcset` value with every candidate's URL mapped; its density and width descriptors stay. */
+export function mapSrcset(value: string, map: (url: string) => string): string {
+  let out = ''
+  let at = 0
+  while (at < value.length) {
+    const gap = /[\s,]*/y
+    gap.lastIndex = at
+    out += gap.exec(value)![0]
+    at = gap.lastIndex
+    let end = at
+    while (end < value.length && !/\s/.test(value[end])) end++
+    const word = value.slice(at, end)
+    let length = word.length
+    while (word[length - 1] === ',') length--
+    if (length > 0) out += map(word.slice(0, length))
+    at += length
+    if (length < word.length) continue
+    const comma = value.indexOf(',', at)
+    const next = comma === -1 ? value.length : comma
+    out += value.slice(at, next)
+    at = next
+  }
+  return out
+}
+
 /** The folder of a file, with the characters escaped that would end or change a URL path. */
 function folderInUrl(file: string): string {
   const escaped = path.dirname(file).replace(/[%#?\s\x00-\x1f]/g, encodeURIComponent)
@@ -82,6 +107,7 @@ function folderInUrl(file: string): string {
 interface Node {
   type?: string
   pos?: { file?: string }
+  attrs?: { keyValues?: Array<[string, string]> }
   [key: string]: unknown
 }
 
@@ -129,6 +155,15 @@ function rewriteDestinations(
           moved++
         }
       }
+    }
+    // An image also takes the attributes of its definition and of its paragraph.
+    for (const pair of current.attrs?.keyValues ?? []) {
+      if (pair[0] !== 'srcset' || typeof pair[1] !== 'string') continue
+      pair[1] = mapSrcset(pair[1], (url) => {
+        const rebased = rewrite(url, file)
+        if (rebased !== url) moved++
+        return rebased
+      })
     }
     for (const [key, value] of Object.entries(current)) {
       if (key === 'pos') continue

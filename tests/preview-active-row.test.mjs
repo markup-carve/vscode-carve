@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
-import { previewDocument, previewExtensions } from '../dist/preview.js'
+import { exportHtmlDocument, previewDocument, previewExtensions } from '../dist/preview.js'
 
 const onPath = (process.env.PATH ?? '').split(delimiter).flatMap((dir) =>
   ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome', 'chrome.exe'].map((name) => join(dir, name)))
@@ -196,4 +197,170 @@ test('the bundled KaTeX draws the math of the preview', async (t) => {
   } finally {
     await browser.close()
   }
+})
+
+const CDN = 'https://cdn.jsdelivr.net/npm/'
+const packaged = {
+  mermaid: 'mermaid/dist/mermaid.min.js', chartJs: 'chart.js/dist/chart.umd.min.js', katexJs: 'katex/dist/katex.min.js',
+  katexCss: 'katex/dist/katex.min.css', katexAutoRender: 'katex/dist/contrib/auto-render.min.js',
+  carveTokensCss: '@markup-carve/carve-css/src/tokens.css', carveCoreCss: '@markup-carve/carve-css/src/core.css',
+  carveExtensionsCss: '@markup-carve/carve-css/src/extensions.css', carveRecipesCss: '@markup-carve/carve-css/src/recipes.css',
+}
+const realAssets = { ...assets, ...Object.fromEntries(Object.entries(packaged).map(([name, file]) => [name, CDN + file])) }
+
+/** The preview and the exported page of `text`, each with its libraries served from node_modules. */
+async function withPages(text, check) {
+  const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] })
+  try {
+    for (const [name, html] of [
+      ['preview', previewDocument(text, { nonce: 'n', cspSource: 'https:', assets: realAssets })],
+      ['export', exportHtmlDocument(text)],
+    ]) {
+      const page = await browser.newPage({ viewport: { width: 900, height: 400 } })
+      await page.route(`${CDN}**`, (route) => {
+        const file = new URL(route.request().url()).pathname.slice('/npm/'.length).replace(/(.)@[\d.]+\//, '$1/')
+        const path = new URL(`../node_modules/${file}`, import.meta.url)
+        return existsSync(path) ? route.fulfill({ path: fileURLToPath(path) }) : route.abort()
+      })
+      await page.addInitScript(() => { window.sent = []; window.acquireVsCodeApi = () => ({ postMessage: (message) => window.sent.push(message) }) })
+      await page.goto('about:blank')
+      await page.setContent(html)
+      await check(page, name)
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+test('only math is typeset, and a diagram keeps its id, title and role', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = 'The regex \\\\(abc\\\\) matches $`x^2`, see [map](#flow).\n\n$$`y`\n\nThe $`z`{role="img" aria-label="The unknown"}.\n\n{#flow .wide data-processed=no}\n```mermaid "Route"\ngraph LR\nA-->B\n```\n'
+  await withPages(text, async (page, name) => {
+    assert.equal(await page.locator('.katex').count(), 3, name)
+    assert.match(await page.locator('main p').first().innerText(), /regex \\\(abc\\\) matches/, name)
+    const diagram = page.locator('#flow')
+    await diagram.locator('svg').waitFor()
+    assert.deepEqual(await diagram.evaluate((el) => [el.tagName, el.title, el.getAttribute('role'), el.getAttribute('aria-label'), el.className]),
+      ['DIV', 'Route', 'img', 'mermaid', 'mermaid wide'], name)
+  })
+})
+
+test('one panel of a tabs or code group shows, and paper shows them all', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const many = Array.from({ length: 26 }, (_, i) => `::: tab "T${i}"\nmany ${i}\n:::`).join('\n')
+  const text = `:::: tabs\n::: tab "Install"\nrun it\n:::\n::: tab "Use"\ncall it\n:::\n::::\n\n::: code-group\n\`\`\`js "a"\none\n\`\`\`\n\`\`\`php "b"\ntwo\n\`\`\`\n:::\n\n:::: tabs\n${many}\n::::\n`
+  await withPages(text, async (page, name) => {
+    const panels = () => page.locator('.tab-panel, .code-group-panel').evaluateAll((all) =>
+      all.filter((el) => el.getClientRects().length > 0).map((el) => (el.querySelector('code') ?? el).textContent.trim()))
+    assert.deepEqual(await panels(), ['run it', 'one', 'many 0'], name)
+    await page.getByText('Use', { exact: true }).click()
+    await page.getByText('b', { exact: true }).click()
+    await page.getByText('T11', { exact: true }).click()
+    assert.deepEqual(await panels(), ['call it', 'two', 'many 11'], name)
+    if (name !== 'export') return
+    await page.emulateMedia({ media: 'print' })
+    assert.equal((await panels()).length, 30)
+  })
+})
+
+test('a diagram in a closed tab is drawn at its size, and a link opens the tab of its target', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const diagram = '```mermaid\ngraph LR\nFirst-->Second\n```'
+  const text = `[Go](#deep)\n\n:::: tabs\n::: tab "A"\n${diagram}\n:::\n::: tab "B"\n${diagram}\n\n= Deep\n\n{#deep}\nDeep text.\n:::\n::::\n`
+  await withPages(text, async (page, name) => {
+    await page.locator('.mermaid svg').nth(1).waitFor({ state: 'attached' })
+    await page.waitForFunction(() => [...document.querySelectorAll('.tab-panel')].every((el) => !el.getAttribute('style')))
+    const boxes = await page.locator('.mermaid svg').evaluateAll((all) => all.map((el) => el.getAttribute('viewBox')))
+    assert.equal(boxes[1], boxes[0], name)
+    assert.equal(await page.locator('#deep').isVisible(), false, name)
+    // VS Code takes the click and leaves the address as it is.
+    if (name === 'preview') await page.evaluate(() => window.addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault() }, true))
+    for (let round = 0; round < 2; round++) {
+      await page.getByText('Go', { exact: true }).click()
+      await page.locator('#deep').waitFor()
+      await page.getByText('A', { exact: true }).click()
+      assert.equal(await page.locator('#deep').isVisible(), false, name)
+    }
+  })
+})
+
+test('a link that opens elsewhere leaves the tabs of its own page alone', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = '[Blank](#deep){target="_blank"} [Plain](#deep)\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\n{#deep}\nHidden.\n:::\n::::\n'
+  await withPages(text, async (page, name) => {
+    // The page keeps its address, so only the handler for clicks can open the tab.
+    await page.evaluate(() => window.addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault() }, true))
+    const click = (link, init) => page.evaluate(([link, init]) => {
+      const target = [...document.querySelectorAll('a')].find((el) => el.textContent === link)
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
+      return new Promise((done) => setTimeout(() => done(document.getElementById('deep').checkVisibility()), 20))
+    }, [link, init])
+    assert.equal(await click('Blank', {}), false, name)
+    for (const key of ['ctrlKey', 'metaKey', 'shiftKey']) assert.equal(await click('Plain', { [key]: true }), false, `${name}: ${key}`)
+    assert.equal(await click('Plain', { button: 1 }), false, `${name}: middle`)
+    assert.equal(await click('Plain', {}), true, name)
+  })
+})
+
+test('the cursor finds a paragraph whatever data attributes it has', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  await withPages('Before.\n\n{#example data-drawing=yes}\nText.\n', async (page, name) => {
+    if (name !== 'preview') return
+    assert.equal(await page.evaluate(() => {
+      window.dispatchEvent(new MessageEvent('message', { data: { type: 'highlightLine', line: 3 } }))
+      return document.querySelector('.carve-active')?.textContent
+    }), 'Text.')
+  })
+})
+
+test('a closed tab stays closed for the cursor while its diagram is drawn', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = ':::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\nHidden.\n\n```mermaid\ngraph LR\nA-->B\n```\n:::\n::::\n'
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    await page.waitForFunction(() => document.querySelector('pre.mermaid svg, .mermaid svg') && !document.querySelector('[style*="height:0"], [style*="height: 0"]'))
+    const active = await page.evaluate(() => {
+      window.mermaid.run = () => new Promise(() => {})
+      document.body.classList.add('vscode-dark')
+      return new Promise((done) => setTimeout(() => {
+        window.dispatchEvent(new MessageEvent('message', { data: { type: 'highlightLine', line: 6 } }))
+        done([document.querySelectorAll('[style*="height: 0"]').length, document.querySelector('.carve-active')?.className.split(' ')[0]])
+      }))
+    })
+    assert.deepEqual(active, [1, 'tabs'])
+  })
+})
+
+test('the preview stays at a closed tab for every line in it', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = `Top.\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\n\`\`\`\n${'code\n'.repeat(20)}\`\`\`\n:::\n::::\n\nAfter.\n`
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    await page.addStyleTag({ content: 'main p { min-height: 300px } main { padding-bottom: 900px }' })
+    for (const line of [8, 15, 25]) {
+      await page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type: 'scrollToLine', line })
+      assert.ok(await page.locator('.tabs').evaluate((el) => Math.abs(el.getBoundingClientRect().top)) < 2, `line ${line}`)
+    }
+  })
+})
+
+test('a line inside closed details maps to the details block', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = '= Guide\n\nIntro\n\n::: details "Menu"\nMore.\n\nEven more.\n:::\n\nAfter.\n'
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    assert.deepEqual(await page.evaluate(() => window.sent), [{ type: 'ready' }])
+    await page.addStyleTag({ content: 'main > *, section > * { min-height: 300px } main { padding-bottom: 900px }' })
+    const send = (type, line) => page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type, line })
+    for (const line of [6, 8]) {
+      await send('highlightLine', line)
+      assert.deepEqual(await page.locator('.carve-active').evaluateAll((all) => all.map((el) => el.tagName)), ['DETAILS'])
+      await send('scrollToLine', line)
+      assert.equal(await page.locator('details').evaluate((el) => Math.round(el.getBoundingClientRect().top)), 0, `line ${line}`)
+    }
+    await page.locator('details').evaluate((el) => { el.open = true })
+    await send('highlightLine', 6)
+    assert.equal(await page.locator('.carve-active').innerText(), 'More.')
+  })
 })

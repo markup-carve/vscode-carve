@@ -958,6 +958,14 @@ test('relative image sources are handed to the resolver, everything else is left
   }
 })
 
+test('every candidate of a responsive image is rewritten in the preview', () => {
+  const html = renderPreviewBody('![a src="x.png"](a.png){srcset="s.png 1x, b.png 2x,https://e.org/c.png 3x, /d.png 4x"}\n')
+  const out = rewriteRelativeImageSources(html, (relative) => `res:${relative}`)
+  assert.match(out, / srcset="res:s\.png 1x, res:b\.png 2x,https:\/\/e\.org\/c\.png 3x, \/d\.png 4x"/)
+  assert.match(out, / src="res:a\.png"/)
+  assert.doesNotMatch(out, /res:x/)
+})
+
 test('a relative image the resolver cannot place keeps its source', () => {
   const html = renderPreviewBody('![a](a.png)\n')
   assert.equal(rewriteRelativeImageSources(html, () => undefined), html)
@@ -991,4 +999,18 @@ test('a line stamp written in the text stays as written, with and without includ
   renderPreviewBody('', { sourceLine: true, document: tabs })
   assert.match(JSON.stringify(tabs), /"startLine":/)
   assert.doesNotMatch(JSON.stringify(tabs), /"startLine":\d{13,}/, 'positions shared by two nodes are restored too')
+})
+
+test('a document with an included wiki snippet renders twice', () => {
+  const { extensions } = previewExtensions()
+  const document = parseWithDiagnostics('{{ sub/one.crv }}\n', {
+    positions: true,
+    extensions,
+    includes: { file: '/a.crv', resolver: () => ({ text: '{$x}: :wiki[Guide]\n\n{{ $x }}\n', id: '/sub/one.crv' }) },
+  }).tree
+  const before = JSON.stringify(document)
+  const first = renderPreviewBody('', { document, sourcePath: '/a.crv' })
+  assert.match(first, /href="sub\/guide"/)
+  assert.equal(JSON.stringify(document), before)
+  assert.equal(renderPreviewBody('', { document, sourcePath: '/a.crv' }), first)
 })
