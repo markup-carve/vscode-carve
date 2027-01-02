@@ -58,9 +58,10 @@ export interface FlattenResult {
   expansion: ExpansionResult
   /**
    * True when the flattened copy renders differently from the expanded
-   * document. Keys that two files each define once are scoped per file
-   * (C2-N-054, C2-N-055) and meet in one scope in the copy; `carve flatten`
-   * refuses such a file, this command writes it and says so.
+   * document. Footnote, reference and abbreviation keys are scoped per file
+   * (C2-N-054, C2-N-055) and meet in one scope in the copy, so a key that two
+   * files define or that only an included file defines can reach elsewhere;
+   * `carve flatten` refuses such a file, this command writes it and says so.
    */
   changed: boolean
 }
@@ -103,7 +104,7 @@ export function flattenSummary(result: FlattenResult, destination: string): stri
     'The output is canonical Carve, so formatting is normalized rather than preserved.',
   ]
   if (result.changed) {
-    parts.push('A footnote, reference or abbreviation key is defined in more than one file, so the flattened copy renders differently.')
+    parts.push('The flattened copy renders differently: footnote, reference and abbreviation keys apply per file, and in one file they share a scope.')
   }
   const { unexpanded } = result.expansion
   if (unexpanded > 0) {

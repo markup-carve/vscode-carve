@@ -1,12 +1,12 @@
 // Includes read files, so they stay off until the user trusts the workspace, whatever the workspace settings say.
 import { after, afterEach, beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LspStdioClient } from '../../node_modules/@markup-carve/carve-lsp/dist/lsp-stdio-client.js'
-import { commands, fire, host, openWorkspace, until, workspace } from './extension-host.mjs'
+import { commands, fire, host, openDocument, openWorkspace, showDocument, until, workspace } from './extension-host.mjs'
 import { servers } from './language-client-stub.mjs'
 
 const MARKER = 'Zanzibarmarker'
@@ -195,5 +195,50 @@ for (const [name, enabled, trusted, included] of [
     host.saveTarget = join(root, 'out.pdf')
     await commands.executeCommand('carve.exportPdf')
     assert.equal(readFileSync(host.saveTarget, 'utf8').includes(MARKER), included)
+  })
+}
+
+test('PDF export through crv2pdf gets the include root, and a missing include is reported', { skip: !shell }, async (t) => {
+  const { root } = await openWorkspace(t, { 'docs/main.crv': '', 'part.crv': 'Part.\n' }, 'docs/main.crv')
+  host.settings['carve.pdf.crv2pdfPath'] = tool('crv2pdf-args', `fs.writeFileSync(process.argv[3], JSON.stringify(process.argv.slice(4)))`)
+  host.saveTarget = join(root, 'out.pdf')
+  await showDocument(openDocument(join(root, 'docs', 'main.crv'), `{{ ../part.crv }}\n\n{{ gone.crv }}\n`))
+  await commands.executeCommand('carve.exportPdf')
+  assert.deepEqual(JSON.parse(readFileSync(host.saveTarget, 'utf8')), ['--pdf', '--include-root', root])
+  const warnings = host.messages.filter(({ severity }) => severity === 'warning').map(({ text }) => text).join('\n')
+  assert.match(warnings, /not-found: gone\.crv/)
+})
+
+test('PDF export through crv2pdf reports the includes of the saved files', { skip: !shell }, async (t) => {
+  const { root } = await openWorkspace(t, { 'main.crv': '{{ part.crv }}\n', 'part.crv': '{{ gone.crv }}\n' }, 'main.crv')
+  host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
+  host.saveTarget = join(root, 'out.pdf')
+  openDocument(join(root, 'part.crv'), 'Not saved yet.\n')
+  await commands.executeCommand('carve.exportPdf')
+  assert.match(host.messages.map(({ text }) => text).join('\n'), /not-found: gone\.crv/)
+})
+
+test('PDF export through crv2pdf checks the includes beside the file a link leads to', { skip: !shell }, async (t) => {
+  const { root } = await openWorkspace(t, { 'real/main.crv': '{{ part.crv }}\n', 'real/part.crv': '', 'secret.crv': 'Text.\n' }, 'real/main.crv')
+  writeFileSync(join(root, 'real', 'part.crv'), `{{ ${join(root, 'secret.crv')} }}\n`)
+  symlinkSync(join(root, 'real', 'main.crv'), join(root, 'main.crv'))
+  host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
+  host.saveTarget = join(root, 'out.pdf')
+  await showDocument(openDocument(join(root, 'main.crv'), '{{ part.crv }}\n'))
+  await commands.executeCommand('carve.exportPdf')
+  assert.equal(existsSync(host.saveTarget), false)
+  assert.match(host.messages.map(({ text }) => text).join('\n'), /carve\.includes\.allowAbsolute is off/)
+})
+
+for (const allowed of [false, true]) {
+  test(`PDF export through crv2pdf ${allowed ? 'reads' : 'stops at'} an absolute include with allowAbsolute ${allowed ? 'on' : 'off'}`, { skip: !shell }, async (t) => {
+    const { root } = await openWorkspace(t, { 'docs/main.crv': '', 'part.crv': 'Part.\n' }, 'docs/main.crv')
+    host.settings['carve.includes.allowAbsolute'] = allowed
+    host.settings['carve.pdf.crv2pdfPath'] = crv2pdf
+    host.saveTarget = join(root, 'out.pdf')
+    await showDocument(openDocument(join(root, 'docs', 'main.crv'), `{{ ${join(root, 'part.crv')} }}\n\n{{ /gone/away.crv }}\n`))
+    await commands.executeCommand('carve.exportPdf')
+    assert.equal(existsSync(host.saveTarget), allowed)
+    assert.equal(host.messages.some(({ severity, text }) => severity === 'error' && /carve\.includes\.allowAbsolute is off/.test(text)), !allowed)
   })
 }

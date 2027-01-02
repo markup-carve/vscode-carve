@@ -146,7 +146,18 @@ test('a colliding footnote label makes the copy render differently, and the summ
     const result = await flatten(scene)
     assert.deepEqual(result.expansion.warnings.map((w) => w.rule), [])
     assert.equal(result.changed, true)
-    assert.match(flattenSummary(result, 'book.flat.crv'), /defined in more than one file/)
+    assert.match(flattenSummary(result, 'book.flat.crv'), /copy renders differently: .* share a scope/)
+  } finally {
+    scene.cleanup()
+  }
+})
+
+test('a label only the included file defines is not called a duplicate', async () => {
+  const scene = book('[x][url]\n\n{{ part.crv }}\n', { 'part.crv': '[url]: path\n' })
+  try {
+    const result = await flatten(scene)
+    assert.equal(result.changed, true)
+    assert.doesNotMatch(flattenSummary(result, 'book.flat.crv'), /more than one file/)
   } finally {
     scene.cleanup()
   }

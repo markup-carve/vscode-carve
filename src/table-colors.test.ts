@@ -197,6 +197,16 @@ test('only parsed CSV and TSV tables receive table body highlighting', async () 
   }
 })
 
+test('a fence body indented less than its opener keeps its first characters', async () => {
+  const scan = await createTableMarkerScanner(root)
+  for (const [lead, body] of [['  ', ''], ['  ', ' '], ['>   ', '> '], ['-   ', '  ']]) {
+    const lines = [`${lead}\`\`\`csv`, `${body}Alfa,Beta`, `${body}1,2`, `${lead.replace('-', ' ')}\`\`\``]
+    const cells = scan(lines.join('\n')).filter((marker) => marker.kind === 'delimitedColumn')
+      .map((marker) => [marker.column, lines[marker.line].slice(marker.start, marker.end)])
+    assert.deepEqual(cells, [[0, 'Alfa'], [1, 'Beta'], [0, '1'], [1, '2']], lines.join('\n'))
+  }
+})
+
 test('the pinned corpus keeps the editor corrections and their negative boundaries', async () => {
   const scan = await createTableMarkerScanner(root)
   const unclosed = corpus('syntax-blocks-116')

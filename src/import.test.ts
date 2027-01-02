@@ -93,3 +93,8 @@ test('the explorer menu offers the import on every extension the command accepts
   for (const ext of IMPORT_EXTENSIONS) assert.ok(matcher.test(ext), `${ext} is not matched`)
   assert.equal(matcher.test('.crv'), false)
 })
+
+test('losses past the engine limit are counted', () => {
+  const lessons = Array.from({ length: 120 }, (_, i) => `<p>Lesson ${i + 1}</p><video src="${i + 1}.mp4"></video>`).join('\n')
+  assert.equal(convertToCarve(lessons, 'html').diagnostics, 120)
+})
