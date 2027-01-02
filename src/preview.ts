@@ -304,13 +304,15 @@ export function renderPreviewBody(source: string, options: PreviewRenderOptions 
   const tree = document ?? parse(source, { extensions: set.extensions })
   if (move) rebaseExportDestinations(tree, move.from, move.to)
   const from = move?.from ?? sourcePath
-  if (from !== undefined) {
-    markSnippetWikiLinks(tree, from)
-    set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
-  }
+  const unmark = from === undefined ? undefined : markSnippetWikiLinks(tree, from)
+  if (from !== undefined) set = withMovedWikiLinks(set, { from, to: move?.to ?? from })
   const included = rest.sourceLine ? markIncludedLines(tree) : undefined
-  const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
-  return included ? stampIncludedLines(html, included) : html
+  try {
+    const { html } = renderWithDocumentTransforms(decorateLinks(tree) as Parameters<typeof render>[0], set.transforms ?? [], engineOptions(rest, set))
+    return included ? stampIncludedLines(html, included) : html
+  } finally {
+    unmark?.()
+  }
 }
 
 /** The start line of an included node, which `pos` lends to a mark while the page is rendered. */
@@ -363,7 +365,9 @@ function stampIncludedLines(html: string, included: ReadonlyMap<number, Included
 /** Carries the file of a wiki link into the copies a snippet use makes of it, which have no position (C2-N-092). */
 const WIKI_FILE = `data-wiki-file-${randomInt(1e12)}`
 
-function markSnippetWikiLinks(tree: unknown, from: string): void {
+/** Marks the links in `tree` for one render; the result takes the marks off again. */
+function markSnippetWikiLinks(tree: unknown, from: string): () => void {
+  const marked: [TreeNode, TreeNode['attrs']][] = []
   const walk = (value: unknown, file: string | undefined, snippet: boolean): void => {
     if (Array.isArray(value)) {
       for (const item of value) walk(item, file, snippet)
@@ -374,11 +378,18 @@ function markSnippetWikiLinks(tree: unknown, from: string): void {
     const own = node.pos?.file ?? file
     const inside = snippet || node.type === 'snippet_definition'
     if (inside && node.type === 'inline_extension' && node.name === 'carve.wiki' && own !== undefined && own !== from) {
+      marked.push([node, node.attrs])
       node.attrs = { ...node.attrs, keyValues: [...node.attrs?.keyValues ?? [], [WIKI_FILE, own]] }
     }
     for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') walk(child, own, inside)
   }
   walk(tree, undefined, false)
+  return () => {
+    for (const [node, attrs] of marked) {
+      if (attrs === undefined) delete node.attrs
+      else node.attrs = attrs
+    }
+  }
 }
 
 /**
@@ -524,10 +535,10 @@ export function rewriteRelativeImageSources(
   }))
 }
 
-/** The math the renderer emits, and only that: a backslash before a parenthesis in prose is text. */
+/** The math the renderer emits, whatever role the author gave it: a backslash before a parenthesis in prose is text. */
 const RENDER_MATH = `      function renderMath() {
         if (typeof renderMathInElement !== 'function') return
-        document.querySelectorAll('.math[role="math"]').forEach((el) => renderMathInElement(el, {
+        document.querySelectorAll('.math.inline, .math.display').forEach((el) => renderMathInElement(el, {
           delimiters: [
             { left: '\\\\(', right: '\\\\)', display: false },
             { left: '\\\\[', right: '\\\\]', display: true },
@@ -547,7 +558,8 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
         document.querySelectorAll('pre.mermaid, pre > code.language-mermaid').forEach((node) => {
           const pre = node.tagName === 'PRE' ? node : node.parentElement
           const div = document.createElement('div')
-          for (const { name, value } of [...pre.attributes]) div.setAttribute(name, value)
+          // Mermaid skips an element that has its own mark.
+          for (const { name, value } of [...pre.attributes]) if (name !== 'data-processed') div.setAttribute(name, value)
           div.classList.add('mermaid')
           div.textContent = node.textContent || ''
           // Kept so a theme switch can redraw the diagram: mermaid consumes
@@ -556,6 +568,49 @@ const MERMAID_BLOCKS = `      function mermaidBlocks() {
           pre.replaceWith(div)
         })
       }
+
+      // Mermaid measures its labels on the page, so a closed tab gets a box while it draws.
+      async function drawDiagrams(nodes) {
+        const closed = new Map()
+        for (const node of nodes) {
+          for (let panel = node.closest(PANEL); panel; panel = panel.parentElement.closest(PANEL)) {
+            if (getComputedStyle(panel).display === 'none') closed.set(panel, panel.style.cssText)
+          }
+        }
+        for (const panel of closed.keys()) panel.style.cssText += ';display:block!important;height:0;overflow:hidden;padding-block:0;border:0'
+        try {
+          await mermaid.run({ nodes })
+        } catch (err) {
+          console.error('mermaid render failed', err)
+        } finally {
+          for (const [panel, style] of closed) panel.style.cssText = style
+        }
+      }
+`
+
+/** Opens the tabs around the target of the address, which a browser does only for details. */
+const OPEN_TARGET = `      const PANEL = '.tab-panel, .code-group-panel'
+
+      function openTarget() {
+        let id = location.hash.slice(1)
+        try { id = decodeURIComponent(id) } catch { /* as written */ }
+        const target = id && document.getElementById(id)
+        if (!target) return
+        let opened = false
+        for (let panel = target.closest(PANEL); panel; panel = panel.parentElement.closest(PANEL)) {
+          const group = [...panel.parentElement.children]
+          const control = group.filter((el) => el.matches('input[type="radio"]'))[group.filter((el) => el.matches(PANEL)).indexOf(panel)]
+          if (!control || control.checked) continue
+          control.checked = true
+          opened = true
+        }
+        if (opened) target.scrollIntoView()
+      }
+      window.addEventListener('hashchange', openTarget)
+      // A second click on the same link changes no address.
+      document.addEventListener('click', (event) => { if (event.target.closest?.('a[href^="#"]')) setTimeout(openTarget) })
+      openTarget()
+
 `
 
 export function previewDocument(source: string, options: PreviewOptions): string {
@@ -972,14 +1027,14 @@ export function previewDocument(source: string, options: PreviewOptions): string
         if (dark) dark.disabled = !isDark()
       }
 
-${MERMAID_BLOCKS}
+${OPEN_TARGET}${MERMAID_BLOCKS}
       function renderMermaid() {
         if (typeof mermaid === 'undefined') return
         mermaidBlocks()
         try {
           mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: isDark() ? 'dark' : 'default' })
           const nodes = document.querySelectorAll('div.mermaid:not([data-processed])')
-          if (nodes.length) mermaid.run({ nodes })
+          if (nodes.length) void drawDiagrams(nodes)
         } catch (err) {
           console.error('mermaid render failed', err)
         }
@@ -1290,6 +1345,7 @@ ${RENDER_MATH}
               el,
               included: block.hasAttribute('data-parent-line'),
               line: lineOf(block),
+              standIn: el !== block,
               top: el ? el.getBoundingClientRect().top + window.scrollY : 0,
             }
           })
@@ -1309,7 +1365,8 @@ ${RENDER_MATH}
         if (!a.length) return
         const i = segmentFor(a, (next) => next.line <= line)
         const cur = a[i]
-        const next = a[i + 1]
+        // A closed block has no height to move through, and no place of its own to move to.
+        const next = cur.standIn ? undefined : a.slice(i + 1).find((later) => !later.standIn)
         let top = cur.top
         if (next && next.line > cur.line) {
           const frac = Math.min(1, Math.max(0, (line - cur.line) / (next.line - cur.line)))
@@ -1553,13 +1610,13 @@ ${TAB_RULES}
       const setTheme = () => document.documentElement.setAttribute('data-theme', colorScheme?.matches ? 'dark' : 'light')
       setTheme()
       colorScheme?.addEventListener('change', setTheme)
-${RENDER_MATH}${MERMAID_BLOCKS}      renderMath()
+${OPEN_TARGET}${RENDER_MATH}${MERMAID_BLOCKS}      renderMath()
       if (typeof mermaid !== 'undefined') {
         mermaidBlocks()
         try {
           mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: dark ? 'dark' : 'default' })
           const nodes = document.querySelectorAll('div.mermaid')
-          if (nodes.length) mermaid.run({ nodes })
+          if (nodes.length) void drawDiagrams(nodes)
         } catch (err) { console.error(err) }
       }
       if (typeof hljs !== 'undefined') {

@@ -258,6 +258,10 @@ test('the candidates of a responsive image move with an export', () => {
   assert.equal(rebaseExportDestinations({ type: 'document', children: [image] }, '/docs/book.crv', '/out/book.html'), 3)
   assert.equal(image.src, '../docs/city.png')
   assert.deepEqual(image.attrs.keyValues, [['srcset', '../docs/small.png 1x, ../docs/big.png 2x, https://e.org/x.png 3x']])
+  const definition = { type: 'link_reference_definition', href: 'a.png', attrs: { keyValues: [['srcset', 'b.png 2x']] } }
+  const paragraph = { type: 'paragraph', role: 'image', children: [], attrs: { keyValues: [['srcset', 'c.png 2x']] } }
+  rebaseExportDestinations({ type: 'document', children: [definition, paragraph] }, '/docs/book.crv', '/out/book.html')
+  assert.deepEqual([definition, paragraph].map(({ attrs }) => attrs.keyValues[0]![1]), ['../docs/b.png 2x', '../docs/c.png 2x'])
   for (const value of ['', ' , ', 'a.png', 'a.png,b.png 2x', 'a.png, b.png', 'data:image/png;base64,AA== 2x, b.png', 'a.png 100w , b.png 200w,']) assert.equal(mapSrcset(value, (url) => url), value)
 })
 

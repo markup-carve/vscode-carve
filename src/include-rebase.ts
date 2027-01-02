@@ -156,15 +156,14 @@ function rewriteDestinations(
         }
       }
     }
-    if (current.type === 'image') {
-      for (const pair of current.attrs?.keyValues ?? []) {
-        if (pair[0] !== 'srcset' || typeof pair[1] !== 'string') continue
-        pair[1] = mapSrcset(pair[1], (url) => {
-          const rebased = rewrite(url, file)
-          if (rebased !== url) moved++
-          return rebased
-        })
-      }
+    // An image also takes the attributes of its definition and of its paragraph.
+    for (const pair of current.attrs?.keyValues ?? []) {
+      if (pair[0] !== 'srcset' || typeof pair[1] !== 'string') continue
+      pair[1] = mapSrcset(pair[1], (url) => {
+        const rebased = rewrite(url, file)
+        if (rebased !== url) moved++
+        return rebased
+      })
     }
     for (const [key, value] of Object.entries(current)) {
       if (key === 'pos') continue

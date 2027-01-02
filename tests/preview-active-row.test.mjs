@@ -235,9 +235,9 @@ async function withPages(text, check) {
 
 test('only math is typeset, and a diagram keeps its id, title and role', async (t) => {
   if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
-  const text = 'The regex \\\\(abc\\\\) matches $`x^2`, see [map](#flow).\n\n$$`y`\n\n{#flow .wide}\n```mermaid "Route"\ngraph LR\nA-->B\n```\n'
+  const text = 'The regex \\\\(abc\\\\) matches $`x^2`, see [map](#flow).\n\n$$`y`\n\nThe $`z`{role="img" aria-label="The unknown"}.\n\n{#flow .wide data-processed=no}\n```mermaid "Route"\ngraph LR\nA-->B\n```\n'
   await withPages(text, async (page, name) => {
-    assert.equal(await page.locator('.katex').count(), 2, name)
+    assert.equal(await page.locator('.katex').count(), 3, name)
     assert.match(await page.locator('main p').first().innerText(), /regex \\\(abc\\\) matches/, name)
     const diagram = page.locator('#flow')
     await diagram.locator('svg').waitFor()
@@ -261,6 +261,38 @@ test('one panel of a tabs or code group shows, and paper shows them all', async 
     if (name !== 'export') return
     await page.emulateMedia({ media: 'print' })
     assert.equal((await panels()).length, 30)
+  })
+})
+
+test('a diagram in a closed tab is drawn at its size, and a link opens the tab of its target', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const diagram = '```mermaid\ngraph LR\nFirst-->Second\n```'
+  const text = `[Go](#deep)\n\n:::: tabs\n::: tab "A"\n${diagram}\n:::\n::: tab "B"\n${diagram}\n\n= Deep\n\n{#deep}\nDeep text.\n:::\n::::\n`
+  await withPages(text, async (page, name) => {
+    await page.locator('.mermaid svg').nth(1).waitFor({ state: 'attached' })
+    await page.waitForFunction(() => [...document.querySelectorAll('.tab-panel')].every((el) => !el.getAttribute('style')))
+    const boxes = await page.locator('.mermaid svg').evaluateAll((all) => all.map((el) => el.getAttribute('viewBox')))
+    assert.equal(boxes[1], boxes[0], name)
+    assert.equal(await page.locator('#deep').isVisible(), false, name)
+    for (let round = 0; round < 2; round++) {
+      await page.getByText('Go', { exact: true }).click()
+      await page.locator('#deep').waitFor()
+      await page.getByText('A', { exact: true }).click()
+      assert.equal(await page.locator('#deep').isVisible(), false, name)
+    }
+  })
+})
+
+test('the preview stays at a closed tab for every line in it', async (t) => {
+  if (!chrome && !process.env.CI) return t.skip('Chrome or Chromium is not installed')
+  const text = `Top.\n\n:::: tabs\n::: tab "A"\nShown.\n:::\n::: tab "B"\n\`\`\`\n${'code\n'.repeat(20)}\`\`\`\n:::\n::::\n\nAfter.\n`
+  await withPages(text, async (page, name) => {
+    if (name !== 'preview') return
+    await page.addStyleTag({ content: 'main p { min-height: 300px } main { padding-bottom: 900px }' })
+    for (const line of [8, 15, 25]) {
+      await page.evaluate((data) => window.dispatchEvent(new MessageEvent('message', { data })), { type: 'scrollToLine', line })
+      assert.ok(await page.locator('.tabs').evaluate((el) => Math.abs(el.getBoundingClientRect().top)) < 2, `line ${line}`)
+    }
   })
 })
 

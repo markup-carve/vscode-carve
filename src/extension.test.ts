@@ -1000,3 +1000,17 @@ test('a line stamp written in the text stays as written, with and without includ
   assert.match(JSON.stringify(tabs), /"startLine":/)
   assert.doesNotMatch(JSON.stringify(tabs), /"startLine":\d{13,}/, 'positions shared by two nodes are restored too')
 })
+
+test('a document with an included wiki snippet renders twice', () => {
+  const { extensions } = previewExtensions()
+  const document = parseWithDiagnostics('{{ sub/one.crv }}\n', {
+    positions: true,
+    extensions,
+    includes: { file: '/a.crv', resolver: () => ({ text: '{$x}: :wiki[Guide]\n\n{{ $x }}\n', id: '/sub/one.crv' }) },
+  }).tree
+  const before = JSON.stringify(document)
+  const first = renderPreviewBody('', { document, sourcePath: '/a.crv' })
+  assert.match(first, /href="sub\/guide"/)
+  assert.equal(JSON.stringify(document), before)
+  assert.equal(renderPreviewBody('', { document, sourcePath: '/a.crv' }), first)
+})
