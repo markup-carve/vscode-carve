@@ -137,13 +137,17 @@ function* expandedIncludes(value: unknown, from: string): Generator<{ place: str
   for (const [key, child] of Object.entries(node)) if (key !== 'pos' && key !== 'attrs') yield* expandedIncludes(child, inner)
 }
 
+/** The opening of a directive at the start of a line, behind quote marks, and its path in each spelling (C2-B-202). */
+const INCLUDE_PATH = /(?:^|[\r\n])[ \t>]*\{\{ +(?:"((?:[^"\\\r\n]|\\[^\r\n])+)"|“([^”\r\n]+)”|([^ #@}"“\r\n]+))/g
+
 /** `directive` with its absolute path written as `relative`, or null when the path is not found in it. */
 function relinked(directive: string, absolute: string, relative: string): string | null {
-  for (let at = directive.lastIndexOf(absolute); at >= 0; at = at === 0 ? -1 : directive.lastIndexOf(absolute, at - 1)) {
-    const opener = /\{\{[ \t]*("?)$/.exec(directive.slice(0, at))
-    if (!opener) continue
-    const bare = opener[1] === '' && /[\s@#{}$]/.test(relative) ? `"${relative}"` : relative
-    return relative.includes('"') ? null : directive.slice(0, at) + bare + directive.slice(at + absolute.length)
+  for (const match of directive.matchAll(INCLUDE_PATH)) {
+    const [opening, quoted, curly, bare] = match
+    if ((quoted?.replace(/\\([!-/:-@[-`{-~])/g, '$1') ?? curly ?? bare) !== absolute) continue
+    const end = match.index + opening.length
+    const written = bare !== undefined && !/[ #@}"“]/.test(relative) ? relative : `"${relative.replace(/["\\]/g, '\\$&')}"`
+    return directive.slice(0, end - (bare ?? quoted ?? curly).length - (bare === undefined ? 2 : 0)) + written + directive.slice(end)
   }
   return null
 }

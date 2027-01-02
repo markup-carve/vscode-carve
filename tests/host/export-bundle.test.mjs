@@ -73,6 +73,18 @@ test('an absolute include path reaches the copy in the bundle, also from an incl
   assert.match(host.messages[0].text, /2 absolute include paths are written relative to the file that holds them/)
 })
 
+test('only the path of an include is written anew, in any of its spellings', async (t) => {
+  const { root } = await openWorkspace(t, { 'book.crv': '', 'data.csv': 'x\n1\n', 'a(b.crv': 'A.\n', 'c d.crv': 'C.\n' }, 'book.crv')
+  host.settings['carve.includes.allowAbsolute'] = true
+  openDocument(join(root, 'data.csv'), `{{ ${root}/data.csv }}\n1\n`)
+  const book = `{table}\n{{ ${root}/data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n\n{{ "${root}/a\\(b.crv" }}\n\n{{ “${root}/c d.crv” }}\n`
+  await showDocument(openDocument(join(root, 'book.crv'), book))
+  await commands.executeCommand('carve.exportBundle')
+  const written = readFileSync(join(root, 'book.bundle', 'book.crv'), 'utf8')
+  assert.match(written, /\{\{ "a\(b\.crv" \}\}\n\n\{\{ "c d\.crv" \}\}\n$/)
+  assert.ok(written.startsWith(`{table}\n{{ data.csv @cols:"{{ ${root}/data.csv }}" @code:csv }}\n`), written)
+})
+
 const failing = {
   section: ['{{ one.crv #absent }}\n', 'Include "one.crv" was not expanded: no heading or block has the id absent.'],
   lines: ['{{ one.crv @lines:90-99 }}\n', 'Include "one.crv" was not expanded: @lines starts past the last line of the file.'],

@@ -18,7 +18,7 @@ test('discovers browsers at platform defaults and PATH, including paths with spa
 test('builds shell-free PDF arguments and page style', () => {
   assert.deepEqual(crv2pdfArgs('/a b/doc.crv', '/a b/doc.pdf', '/a b'), ['/a b/doc.crv', '/a b/doc.pdf', '--pdf', '--include-root', '/a b'])
   assert.deepEqual(crv2pdfArgs('/a b/doc.crv', '/a b/doc.pdf', undefined), ['/a b/doc.crv', '/a b/doc.pdf', '--pdf', '--no-includes'])
-  assert.deepEqual(browserPdfArgs('/a b/page.html', '/a b/doc.pdf', undefined), [
+  assert.deepEqual(browserPdfArgs('/a b/page.html', '/a b/doc.pdf', false), [
     '--headless', '--disable-gpu', '--no-first-run', '--no-pdf-header-footer', '--print-to-pdf=/a b/doc.pdf', 'file:///a%20b/page.html',
   ])
   assert.ok(browserPdfArgs('/a b/page.html', '/a b/doc.pdf', true).includes('--no-sandbox'))

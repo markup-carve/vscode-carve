@@ -13,7 +13,7 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
 } from 'vscode-languageclient/node.js'
-import { buildBundle, bundleDirectory, bundleIsIncomplete, bundleSummary, writeBundle, type IncludeWalk } from './bundle.js'
+import { buildBundle, bundleDirectory, bundleIsIncomplete, bundlePath, bundleSummary, writeBundle, type IncludeWalk } from './bundle.js'
 import {
   expandForRender,
   includeSummary,
@@ -599,6 +599,7 @@ async function includeGateFor(
   context: vscode.ExtensionContext,
   document: vscode.TextDocument,
   cache?: SourceCache,
+  savedOnly = false,
 ): Promise<{ resolver: ServerResolver; includeRoot: string } | undefined> {
   const module = await loadIncludeSettings(context)
   const sent = includePayload()
@@ -614,6 +615,7 @@ async function includeGateFor(
   })
   if (!options?.includeRoot || !options.resolver) return undefined
   const diskResolver = options.resolver
+  if (savedOnly) return { ...options, resolver: diskResolver, includeRoot: options.includeRoot }
   const openByPath = new Map<string, vscode.TextDocument>()
   for (const candidate of vscode.workspace.textDocuments) {
     if (candidate.uri.scheme !== 'file') continue
@@ -727,11 +729,12 @@ async function expandIncludesFor(
   document: vscode.TextDocument,
   extensions: ReturnType<typeof previewExtensions>,
   cache?: SourceCache,
+  savedOnly = false,
 ): Promise<ExpansionResult | undefined> {
   // An unsaved buffer has no folder to resolve a relative target against, so
   // there is nothing to expand rather than something to guess.
   if (document.isUntitled) return undefined
-  const gate = await includeGateFor(context, document, cache)
+  const gate = await includeGateFor(context, document, cache, savedOnly)
   if (!gate) return undefined
   try {
     return expandForRender(await engineForExpansion(), {
@@ -940,8 +943,16 @@ async function exportPdf(context: vscode.ExtensionContext, uri?: vscode.Uri | st
   try {
     if (crv2pdf) {
       if (!(await document.save())) throw new Error('Save the Carve document before exporting it with crv2pdf.')
-      reportIncludes(await expandIncludesFor(context, document, previewExtensions()))
       const includeRoot = (await includeGateFor(context, document))?.includeRoot
+      // crv2pdf reads the files as they are saved.
+      const expansion = await expandIncludesFor(context, document, previewExtensions(), undefined, true)
+      const denied = includeRoot && expansion?.refusals.find(({ path, denial }) => {
+        const file = denial === 'absolute-denied' ? canonicalPath(path) : undefined
+        return file !== undefined && bundlePath(includeRoot, file) !== null
+      })
+      // crv2pdf has no option that refuses absolute paths.
+      if (denied) throw new Error(`crv2pdf would include ${denied.path}, but carve.includes.allowAbsolute is off. Write the path relative to its file or turn the setting on.`)
+      reportIncludes(expansion)
       await runPdfTool(crv2pdf, crv2pdfArgs(document.uri.fsPath, target.fsPath, includeRoot), target.fsPath)
     } else if (browser) {
       const html = await renderExportHtml(context, document)
